@@ -28,16 +28,16 @@ ROC-AUC: the chance that a proxy-positive respondent scores as more suspicious t
 
 ## Flags
 
-Recall: share of proxy-positive respondents flagged. Precision: share of flagged respondents who are proxy-positive.
+Recall: share of proxy-positive respondents flagged. Precision: share of flagged respondents who are proxy-positive (– if the rule flagged nobody).
 
 | Flag | Recall | Precision | Share of all respondents flagged |
 |---|---|---|---|
-| Default flag rule (any rule fires) | 0.479 | 0.135 | 46.3% |
+| Default flag rule (any rule fires) | 0.148 | 0.156 | 12.4% |
 | Longstring rule only | 0.054 | 0.191 | 3.7% |
 | Mahalanobis D² rule only | 0.061 | 0.125 | 6.3% |
-| Even-odd consistency rule only | 0.223 | 0.123 | 23.5% |
-| Psychometric synonyms rule only | 0.215 | 0.124 | 22.6% |
-| Person-total correlation rule only | 0.107 | 0.176 | 8.0% |
+| Even-odd consistency rule only | 0.000 | – | 0.0% |
+| Psychometric synonyms rule only | 0.008 | 0.106 | 1.0% |
+| Person-total correlation rule only | 0.019 | 0.207 | 1.2% |
 | Seconds per item rule only | 0.029 | 0.309 | 1.2% |
 
 ## Limitations

@@ -43,15 +43,16 @@ def test_every_section_is_populated(results: Results) -> None:
 
 
 def test_overview_matches_flags(results: Results) -> None:
-    # Stage 3 recorded 686 respondents with at least one rule and 72 with two or more.
-    assert results.overview.n_flagged == int(results.flags["flagged"].sum()) == 686
-    assert results.overview.n_flagged_two_rules == 72
+    # 166 respondents with at least one rule and 9 with two or more (Stage 3 recorded 686
+    # and 72 before the correlation rules needed 90% certainty, decision 7 December 2026).
+    assert results.overview.n_flagged == int(results.flags["flagged"].sum()) == 166
+    assert results.overview.n_flagged_two_rules == 9
 
 
 def test_gender_robustness_table(results: Results) -> None:
     table = results.robustness.table()
     assert table["variant"].tolist() == ["all", "any_rule", "two_rules", "composite_top10"]
-    assert table.loc[table["variant"] == "any_rule", "n_excluded"].item() == 686
+    assert table.loc[table["variant"] == "any_rule", "n_excluded"].item() == 166
     assert table["significant"].notna().all()
     assert results.robustness.verdict in {"stable", "sensitive", "unstable"}
 
@@ -71,11 +72,11 @@ def test_fsqca_in_results(results: Results) -> None:
     f = results.fsqca
     assert (f.n_used, f.n_excluded) == (2782, 18)
     assert len(f.main.truth_table) == 16 and f.main.n_at_crossover == 792
-    # The flag variants come from the pipeline; 6 of the 686 flagged have no fsQCA scores.
+    # The flag variants come from the pipeline; none of the 166 flagged lacks fsQCA scores.
     assert [c.run.label for c in f.robustness.comparisons] == [
         "any_rule", "two_rules", "composite_top10",
     ]  # fmt: skip
-    assert f.robustness.comparisons[0].run.n_excluded == 680
+    assert f.robustness.comparisons[0].run.n_excluded == 166
     assert len(f.calibration.comparisons) == 3
 
 

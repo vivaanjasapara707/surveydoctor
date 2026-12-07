@@ -127,7 +127,7 @@ def test_report_has_every_section(bfi_html: str) -> None:
 def test_report_survey_overview(bfi_html: str) -> None:
     """The v1.1 overview: scale means with and without flagged respondents, answers per
     question and the gender and education breakdowns."""
-    assert "Leaving out the 72 respondents flagged by two or more rules" in bfi_html
+    assert "Leaving out the 9 respondents flagged by two or more rules" in bfi_html
     assert "The highest-rated question is O4" in bfi_html
     assert "Scale means by gender" in bfi_html and "Scale means by education" in bfi_html
     assert "reverse-worded" in bfi_html
@@ -136,16 +136,16 @@ def test_report_survey_overview(bfi_html: str) -> None:
 
 
 def test_report_verdict_on_bfi(bfi_html: str) -> None:
-    # 72 respondents flagged by 2+ rules and Openness alpha 0.60 -> Review (design.md §5).
+    # 9 respondents flagged by 2+ rules and Openness alpha 0.60 -> Review (design.md §5).
     assert "Review before drawing conclusions" in bfi_html
-    assert "72 respondents were flagged by two or more rules." in bfi_html
+    assert "9 respondents were flagged by two or more rules." in bfi_html
     assert "Alpha is below 0.70 for Openness." in bfi_html
     assert "verdict s-review" in bfi_html
 
 
 def test_report_contains_real_numbers(bfi_html: str) -> None:
-    assert "686 of 2,800 respondents (24.5%) were flagged by at least one rule" in bfi_html
-    assert "Showing 50 of 686 flagged respondents" in bfi_html
+    assert "166 of 2,800 respondents (5.9%) were flagged by at least one rule" in bfi_html
+    assert "Showing 50 of 166 flagged respondents" in bfi_html
     assert "χ² = 18,146.07, df = 300, p &lt; 0.001" in bfi_html
     assert "Parallel analysis suggests 5 factors." in bfi_html
     assert "Stable: the difference in Neuroticism between gender = 1 and gender = 2" in bfi_html
@@ -212,9 +212,11 @@ def test_fsqca_section_with_solution(bfi_html_pri: str) -> None:
     assert "~Agreeableness*~Conscientiousness + ~Conscientiousness*~Extraversion" in bfi_html_pri
     assert "<b>0.766</b>" in bfi_html_pri and "<b>0.624</b>" in bfi_html_pri
     assert "6 of 16 observed rows have outcome 1" in bfi_html_pri
+    # Since the 90%-certainty rules (7 December 2026) 166 respondents are flagged by any rule
+    # (686 before); without them the solution keeps a path but changes.
     assert (
-        "No solution: no truth-table row reaches the thresholds with excluding respondents "
-        "flagged by any rule. Paths also change with excluding the top 10% composite scores."
+        "Changed: solution paths are added or removed with excluding respondents flagged by "
+        "any rule and excluding the top 10% composite scores."
     ) in bfi_html_pri
     assert "Changed: solution paths are added or removed with crossover lower" in bfi_html_pri
     assert "~Agreeableness*~Conscientiousness*~Extraversion" in bfi_html_pri  # a new path

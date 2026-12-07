@@ -21,6 +21,7 @@ import math
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
+from surveydoctor.flagging import longstring_threshold
 from surveydoctor.fsqca import FsqcaCheck, FsqcaResults, FsqcaRun, FsqcaSpec
 from surveydoctor.power import SensitivityResult
 from surveydoctor.reliability import ScaleReliability
@@ -70,6 +71,12 @@ FLAGS_ARE_HEURISTICS = (
     "Flag thresholds are heuristics and conventions, not proven cut-offs. A flag is a reason "
     "to look at a respondent, not proof that they answered carelessly."
 )
+CONSISTENCY_RULES_NOTE = (
+    "To keep false alarms down, the consistency rules (even-odd, synonyms, person-total) "
+    "flag only correlations that are clearly low, allowing for how many answers they rest "
+    "on. In SurveyDoctor's simulation study this means zigzag patterns (1-2-3-4-5-4-3…) are "
+    "rarely flagged, although the person-total index still ranks them as unusual."
+)
 COMPOSITE_NOTE = (
     "The composite score is a relative ranking within this file, not a probability. In "
     "SurveyDoctor's simulation study it separated straightlining and midpoint responding "
@@ -94,6 +101,21 @@ SAME_ANSWER_INFLATES = (
     "question correlate with every other, so alpha and the factor results look stronger and "
     "more uniform than the questions really are; check them again without these respondents."
 )
+# Share of respondents flagged by the longstring rule from which its flags get a caveat.
+LONGSTRING_COMMON_SHARE = 0.20
+
+
+def longstring_common_sentence(share: str, run_length: int) -> str:
+    """Caveat for surveys in which many respondents gave long runs of the same answer."""
+    return (
+        f"{share} of respondents gave the same answer to {run_length} or more questions in a "
+        "row. When every question is worded in the same direction, as in many feedback "
+        "forms, this can be genuine all-round agreement rather than carelessness, and "
+        "SurveyDoctor cannot tell the two apart. A reverse-worded question or an attention "
+        "check in the next survey would."
+    )
+
+
 NO_ATTENTION_CHECKS = (
     "No attention checks were declared. An instructed question such as “Select ‘Agree’ "
     "here” is the most direct sign of careless responding; adding one to the next survey "
@@ -163,6 +185,13 @@ def fmt_p(p: float) -> str:
 def fmt_count(n: int) -> str:
     """A count with thousands separators, e.g. 2,800."""
     return f"{n:,}"
+
+
+def fmt_signed(value: float, decimals: int = 2) -> str:
+    """A change with its sign, e.g. +0.12 or -0.05; a change that rounds to zero is "0.00",
+    never "-0.00" or "+0.00"."""
+    text = f"{value:+.{decimals}f}"
+    return text[1:] if float(text) == 0 else text
 
 
 def fmt_share(part: int, whole: int) -> str:
@@ -606,6 +635,14 @@ def limitations(results: Results) -> list[str]:
         and (d.n_same_answer / d.n_respondents >= SAME_ANSWER_WARNING_SHARE)
     ):
         items.append(SAME_ANSWER_INFLATES)
+    flags = getattr(results, "flags", None)
+    if flags is not None and "longstring" in flags.columns and len(flags):
+        n_long = int(flags["longstring"].sum())
+        if n_long / len(flags) >= LONGSTRING_COMMON_SHARE:
+            run = longstring_threshold(
+                len(results.schema.items), results.rules["longstring"]["share_of_items"]
+            )
+            items.append(longstring_common_sentence(fmt_share(n_long, len(flags)), run))
     s = results.structure
     small_n = s.n_used < MIN_N_STABLE or s.n_used < MIN_N_PER_ITEM * max(len(s.items), 1)
     low_kmo = s.kmo is not None and s.kmo.overall < MIN_KMO
@@ -618,7 +655,7 @@ def limitations(results: Results) -> list[str]:
         items.append(f"Factor results may be unstable ({join_names(why)}).")
     if s.skipped_reason is None:
         items.append(PEARSON_LIMITATION)
-    items += [FLAGS_ARE_HEURISTICS, COMPOSITE_NOTE, ITEM_ORDER_NOTE]
+    items += [FLAGS_ARE_HEURISTICS, CONSISTENCY_RULES_NOTE, COMPOSITE_NOTE, ITEM_ORDER_NOTE]
     if results.fsqca is not None and results.fsqca.skipped_reason is None:
         items += FSQCA_LIMITATIONS
     return items

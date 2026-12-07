@@ -158,7 +158,13 @@ def rule_description(name: str, settings: dict[str, Any], n_items: int) -> str:
     if name == "attention_check":
         n_failed = int(settings["failures_at_least"])
         return f"{n_failed} or more attention checks answered other than instructed"
-    return f"correlation below {settings['r_below']:.2f}"
+    certainty = settings.get("certainty", 0.5)
+    if certainty == 0.5:
+        return f"correlation below {settings['r_below']:.2f}"
+    return (
+        f"correlation clearly below {settings['r_below']:.2f} "
+        f"({certainty:.0%} sure, allowing for how many answers it rests on)"
+    )
 
 
 _PER_COLUMN_ISSUES = {
@@ -568,7 +574,7 @@ def _insights_section(results: Results) -> dict[str, Any]:
             "mean": text.fmt(s.all.mean) if s.all else "–",
             "ci": ci_text(s.all),
             "cleaned": text.fmt(s.without_flagged.mean) if s.without_flagged else "–",
-            "shift": f"{s.shift:+.2f}" if s.shift is not None else "–",
+            "shift": text.fmt_signed(s.shift) if s.shift is not None else "–",
         }
         for s in d.scales
     ]

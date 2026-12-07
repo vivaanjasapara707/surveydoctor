@@ -217,7 +217,7 @@ def test_flag_metrics_by_hand() -> None:
 
 def test_flag_metrics_nobody_flagged() -> None:
     result = flag_metrics(pd.Series([False] * 5), LABELS)
-    assert result["recall"] == 0.0 and result["precision"] == 0.0
+    assert result["recall"] == 0.0 and np.isnan(result["precision"])
 
 
 # --- On the bfi sample --------------------------------------------------------------------

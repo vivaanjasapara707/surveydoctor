@@ -222,7 +222,7 @@ def summary_markdown(results: pd.DataFrame, info: dict, data_file: str) -> str:
         "## Flags",
         "",
         "Recall: share of proxy-positive respondents flagged. Precision: share of flagged "
-        "respondents who are proxy-positive.",
+        "respondents who are proxy-positive (– if the rule flagged nobody).",
         "",
         *flag_lines,
         "",

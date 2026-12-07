@@ -6,6 +6,7 @@ from __future__ import annotations
 import math
 from types import SimpleNamespace as NS
 
+import pandas as pd
 import pytest
 
 from surveydoctor import text
@@ -202,6 +203,27 @@ def test_limitations_always_start_with_sampling_warning() -> None:
     assert not set(text.FSQCA_LIMITATIONS) & set(skipped_fsqca)
 
 
+def test_limitation_when_many_respondents_straightline() -> None:
+    """2 of 10 respondents (20%) with a longstring flag get the caveat; 1 of 10 does not.
+    20 questions at share 0.5 -> a run of 10 (ceil(0.5 × 20))."""
+    structure = NS(skipped_reason="x", n_used=0, items=[], kmo=None)
+
+    def res(n_long: int):
+        return NS(
+            schema=NS(attention_checks={"c": 4}, items=[f"q{i}" for i in range(20)]),
+            prepared=NS(durations_seconds="seconds"),
+            structure=structure,
+            fsqca=None,
+            rules={"longstring": {"enabled": True, "share_of_items": 0.5}},
+            flags=pd.DataFrame({"longstring": [True] * n_long + [False] * (10 - n_long)}),
+        )
+
+    expected = text.longstring_common_sentence("20.0%", 10)
+    assert expected.startswith("20.0% of respondents gave the same answer to 10 or more")
+    assert expected in text.limitations(res(2))
+    assert not any("or more questions in a row" in s for s in text.limitations(res(1)))
+
+
 # --- fsQCA --------------------------------------------------------------------------------
 
 
@@ -238,3 +260,11 @@ def test_path_status_summary() -> None:
     assert text.path_status_summary(make_run("x", "A"), changes) == "1 new, 1 missing"
     assert text.path_status_summary(make_run("x"), {"A": "missing"}) == "no solution"
     assert text.path_status_summary(make_run("x", skipped="too few"), {}) == "not run"
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [(0.123, "+0.12"), (-0.05, "-0.05"), (-0.004, "0.00"), (0.004, "0.00"), (0.0, "0.00")],
+)
+def test_fmt_signed_never_shows_a_signed_zero(value, expected) -> None:
+    assert text.fmt_signed(value) == expected

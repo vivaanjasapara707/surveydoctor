@@ -43,6 +43,11 @@ INDEX_DIRECTIONS: dict[str, Direction] = {
     # Attention checks (v1.1): failures count up; the number answered only gives context.
     "attention_failed": "high",
     "attention_answered": "ambiguous",
+    # How many points each within-person correlation rests on (scales, synonym pairs,
+    # questions). Context for the flag rules, not a carelessness index.
+    "even_odd_n": "ambiguous",
+    "psychsyn_n": "ambiguous",
+    "person_total_n": "ambiguous",
 }
 
 # Below this sum of squared deviations a set of values is treated as having no variance.
@@ -90,6 +95,14 @@ def rowwise_pearson(a: np.ndarray, b: np.ndarray, min_pairs: int = 3) -> np.ndar
     r = np.full(a.shape[0], np.nan)
     r[valid] = (da * db).sum(axis=1)[valid] / np.sqrt(ss_a[valid] * ss_b[valid])
     return np.clip(r, -1.0, 1.0)
+
+
+def rowwise_pair_counts(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Number of positions where row i of ``a`` and row i of ``b`` are both present: the
+    number of points :func:`rowwise_pearson` uses for that row."""
+    a = np.asarray(a, dtype=float)
+    b = np.asarray(b, dtype=float)
+    return (~(np.isnan(a) | np.isnan(b))).sum(axis=1)
 
 
 # --------------------------------------------------------------------------------------
@@ -251,9 +264,11 @@ def even_odd(
         warnings: Optional list that receives reasons for values that could not be computed.
 
     Returns:
-        DataFrame with columns ``even_odd`` (raw r) and ``even_odd_sb`` (Spearman–Brown).
+        DataFrame with columns ``even_odd`` (raw r), ``even_odd_sb`` (Spearman–Brown) and
+        ``even_odd_n`` (scales the correlation rests on; 0 when the index is not computed).
     """
     out = pd.DataFrame(np.nan, index=scored_items.index, columns=["even_odd", "even_odd_sb"])
+    out["even_odd_n"] = 0
     order = list(scored_items.columns)
     eligible = {name: items for name, items in scales.items() if len(items) >= min_scale_items}
     if len(eligible) < min_scales:
@@ -270,12 +285,14 @@ def even_odd(
         ordered = _in_questionnaire_order(items, order)
         odd_means.append(scored_items[ordered[0::2]].mean(axis=1).to_numpy(dtype=float))
         even_means.append(scored_items[ordered[1::2]].mean(axis=1).to_numpy(dtype=float))
-    r = rowwise_pearson(np.column_stack(odd_means), np.column_stack(even_means), min_scales)
+    odd, even = np.column_stack(odd_means), np.column_stack(even_means)
+    r = rowwise_pearson(odd, even, min_scales)
 
     with np.errstate(divide="ignore", invalid="ignore"):
         sb = np.where(r >= 0.0, 2.0 * r / (1.0 + r), np.nan)
     out["even_odd"] = r
     out["even_odd_sb"] = sb
+    out["even_odd_n"] = rowwise_pair_counts(odd, even)
 
     n_missing = int(np.isnan(r).sum())
     if n_missing:
@@ -355,6 +372,17 @@ def psychsyn(
             "pairs were fully answered.",
         )
     return out
+
+
+def psychsyn_points(raw_items: pd.DataFrame, critval: float = 0.60) -> pd.Series:
+    """Synonym pairs each respondent answered fully: the number of points their
+    psychometric-synonyms correlation rests on (0 when the data has no synonym pairs)."""
+    pairs = synonym_pairs(raw_items, critval)
+    if not pairs:
+        return pd.Series(0, index=raw_items.index, name="psychsyn_n")
+    first = raw_items[[p[0] for p in pairs]].to_numpy(dtype=float)
+    second = raw_items[[p[1] for p in pairs]].to_numpy(dtype=float)
+    return pd.Series(rowwise_pair_counts(first, second), index=raw_items.index, name="psychsyn_n")
 
 
 def leave_one_out_means(raw_items: pd.DataFrame) -> pd.DataFrame:
@@ -496,8 +524,9 @@ def compute_indices(
     Returns:
         One row per respondent (same index as ``prepared.raw_items``) with columns
         longstring, irv, mahalanobis, mahalanobis_p, even_odd, even_odd_sb, psychsyn,
-        person_total and, if available, seconds_per_item, attention_failed and
-        attention_answered.
+        person_total, the point counts even_odd_n, psychsyn_n and person_total_n (how many
+        scales, synonym pairs and answered questions each correlation rests on) and, if
+        available, seconds_per_item, attention_failed and attention_answered.
     """
     raw = prepared.raw_items[schema.items]
     scored = prepared.scored_items[schema.items]
@@ -508,6 +537,8 @@ def compute_indices(
         even_odd(scored, schema.scales, warnings=warnings),
         psychsyn(raw, critval=psychsyn_critval, warnings=warnings),
         person_total(raw, warnings=warnings),
+        psychsyn_points(raw, critval=psychsyn_critval),
+        raw.notna().sum(axis=1).rename("person_total_n"),
     ]
     if prepared.durations_seconds is not None:
         parts.append(

@@ -174,11 +174,15 @@ def score_metrics(values: pd.Series, labels: pd.Series, measure: str) -> dict[st
 
 def flag_metrics(flagged: pd.Series, labels: pd.Series) -> dict[str, float]:
     """Recall (share of careless respondents flagged) and precision (share of flagged
-    respondents who are careless) of a yes/no flag. Precision is 0 if nobody is flagged."""
+    respondents who are careless) of a yes/no flag. Precision is NaN if nobody is flagged:
+    it is undefined then, and 0 would wrongly read as "every flag was wrong"."""
     predicted = flagged.astype(bool).astype(int)
+    precision = (
+        float(precision_score(labels, predicted, zero_division=0)) if predicted.any() else np.nan
+    )
     return {
         "recall": float(recall_score(labels, predicted, zero_division=0)),
-        "precision": float(precision_score(labels, predicted, zero_division=0)),
+        "precision": precision,
         "share_flagged": float(predicted.mean()),
     }
 

@@ -726,3 +726,25 @@ The course-feedback sample (below) was the first large real form export. It expo
 - Backend: 591 tests, ruff clean. New: `test_descriptives.py` and `test_v11_inputs.py`, plus API tests for insights, attention checks and times through the API, the request limit, the headers, the queue and the second sample.
 - Website: tests for the insights section, the new Scales controls, the error boundary and the second sample.
 - The automated browser run of `docs/qa_checklist.md` now has a section 10 (course feedback and insights); log in the checklist.
+
+## Flag rules: correlation rules need 90% certainty — 7 December 2026
+
+**Problem.** The default rule flagged 24.5% of bfi, 45.9% of DASS and 95.5% of the course-feedback sample (`results/flag_rates.md`). On DASS the flags were no better than chance (precision 0.135 against a base rate of 0.131, `results/proxy_eval_summary.md`), and in the simulation at 5% contamination only about 17% of flagged respondents were careless. A tool that flags a quarter of a clean survey cannot be trusted by a teacher or a supervisor.
+
+**Cause.** Even-odd, psychometric synonyms and person-total are correlations *within one respondent*, and two of them rest on very few points: even-odd on one point per scale (3 for DASS, 5 for bfi), synonyms on as few as 3 pairs. A correlation from 3–5 points is mostly chance, so many attentive respondents fall below the cut-off. Synonyms has a second weakness: a respondent whose answers barely vary has a near-zero correlation whatever they meant (on course feedback, 65% of the least varied quarter fell below 0 against 43% of the most varied).
+
+**Change.** These three rules now fire only when the correlation is *clearly* below the threshold: when the upper end of its one-sided confidence interval (Fisher z, `certainty` 0.90) is below it. The thresholds themselves (0.30, 0, 0) are unchanged. With 3 or fewer points a rule can never fire, and the warnings say so. `certainty: 0.5` restores the plain cut-off. The indices now carry the number of points they rest on (`even_odd_n`, `psychsyn_n`, `person_total_n`), and the reasons say it (e.g. "Even-odd r = -0.90 across 12 scales (90% upper bound -0.78, threshold < 0.30)").
+
+**Why 0.90.** A sweep over 0.5–0.95 on the simulation and the three real datasets (session scratch script; the chosen setting's results are in `results/`) showed a smooth trade-off. 0.90 is a conventional level and the lowest one at which, at 10% contamination, a flag is right more often than wrong for random, straightline and midpoint responding (`results/simulation_summary.md`: precision 0.612, 0.541 and 0.572). This was chosen after seeing the data, so it is a judgement, not a validated optimum; the supervisor should confirm it.
+
+**Effect** (`results/flag_rates.md`, `results/simulation_summary.md`, `results/proxy_eval_summary.md`):
+- bfi: 686 → 166 flagged by any rule (24.5% → 5.9%); 72 → 9 by two or more.
+- DASS: 45.9% → 11.3% by any rule; precision 0.135 → 0.157 (two or more rules: 0.271). The proxy evaluation's own longstring (presentation order) gives 12.4%.
+- Course feedback: 95.5% → 88.1%. What remains is longstring (70.4%): half the students gave the same answer to every question. A new limitation says that in feedback forms worded in one direction this can be genuine agreement, which SurveyDoctor cannot tell apart from carelessness.
+- Simulation, default rule at 5% contamination: precision for random responding 0.174 → 0.423, straightlining 0.180 → 0.438; recall for random 0.921 → 0.725.
+- **Cost:** zigzag ("patterned") responding is now rarely flagged (recall 0.84 → 0.00 at 5%), and partial carelessness less often. The person-total index still ranks patterned respondents highly (ROC-AUC 0.92), so they appear near the top of the composite-based robustness variant. A limitation in every report says this.
+
+**Also fixed.** A tiny negative mean shift was shown as "-0.00"; changes that round to zero now read "0.00". In the evaluation tables, precision is "–" (undefined) when a rule flags nobody, instead of 0.
+
+**For the supervisor:** confirm the 0.90 certainty, or choose another level (0.5 = plain cut-offs).
+

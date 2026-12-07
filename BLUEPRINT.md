@@ -309,6 +309,8 @@ Default rules (all configurable in the app; defaults stored in one dict `DEFAULT
 | Person-total | r < 0 | Heuristic |
 | Seconds per item | < 2 | Huang et al. (2012) **[VERIFY]** |
 
+**Change of 7 December 2026 (owner decision, supervisor to confirm; `docs/decisions.md`):** the three correlation rules (even-odd, psychometric synonyms, person-total) fire only when the upper end of the correlation's one-sided 90% confidence interval (Fisher z) is below the threshold (setting `certainty`, default 0.90; 0.5 gives the plain cut-off above). The plain cut-offs flagged 24.5% of bfi and 45.9% of DASS, mostly on correlations that rest on 3–5 points.
+
 - `apply_flags(indices, rules) -> pd.DataFrame` with one boolean column per rule, `n_rules_triggered`, `flagged` (≥ 1 rule), and `reasons` (readable string, e.g. "Longstring 25 (threshold 13); Mahalanobis p < 0.001").
 - `composite_score(indices) -> pd.Series`: for each available index except IRV, convert to its careless direction, take the percentile rank within the dataset (0–1), and average across available indices. This is a **relative ranking score**, not a probability; the report says so.
 - `flag_variants(flags, composite) -> dict[str, pd.Series]` returning three exclusion masks used by robustness:

@@ -16,6 +16,7 @@ from surveydoctor.flagging import (
     apply_flags,
     composite_bins,
     composite_score,
+    correlation_upper_bound,
     flag_variants,
     longstring_threshold,
     merge_rules,
@@ -55,6 +56,9 @@ class TestRules:
         assert DEFAULT_RULES["person_total"]["r_below"] == 0.0
         assert DEFAULT_RULES["seconds_per_item"]["seconds_below"] == 2.0
         assert all(rule["enabled"] for rule in DEFAULT_RULES.values())
+        # Decision 7 December 2026: correlation rules need 90% certainty by default.
+        for name in ("even_odd", "psychsyn", "person_total"):
+            assert DEFAULT_RULES[name]["certainty"] == 0.90
 
     def test_merge_overrides_without_changing_defaults(self):
         merged = merge_rules({"even_odd": {"r_below": 0.2}, "psychsyn": {"enabled": False}})
@@ -75,6 +79,9 @@ class TestRules:
             ({"mahalanobis": {"p_below": 1.5}}, "between 0 and 1"),
             ({"person_total": {"r_below": 2}}, "from -1 to 1"),
             ({"seconds_per_item": {"seconds_below": 0}}, "above 0"),
+            ({"even_odd": {"certainty": 0.4}}, "certainty for rule 'even_odd'"),
+            ({"psychsyn": {"certainty": 1.0}}, "from 0.5 to 0.999"),
+            ({"person_total": {"certainty": True}}, "certainty"),
         ],
     )
     def test_bad_rules_raise_plain_messages(self, rules, message):
@@ -91,6 +98,84 @@ class TestRules:
     def test_longstring_threshold_needs_items(self):
         with pytest.raises(ValueError):
             longstring_threshold(0)
+
+
+# ---------------------------------------------------------------------------- certainty
+
+
+class TestCorrelationCertainty:
+    """Upper bound = tanh(atanh(r) + 1.6449 / sqrt(n - 3)) at 95% certainty, by hand:
+
+    r = 0,    n = 7:  tanh(0 + 1.6449 / 2)          = tanh(0.8224)  = 0.6764
+    r = -0.9, n = 12: tanh(-1.4722 + 1.6449 / 3)    = tanh(-0.9239) = -0.7278
+    r = 0.1,  n = 4:  tanh(0.1003 + 1.6449 / 1)     = tanh(1.7452)  = 0.9408
+    r = -0.5, n = 25: tanh(-0.5493 + 1.6449 / 4.69) = tanh(-0.1986) = -0.1961
+    """
+
+    def test_bound_at_the_default_90_percent(self):
+        # z = 1.2816: r = -0.9, n = 12 -> tanh(-1.4722 + 0.4272) = -0.7799;
+        # r = 0.1, n = 4 -> tanh(0.1003 + 1.2816) = 0.8814.
+        bound = correlation_upper_bound(np.array([-0.9, 0.1]), np.array([12, 4]))
+        np.testing.assert_allclose(bound, [-0.7799, 0.8814], atol=1e-4)
+
+    def test_bound_by_hand(self):
+        bound = correlation_upper_bound(
+            np.array([0.0, -0.9, 0.1, -0.5]), np.array([7, 12, 4, 25]), 0.95
+        )
+        np.testing.assert_allclose(bound, [0.6764, -0.7278, 0.9408, -0.1961], atol=1e-4)
+
+    def test_three_or_fewer_points_never_give_a_finite_bound(self):
+        bound = correlation_upper_bound(np.array([-1.0, -0.99, 0.0]), np.array([3, 2, 0]))
+        assert np.isinf(bound).all()
+
+    def test_certainty_half_is_the_correlation_itself(self):
+        r = np.array([-0.2, 0.4, NAN])
+        np.testing.assert_array_equal(correlation_upper_bound(r, np.array([3, 4, 5]), 0.5), r)
+
+    def test_missing_correlation_stays_missing(self):
+        assert np.isnan(correlation_upper_bound(np.array([NAN]), np.array([10]))[0])
+
+    def test_rule_fires_only_when_clearly_below(self):
+        # Row 0: r = -0.9 over 12 scales, bound -0.780 < 0.30 -> fires.
+        # Row 1: r = 0.1 over 4 scales, bound 0.881 -> does not fire, although 0.1 < 0.30.
+        # Row 2: r = 0.1 over 3 scales -> can never fire.
+        indices = indices_frame({"even_odd": -0.9}, {"even_odd": 0.1}, {"even_odd": 0.1})
+        indices["even_odd_n"] = [12, 4, 3]
+        flags = apply_flags(indices, n_items=20)
+        assert flags["even_odd"].tolist() == [True, False, False]
+        assert flags.at[0, "reasons"] == (
+            "Even-odd r = -0.90 across 12 scales (90% upper bound -0.78, threshold < 0.30)"
+        )
+
+    def test_certainty_half_restores_the_plain_cut_off(self):
+        indices = indices_frame({"even_odd": -0.9}, {"even_odd": 0.1}, {"even_odd": 0.1})
+        indices["even_odd_n"] = [12, 4, 3]
+        flags = apply_flags(indices, {"even_odd": {"certainty": 0.5}}, n_items=20)
+        assert flags["even_odd"].tolist() == [True, True, True]
+        assert flags.at[1, "reasons"] == "Even-odd r = 0.10 (threshold < 0.30)"
+
+    def test_warns_when_no_one_can_be_flagged(self):
+        indices = indices_frame({"even_odd": -0.9}, {"even_odd": 0.2})
+        indices["even_odd_n"] = [3, 3]
+        warnings: list[str] = []
+        flags = apply_flags(indices, n_items=20, warnings=warnings)
+        assert not flags["even_odd"].any()
+        assert warnings == [
+            "The even-odd flag rule could not flag anyone: every correlation rests on 3 or "
+            "fewer scales, too few to tell a low value apart from chance. The index still "
+            "counts in the composite score."
+        ]
+
+    def test_person_total_and_synonyms_use_their_own_counts(self):
+        # Person-total r = -0.5 over 25 questions: bound -0.269 < 0 -> fires.
+        # Synonyms r = -0.5 over 5 pairs: bound tanh(-0.5493 + 0.9062) = 0.343 -> no.
+        indices = indices_frame({"person_total": -0.5, "psychsyn": -0.5})
+        indices["person_total_n"] = [25]
+        indices["psychsyn_n"] = [5]
+        flags = apply_flags(indices, n_items=25)
+        assert bool(flags.at[0, "person_total"]) is True
+        assert bool(flags.at[0, "psychsyn"]) is False
+        assert "across 25 questions" in flags.at[0, "reasons"]
 
 
 # ---------------------------------------------------------------------------- apply_flags

@@ -224,7 +224,8 @@ def summary_markdown(results: pd.DataFrame, n_reps: int) -> str:
         "## Default flag rule",
         "",
         "Recall: share of careless respondents flagged by at least one rule. Precision: share "
-        "of flagged respondents who were careless.",
+        "of flagged respondents who were careless (averaged over the runs in which the rule "
+        "flagged anyone; – if it never did).",
         "",
         flag_table(results),
         "",

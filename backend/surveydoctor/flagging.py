@@ -4,6 +4,15 @@ Flags answer "did this respondent cross a fixed line on any index?". Each rule c
 index from :mod:`surveydoctor.careless` with a threshold and gives a readable reason when
 it fires. The thresholds are heuristics and conventions, not proven cut-offs.
 
+The three consistency rules (even-odd, psychometric synonyms, person-total) are
+within-person correlations, and a correlation computed from a few points is mostly chance
+(in the DASS data, where even-odd rests on 3 scales, 24% of respondents fall below 0.30).
+These rules therefore fire only when the correlation is *clearly* below the
+threshold: when even the upper end of its one-sided confidence interval (Fisher z,
+``certainty`` 0.90 by default) lies below it. With ``certainty`` 0.5 a rule compares the
+correlation itself with the threshold, as the original cut-offs do (decision 7 December
+2026, ``docs/decisions.md``).
+
 The composite score answers a different question: "how unusual is this respondent compared
 with the rest of *this* dataset?". It averages percentile ranks, so it is a relative
 ranking within one dataset, not a probability that anyone was careless.
@@ -16,18 +25,20 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 from surveydoctor.careless import INDEX_DIRECTIONS
 
 # Default flag rules (all configurable). Longstring flags runs of at least
 # ceil(share_of_items × number of items) and the attention check flags at least
-# failures_at_least failed checks; every other rule flags values strictly below its threshold.
+# failures_at_least failed checks; every other rule flags values strictly below its threshold
+# (the correlation rules: clearly below it, at the given certainty).
 DEFAULT_RULES: dict[str, dict[str, Any]] = {
     "longstring": {"enabled": True, "share_of_items": 0.5},
     "mahalanobis": {"enabled": True, "p_below": 0.001},
-    "even_odd": {"enabled": True, "r_below": 0.30},
-    "psychsyn": {"enabled": True, "r_below": 0.0},
-    "person_total": {"enabled": True, "r_below": 0.0},
+    "even_odd": {"enabled": True, "r_below": 0.30, "certainty": 0.90},
+    "psychsyn": {"enabled": True, "r_below": 0.0, "certainty": 0.90},
+    "person_total": {"enabled": True, "r_below": 0.0, "certainty": 0.90},
     "seconds_per_item": {"enabled": True, "seconds_below": 2.0},
     # v1.1: fires at or above this many failed attention checks (only if checks are declared).
     "attention_check": {"enabled": True, "failures_at_least": 1},
@@ -42,6 +53,13 @@ _RULE_SOURCES: dict[str, tuple[str, str]] = {
     "person_total": ("person_total", "r_below"),
     "seconds_per_item": ("seconds_per_item", "seconds_below"),
     "attention_check": ("attention_failed", "failures_at_least"),
+}
+
+# Correlation rules: rule -> (column with the number of points, what one point is).
+CORRELATION_RULES: dict[str, tuple[str, str]] = {
+    "even_odd": ("even_odd_n", "scales"),
+    "psychsyn": ("psychsyn_n", "synonym pairs"),
+    "person_total": ("person_total_n", "questions"),
 }
 
 # Rules whose index exists only when the schema declares the data for it (a completion time,
@@ -103,9 +121,19 @@ def merge_rules(rules: dict[str, dict[str, Any]] | None = None) -> dict[str, dic
         raise ValueError("The longstring share of items must be above 0 and at most 1.")
     if not 0 < merged["mahalanobis"]["p_below"] < 1:
         raise ValueError("The Mahalanobis p-value threshold must be between 0 and 1.")
-    for name in ("even_odd", "psychsyn", "person_total"):
+    for name in CORRELATION_RULES:
         if not -1 <= merged[name]["r_below"] <= 1:
             raise ValueError(f"The correlation threshold for rule '{name}' must be from -1 to 1.")
+        certainty = merged[name]["certainty"]
+        if (
+            not isinstance(certainty, int | float)
+            or isinstance(certainty, bool)
+            or not 0.5 <= certainty <= 0.999
+        ):
+            raise ValueError(
+                f"The certainty for rule '{name}' must be a number from 0.5 to 0.999 "
+                "(0.5 compares the correlation itself with the threshold)."
+            )
     if merged["seconds_per_item"]["seconds_below"] <= 0:
         raise ValueError("The seconds-per-item threshold must be above 0.")
     failures = merged["attention_check"]["failures_at_least"]
@@ -122,6 +150,43 @@ def longstring_threshold(n_items: int, share_of_items: float = 0.5) -> int:
     return max(1, math.ceil(round(share_of_items * n_items, 9)))
 
 
+def correlation_upper_bound(
+    r: pd.Series | np.ndarray, n_points: pd.Series | np.ndarray, certainty: float = 0.90
+) -> np.ndarray:
+    """Upper end of a one-sided confidence interval for a within-person correlation.
+
+    Uses the Fisher z approximation: tanh(atanh(r) + z_certainty / sqrt(n − 3)). If this
+    upper end is below a threshold, the respondent's true consistency is below it with the
+    given certainty, not only their observed value.
+
+    Direction: a lower bound means stronger evidence of inconsistency.
+
+    Limitations: Fisher z assumes independent, roughly normal pairs of values; the scales,
+    synonym pairs or questions of one respondent are neither, so the interval is an
+    approximation. It needs more than 3 points: with 3 or fewer the bound is +inf (a low
+    value can never be told apart from chance). With ``certainty`` 0.5 the bound is the
+    correlation itself.
+
+    Args:
+        r: Correlations (NaN allowed; the bound is then NaN).
+        n_points: Number of points each correlation rests on.
+        certainty: One-sided confidence level, from 0.5 to below 1.
+
+    Returns:
+        Array of bounds, same length as ``r``.
+    """
+    r_values = np.asarray(r, dtype=float)
+    if certainty == 0.5:
+        return r_values.copy()
+    n = np.asarray(n_points, dtype=float)
+    z = stats.norm.ppf(certainty)
+    clipped = np.clip(r_values, -0.999999, 0.999999)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        bound = np.tanh(np.arctanh(clipped) + z / np.sqrt(n - 3))
+    bound = np.where(n > 3, bound, np.inf)
+    return np.where(np.isnan(r_values), np.nan, bound)
+
+
 def _format_p(p: float) -> str:
     return "p < 0.001" if p < 0.001 else f"p = {p:.3f}"
 
@@ -135,8 +200,33 @@ def _format_r(r: float) -> str:
     return text
 
 
-def _reason(rule: str, row: pd.Series, threshold: float) -> str:
+def _correlation_reason(label: str, rule: str, row: pd.Series, settings: dict[str, Any]) -> str:
+    """E.g. 'Even-odd r = -0.90 across 12 scales (90% upper bound -0.78, threshold < 0.30)'."""
+    threshold = float(settings["r_below"])
+    r = float(row[rule])
+    count_column, unit = CORRELATION_RULES[rule]
+    certainty = float(settings["certainty"])
+    if certainty == 0.5 or count_column not in row.index:
+        return f"{label} r = {_format_r(r)} (threshold < {threshold:.2f})"
+    n = int(row[count_column])
+    bound = float(correlation_upper_bound(np.array([r]), np.array([n]), certainty)[0])
+    return (
+        f"{label} r = {_format_r(r)} across {n} {unit} "
+        f"({certainty:.0%} upper bound {_format_r(bound)}, threshold < {threshold:.2f})"
+    )
+
+
+def _reason(
+    rule: str, row: pd.Series, threshold: float, settings: dict[str, Any] | None = None
+) -> str:
     """One readable reason, e.g. 'Longstring 25 (threshold 13)'."""
+    if rule in CORRELATION_RULES and settings is not None:
+        label = {
+            "even_odd": "Even-odd",
+            "psychsyn": "Psychometric synonyms",
+            "person_total": "Person-total",
+        }[rule]
+        return _correlation_reason(label, rule, row, settings)
     if rule == "longstring":
         return f"Longstring {int(row['longstring'])} (threshold {int(threshold)})"
     if rule == "mahalanobis":
@@ -168,8 +258,13 @@ def apply_flags(
     """Apply the flag rules to every respondent and say why each flag fired.
 
     A rule fires when its index crosses the threshold in the careless direction:
-    longstring at or above ceil(share × number of items); Mahalanobis p, even-odd r,
-    psychometric-synonym r, person-total r and seconds per item strictly below theirs.
+    longstring at or above ceil(share × number of items); Mahalanobis p and seconds per
+    item strictly below theirs. The correlation rules (even-odd, psychometric synonyms,
+    person-total) fire when the upper end of the correlation's one-sided confidence
+    interval (:func:`correlation_upper_bound`, at the rule's ``certainty``) is strictly
+    below the threshold, so a low value resting on too few points does not count. If the
+    index frame has no point-count column for a correlation rule, the correlation itself
+    is compared with the threshold.
 
     Direction: a rule that fires is a sign of possible carelessness; more rules firing is
     stronger evidence.
@@ -216,6 +311,19 @@ def apply_flags(
                 else float(settings[key])
             )
             fired = values >= threshold
+        elif rule in CORRELATION_RULES and CORRELATION_RULES[rule][0] in indices:
+            threshold = float(settings[key])
+            n_points = indices[CORRELATION_RULES[rule][0]]
+            bound = correlation_upper_bound(values, n_points, float(settings["certainty"]))
+            fired = pd.Series(bound < threshold, index=values.index)
+            if values.notna().any() and not np.isfinite(bound[values.notna().to_numpy()]).any():
+                _warn(
+                    warnings,
+                    f"The {rule.replace('_', '-')} flag rule could not flag anyone: every "
+                    f"correlation rests on 3 or fewer {CORRELATION_RULES[rule][1]}, too few to "
+                    "tell a low value apart from chance. The index still counts in the "
+                    "composite score.",
+                )
         else:
             threshold = float(settings[key])
             fired = values < threshold
@@ -231,7 +339,7 @@ def apply_flags(
         row = indices.loc[respondent]
         fired_rules = [rule for rule in applied if out.at[respondent, rule]]
         reasons[respondent] = "; ".join(
-            _reason(rule, row, thresholds[rule]) for rule in fired_rules
+            _reason(rule, row, thresholds[rule], settings_by_rule[rule]) for rule in fired_rules
         )
     out["reasons"] = reasons
     return out

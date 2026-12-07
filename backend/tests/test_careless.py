@@ -240,7 +240,8 @@ class TestEvenOdd:
             "S3": ["q9", "q10"],
         }
         result = even_odd(data, scales, warnings=warnings)
-        assert result.isna().all().all()
+        assert result[["even_odd", "even_odd_sb"]].isna().all().all()
+        assert (result["even_odd_n"] == 0).all()
         assert warnings == [
             "Even-odd consistency was not computed: it needs at least 3 scales with 4 or more "
             "items, and this survey has 2."
@@ -386,8 +387,11 @@ class TestComputeIndices:
             "mahalanobis_p",
             "even_odd",
             "even_odd_sb",
+            "even_odd_n",
             "psychsyn",
             "person_total",
+            "psychsyn_n",
+            "person_total_n",
         ]
         assert list(result.index) == list(raw.index)
         pd.testing.assert_series_equal(result["longstring"], longstring(raw))

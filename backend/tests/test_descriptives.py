@@ -168,7 +168,7 @@ def test_bfi_insights():
     results = run_pipeline(load_csv(BFI_CSV), schema)
     d = results.descriptives
     assert [s.scale for s in d.scales] == list(schema.scales)
-    assert d.n_flagged_two_rules == results.overview.n_flagged_two_rules == 72
+    assert d.n_flagged_two_rules == results.overview.n_flagged_two_rules == 9
     # gender (2 values) and education (5 values) qualify; age (64 values) and id do not.
     assert [b.column for b in d.breakdowns] == ["gender", "education"]
     assert sum(g.n for g in d.breakdowns[0].groups) == 2800

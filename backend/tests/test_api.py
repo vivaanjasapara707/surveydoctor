@@ -163,8 +163,8 @@ def test_analyze_bfi_sections(bfi_analysis) -> None:
     body = bfi_analysis
     assert body["version"] == __version__
     assert body["overview"] == {
-        "n_respondents": 2800, "n_items": 25, "n_scales": 5, "n_flagged": 686,
-        "n_flagged_two_rules": 72,
+        "n_respondents": 2800, "n_items": 25, "n_scales": 5, "n_flagged": 166,
+        "n_flagged_two_rules": 9,
     }  # fmt: skip
     assert body["verdict"]["status"] in {"clear", "review", "problem"}
     assert [c["check"] for c in body["verdict"]["checks"]] == [
@@ -197,7 +197,7 @@ def test_analyze_methods_match_the_report(bfi_analysis, client, forms_schema) ->
 
 def test_analyze_careless_section(bfi_analysis) -> None:
     careless = bfi_analysis["careless"]
-    assert careless["n_flagged"] == 686 and careless["n_shown"] == len(careless["flagged"]) == 200
+    assert careless["n_flagged"] == 166 and careless["n_shown"] == len(careless["flagged"]) == 166
     order = [(r["n_rules"], r["composite"]) for r in careless["flagged"]]
     assert order == sorted(order, reverse=True)
     top = careless["flagged"][0]
@@ -270,7 +270,7 @@ def test_analyze_without_fsqca_and_with_settings(client, bfi) -> None:
     rules_used = {r["name"]: r for r in body["careless"]["rules"]}
     assert rules_used["psychsyn"]["status"] == "switched off"
     assert rules_used["psychsyn"]["count"] is None
-    assert rules_used["even_odd"]["settings"] == {"r_below": 0.2}
+    assert rules_used["even_odd"]["settings"] == {"r_below": 0.2, "certainty": 0.90}
     assert body["structure"]["n_factors"] == 3 and body["structure"]["n_factors_source"] == "user"
 
 
@@ -308,7 +308,7 @@ def test_robustness_group_comparison(client, bfi) -> None:
     assert [v["variant"] for v in r["variants"]] == [
         "all", "any_rule", "two_rules", "composite_top10",
     ]  # fmt: skip
-    assert r["variants"][1]["n_excluded"] == 686
+    assert r["variants"][1]["n_excluded"] == 166
     assert r["verdict"] in {"stable", "sensitive", "unstable"}
     assert r["sentence"].endswith(r["caveat"])
     assert r["estimate_label"] == "Difference (A − B)"
@@ -372,7 +372,7 @@ def test_export_flags_bfi(client, bfi) -> None:
     assert expected <= set(columns)
     assert not {"gender", "education", "age"} & set(columns)
     assert (rows[0]["respondent"], rows[0]["csv_row"]) == ("61617", "2")
-    assert sum(r["flagged"] == "True" for r in rows) == 686
+    assert sum(r["flagged"] == "True" for r in rows) == 166
 
 
 def test_export_flags_google_forms_rows_and_privacy(client, forms_schema) -> None:
@@ -596,7 +596,7 @@ def test_analyze_returns_survey_insights(bfi_analysis) -> None:
     assert a1["share_mid"] is None  # 1–6 has no middle answer
     assert [b["column"] for b in insights["breakdowns"]] == ["gender", "education"]
     assert insights["min_group_size"] == 5
-    assert insights["shift_sentence"].startswith("Leaving out the 72 respondents")
+    assert insights["shift_sentence"].startswith("Leaving out the 9 respondents")
     assert insights["highlights_sentence"].startswith("The highest-rated question is O4")
 
 

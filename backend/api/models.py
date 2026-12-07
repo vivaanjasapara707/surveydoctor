@@ -52,6 +52,14 @@ class SurveySchemaModel(BaseModel):
     duration_unit: Literal["seconds", "minutes", "milliseconds"] = "seconds"
     label_map: dict[str, int] | None = None
     question_text: dict[str, str] | None = None
+    start_column: str | None = Field(
+        default=None, description="Start-time column (with end_column, instead of a duration)."
+    )
+    end_column: str | None = Field(default=None, description="End-time column.")
+    attention_checks: dict[str, int] | None = Field(
+        default=None,
+        description="Attention-check column -> the one correct answer, as a number on the scale.",
+    )
 
 
 class GroupComparisonModel(BaseModel):
@@ -451,6 +459,86 @@ class FsqcaModel(BaseModel):
     limitations: list[str]
 
 
+class MeanCIModel(BaseModel):
+    n: int
+    mean: Num
+    sd: Num
+    ci_low: Num
+    ci_high: Num
+
+
+class ItemSummaryModel(BaseModel):
+    """How one question was answered. Shares split the answers at the scale midpoint;
+    share_mid is null on scales with an even number of points."""
+
+    item: str
+    question: str
+    scale: str | None
+    reverse: bool
+    n: int
+    mean: Num
+    sd: Num
+    scored_mean: Num
+    counts: dict[str, int] = Field(description="Answer value -> number of respondents.")
+    share_low: Num
+    share_mid: Num
+    share_high: Num
+
+
+class ScaleSummaryModel(BaseModel):
+    scale: str
+    all: MeanCIModel | None
+    without_flagged: MeanCIModel | None = Field(
+        description="Without the respondents flagged by two or more rules."
+    )
+    shift: Num
+
+
+class GroupRowModel(BaseModel):
+    value: str
+    n: int
+    means: dict[str, MeanCIModel | None] = Field(
+        description="Scale -> mean; null for groups too small to show (fewer than 5)."
+    )
+
+
+class BreakdownModel(BaseModel):
+    column: str
+    label: str
+    groups: list[GroupRowModel]
+    n_small_groups: int
+    n_missing: int
+
+
+class InsightsModel(BaseModel):
+    """What respondents said: descriptive statistics only (BLUEPRINT §14)."""
+
+    scale_min: int
+    scale_max: int
+    midpoint: float
+    items: list[ItemSummaryModel]
+    scales: list[ScaleSummaryModel]
+    highest: list[str]
+    lowest: list[str]
+    breakdowns: list[BreakdownModel]
+    n_flagged_two_rules: int
+    n_respondents: int
+    n_same_answer: int = Field(
+        description="Respondents who gave the same answer to every question they answered."
+    )
+    min_group_size: int
+    highlights_sentence: str | None
+    shift_sentence: str
+    same_answer_sentence: str | None
+
+
+class MethodModel(BaseModel):
+    """One method as described in the report's "Methods and references" section."""
+
+    name: str
+    description: str
+
+
 class AnalyzeResponse(BaseModel):
     version: str
     overview: OverviewModel
@@ -464,6 +552,11 @@ class AnalyzeResponse(BaseModel):
     fsqca: FsqcaModel | None
     limitations: list[str]
     warnings: list[str]
+    methods: list[MethodModel] = Field(
+        description="How each check is computed; the same text as the HTML report."
+    )
+    references: list[str] = Field(description="Sorted reference list (verify before citing).")
+    insights: InsightsModel
 
 
 # --- /api/robustness ------------------------------------------------------------------------

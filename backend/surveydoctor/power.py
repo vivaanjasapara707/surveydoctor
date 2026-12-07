@@ -15,8 +15,10 @@ from an observed effect adds no information beyond the p-value and is not report
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
+import numpy as np
 from scipy import optimize, stats
 from statsmodels.stats.power import FTestAnovaPower, TTestIndPower
 
@@ -36,8 +38,53 @@ BENCHMARK_CAVEAT = (
 )
 
 # statsmodels' ANOVA effect-size solver only searches f below 1. When a small sample needs
-# a larger f, the same power equation is solved over this wider range instead.
+# a larger f, the same power equation is solved over a wider range instead.
 _F_SEARCH_UPPER = 100.0
+_D_SEARCH_UPPER = 100.0
+# A solver answer is accepted when it reproduces the target power this closely (0.1
+# percentage points); otherwise the power equation is solved directly.
+_POWER_TOLERANCE = 1e-3
+
+
+def _normal_effect(alpha: float, power: float, n1: float, n2: float) -> float:
+    """Normal-approximation effect size, (z_(1−α/2) + z_power) × √(1/n1 + 1/n2): only a
+    starting point for the exact search."""
+    z = stats.norm.ppf(1 - alpha / 2) + stats.norm.ppf(power)
+    return float(z * math.sqrt(1 / n1 + 1 / n2))
+
+
+def _solve_effect(
+    power_at: Callable[[float], float], target: float, limit: float, start: float
+) -> float:
+    """The effect size whose power equals ``target``, by root finding on the power function.
+
+    The upper end of the search starts at ``start`` (twice the normal-approximation
+    answer, so already near the root) and doubles until the power reaches the target. The
+    search therefore stays out of the range of huge effects, where the noncentral t and F
+    distributions return NaN.
+    """
+    upper = start
+    while upper < limit and not power_at(upper) >= target:
+        if math.isnan(power_at(upper)):
+            break
+        upper *= 2
+    if not power_at(upper) >= target:
+        raise ValueError(
+            "The smallest detectable effect could not be computed for this sample size."
+        )
+    return float(optimize.brentq(lambda x: power_at(x) - target, 1e-8, upper))
+
+
+def _scalar(value: object) -> float | None:
+    """statsmodels returns a plain number or a one-element array, depending on which of its
+    internal solvers ran; NumPy 2 refuses float() on the latter. None if not a single finite
+    number."""
+    array = np.asarray(value, dtype=float).reshape(-1)
+    if array.size != 1 or not np.isfinite(array[0]):
+        return None
+    # A two-sided test detects -d as well as +d, and the solver sometimes lands on the
+    # negative root (seen at n = 267): the smallest detectable effect is a size.
+    return abs(float(array[0]))
 
 
 @dataclass
@@ -113,10 +160,20 @@ def min_d_two_groups(
     _check_levels(alpha, power)
     if n1 < 2 or n2 < 2:
         raise ValueError(f"Each group needs at least 2 respondents, got {n1} and {n2}.")
-    d = TTestIndPower().solve_power(
-        effect_size=None, nobs1=n1, ratio=n2 / n1, alpha=alpha, power=power
+    ttest = TTestIndPower()
+
+    def power_at(x: float) -> float:
+        return float(ttest.power(x, n1, alpha, ratio=n2 / n1))
+
+    d = _scalar(
+        ttest.solve_power(effect_size=None, nobs1=n1, ratio=n2 / n1, alpha=alpha, power=power)
     )
-    d = float(d)
+    if d is None or not abs(power_at(d) - power) <= _POWER_TOLERANCE:
+        # statsmodels' fallback solver returned an array or did not converge (seen at
+        # n = 5,820): solve the same power equation directly.
+        d = _solve_effect(
+            power_at, power, _D_SEARCH_UPPER, 2 * _normal_effect(alpha, power, n1, n2)
+        )
     return SensitivityResult(
         test="two_groups",
         effect_measure="d",
@@ -176,17 +233,22 @@ def min_f_anova(
             f"got {n_total}."
         )
     anova = FTestAnovaPower()
+
+    def power_at(x: float) -> float:
+        return float(anova.power(x, n_total, alpha, k_groups))
+
     try:
-        f = anova.solve_power(
-            effect_size=None, nobs=n_total, k_groups=k_groups, alpha=alpha, power=power
+        f = _scalar(
+            anova.solve_power(
+                effect_size=None, nobs=n_total, k_groups=k_groups, alpha=alpha, power=power
+            )
         )
     except ValueError:
-        f = optimize.brentq(
-            lambda x: anova.power(x, n_total, alpha, k_groups) - power,
-            1e-8,
-            _F_SEARCH_UPPER,
+        f = None
+    if f is None or not abs(power_at(f) - power) <= _POWER_TOLERANCE:
+        f = _solve_effect(
+            power_at, power, _F_SEARCH_UPPER, _normal_effect(alpha, power, n_total, n_total)
         )
-    f = float(f)
     return SensitivityResult(
         test="anova",
         effect_measure="f",

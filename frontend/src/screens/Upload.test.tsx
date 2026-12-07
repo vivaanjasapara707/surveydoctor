@@ -27,8 +27,12 @@ describe('Upload', () => {
   it('offers a file chooser and the sample data before anything is loaded', () => {
     const { onSample } = setup({ kind: 'idle' }, null)
     expect(screen.getByLabelText('Choose a file')).toHaveAttribute('type', 'file')
-    fireEvent.click(screen.getByRole('button', { name: 'Or try the sample data' }))
-    expect(onSample).toHaveBeenCalled()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Personality questionnaire (2,800 responses)' }),
+    )
+    expect(onSample).toHaveBeenCalledWith('bfi')
+    fireEvent.click(screen.getByRole('button', { name: 'Course feedback (5,820 evaluations)' }))
+    expect(onSample).toHaveBeenCalledWith('course_feedback')
   })
 
   it('passes a chosen file on', () => {

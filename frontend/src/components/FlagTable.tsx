@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { FlaggedRespondent } from '../api/client'
 import { formatCount, formatNumber } from '../lib/format'
 import { TABLE } from '../lib/status'
 import { Button } from './Button'
+import { IconSearch } from './Icons'
 
 type SortKey = 'respondent' | 'csv_row' | 'n_rules' | 'composite'
 type Direction = 'ascending' | 'descending'
@@ -30,20 +31,40 @@ interface FlagTableProps {
   nFlagged: number
   /** Rows shown before "Show all". */
   pageSize?: number
+  /** Rule name -> label, in the order the API lists the rules; used for the filter chips. */
+  ruleLabels?: Record<string, string>
 }
 
-/** Flagged respondents with the reasons for each flag (BLUEPRINT §7.12). Sortable by any
- *  column; the API's order (most rules first, then highest composite) is the default. */
-export function FlagTable({ rows, nFlagged, pageSize = 25 }: FlagTableProps) {
+/** Flagged respondents with the reasons for each flag (BLUEPRINT §7.12), as an explorer
+ *  (design.md §11): filter by rule, search by respondent, sort by any column. The API's order
+ *  (most rules first, then highest composite) is the default. */
+export function FlagTable({ rows, nFlagged, pageSize = 25, ruleLabels = {} }: FlagTableProps) {
   const [sort, setSort] = useState<{ key: SortKey; direction: Direction } | null>(null)
   const [showAll, setShowAll] = useState(false)
+  const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState<string[]>([])
+  const searchId = useId()
+
+  // Rules that flagged someone in this list, in the API's order, with how many rows they flag.
+  const ruleNames = [
+    ...Object.keys(ruleLabels).filter((name) => rows.some((r) => r.rules.includes(name))),
+    ...[...new Set(rows.flatMap((r) => r.rules))].filter((name) => !(name in ruleLabels)),
+  ]
+  const ruleCount = (name: string) => rows.filter((r) => r.rules.includes(name)).length
+
+  const needle = query.trim().toLowerCase()
+  const filtered = rows.filter(
+    (r) =>
+      (!needle || r.respondent.toLowerCase().includes(needle) || String(r.csv_row) === needle) &&
+      (selected.length === 0 || selected.some((name) => r.rules.includes(name))),
+  )
 
   const sorted = sort
-    ? [...rows].sort((a, b) => {
+    ? [...filtered].sort((a, b) => {
         const order = compare(a, b, sort.key)
         return sort.direction === 'ascending' ? order : -order
       })
-    : rows
+    : filtered
   const visible = showAll ? sorted : sorted.slice(0, pageSize)
 
   const toggle = (key: SortKey) => {
@@ -68,6 +89,58 @@ export function FlagTable({ rows, nFlagged, pageSize = 25 }: FlagTableProps) {
           ? `The ${formatCount(rows.length)} ranked highest of ${formatCount(nFlagged)} flagged respondents. `
           : `All ${formatCount(nFlagged)} flagged respondents. `}
         Select a column heading to sort.
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <label htmlFor={searchId} className="sr-only">
+          Find a respondent by ID or CSV row
+        </label>
+        <span className="relative">
+          <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-slate">
+            <IconSearch width={16} height={16} />
+          </span>
+          <input
+            id={searchId}
+            type="search"
+            value={query}
+            placeholder="Find respondent or row"
+            onChange={(e) => setQuery(e.target.value)}
+            className="min-h-10 w-56 rounded-sm border border-field bg-paper pr-3 pl-8 text-table pointer-coarse:min-h-11"
+          />
+        </span>
+        <span className="text-table text-graphite" id={`${searchId}-rules`}>
+          Rule:
+        </span>
+        <ul className="flex flex-wrap gap-1.5" aria-labelledby={`${searchId}-rules`}>
+          {ruleNames.map((name) => {
+            const on = selected.includes(name)
+            return (
+              <li key={name}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  aria-label={`${ruleLabels[name] ?? name}, ${ruleCount(name)} in the list`}
+                  onClick={() =>
+                    setSelected(on ? selected.filter((n) => n !== name) : [...selected, name])
+                  }
+                  className={`inline-flex min-h-8 items-center gap-1.5 rounded-sm border px-2.5 text-table ${
+                    on
+                      ? 'border-signal bg-signal-soft font-semibold text-signal'
+                      : 'border-rule bg-paper text-ink hover:bg-canvas'
+                  }`}
+                >
+                  {on && <span aria-hidden="true">✓</span>}
+                  {ruleLabels[name] ?? name}
+                  <span className="tabular-nums text-graphite">{ruleCount(name)}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+      <p className="text-table text-graphite" aria-live="polite">
+        {filtered.length === rows.length
+          ? `${formatCount(rows.length)} in the list`
+          : `${formatCount(filtered.length)} of ${formatCount(rows.length)} match`}
       </p>
       <div className={TABLE.box} role="region" aria-label="Flagged respondents" tabIndex={0}>
         <table className={TABLE.table}>
@@ -110,7 +183,13 @@ export function FlagTable({ rows, nFlagged, pageSize = 25 }: FlagTableProps) {
                 <td className={TABLE.tdNum}>{row.csv_row}</td>
                 <td className={TABLE.tdNum}>{row.n_rules}</td>
                 <td className={TABLE.tdNum}>{formatNumber(row.composite)}</td>
-                <td className={`${TABLE.td} min-w-72`}>{row.reasons}</td>
+                <td className={`${TABLE.td} min-w-72`}>
+                  <ul className="space-y-0.5">
+                    {row.reasons.split('; ').map((reason) => (
+                      <li key={reason}>{reason}</li>
+                    ))}
+                  </ul>
+                </td>
               </tr>
             ))}
           </tbody>

@@ -3,8 +3,8 @@
 The report and the API read only from :class:`Results`; neither computes statistics.
 Order: prepare the data, compute the careless-response indices, flags, composite score and
 flag variants, then reliability, factor structure, sample sensitivity and, if declared, the
-robustness check and the fsQCA. Each module adds its plain-English notes to
-``Results.warnings``.
+robustness check and the fsQCA, and finally the survey insights (descriptive statistics).
+Each module adds its plain-English notes to ``Results.warnings``.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from typing import Any
 import pandas as pd
 
 from surveydoctor.careless import compute_indices
+from surveydoctor.descriptives import Descriptives, describe
 from surveydoctor.flagging import apply_flags, composite_score, flag_variants, merge_rules
 from surveydoctor.fsqca import FsqcaResults, FsqcaSpec, check_spec, fsqca
 from surveydoctor.io import DataIssue, PreparedData, prepare_data
@@ -64,6 +65,7 @@ class Results:
         robustness: The robustness check, or None if no analysis was declared.
         fsqca: The fsQCA, or None if none was requested.
         warnings: Plain-English notes from every module.
+        descriptives: Survey insights (answer distributions, scale means, group breakdowns).
     """
 
     schema: SurveySchema
@@ -81,6 +83,7 @@ class Results:
     robustness: RobustnessResult | None
     fsqca: FsqcaResults | None
     warnings: list[str]
+    descriptives: Descriptives
 
 
 def run_pipeline(
@@ -164,4 +167,5 @@ def run_pipeline(
         robustness=robustness_result,
         fsqca=fsqca_result,
         warnings=warnings,
+        descriptives=describe(prepared, schema, variants["two_rules"]),
     )

@@ -19,11 +19,37 @@ describe('FlagTable', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows the reasons for each flag', () => {
+  it('shows each reason for a flag on its own line', () => {
     render(<FlagTable rows={flagged} nFlagged={n_flagged} />)
     const first = bodyRows()[0]
-    expect(first).toHaveTextContent(flagged[0].reasons)
+    const reasons = within(first)
+      .getAllByRole('listitem')
+      .map((li) => li.textContent)
+    expect(reasons).toEqual(flagged[0].reasons.split('; '))
     expect(first).toHaveTextContent(String(flagged[0].csv_row))
+  })
+
+  it('filters by rule, with the number of respondents per rule in the list', () => {
+    const labels = Object.fromEntries(analyzeBfi.careless.rules.map((r) => [r.name, r.label]))
+    render(<FlagTable rows={flagged} nFlagged={n_flagged} ruleLabels={labels} />)
+    const longstring = flagged.filter((r) => r.rules.includes('longstring')).length
+    const chip = screen.getByRole('button', { name: `Longstring, ${longstring} in the list` })
+    fireEvent.click(chip)
+    expect(chip).toHaveAttribute('aria-pressed', 'true')
+    expect(bodyRows()).toHaveLength(Math.min(longstring, 25))
+    expect(screen.getByText(`${longstring} of 200 match`)).toBeInTheDocument()
+    for (const row of bodyRows()) {
+      expect(row).toHaveTextContent(/Longstring/)
+    }
+  })
+
+  it('finds a respondent by ID or CSV row', () => {
+    render(<FlagTable rows={flagged} nFlagged={n_flagged} />)
+    const search = screen.getByRole('searchbox', { name: 'Find a respondent by ID or CSV row' })
+    fireEvent.change(search, { target: { value: flagged[3].respondent } })
+    expect(firstCells()).toEqual([flagged[3].respondent])
+    fireEvent.change(search, { target: { value: String(flagged[5].csv_row) } })
+    expect(firstCells()).toContain(flagged[5].respondent)
   })
 
   it('sorts by a column and marks it with aria-sort', () => {

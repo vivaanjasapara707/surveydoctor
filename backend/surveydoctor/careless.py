@@ -40,6 +40,9 @@ INDEX_DIRECTIONS: dict[str, Direction] = {
     "psychsyn": "low",
     "person_total": "low",
     "seconds_per_item": "low",
+    # Attention checks (v1.1): failures count up; the number answered only gives context.
+    "attention_failed": "high",
+    "attention_answered": "ambiguous",
 }
 
 # Below this sum of squared deviations a set of values is treated as having no variance.
@@ -435,6 +438,36 @@ def seconds_per_item(
     return out
 
 
+def attention_failures(attention: pd.DataFrame) -> pd.DataFrame:
+    """Failed attention checks per respondent.
+
+    An attention check (instructed-response item) asks for one specific answer, e.g. "Select
+    'Agree' for this question". Choosing anything else is direct evidence of not reading the
+    question, the sign of careless responding that the literature recommends most strongly
+    (Meade & Craig, 2012).
+
+    Direction: more failures are more suspicious.
+
+    Limitations: a respondent can fail by mistake (one slip is not proof), and a respondent
+    who passes may still answer other questions carelessly. Blank checks are not counted as
+    failures, so a respondent who skipped every check gets NaN.
+
+    Args:
+        attention: Output of :func:`surveydoctor.io.attention_answers` (1 = failed,
+            0 = passed, NaN = blank) with one column per check.
+
+    Returns:
+        Columns ``attention_failed`` (number of answered checks failed) and
+        ``attention_answered`` (number of checks answered).
+    """
+    answered = attention.notna().sum(axis=1).astype(float)
+    failed = attention.sum(axis=1, min_count=1)
+    return pd.DataFrame(
+        {"attention_failed": failed.where(answered > 0), "attention_answered": answered},
+        index=attention.index,
+    )
+
+
 # --------------------------------------------------------------------------------------
 # All indices
 # --------------------------------------------------------------------------------------
@@ -451,7 +484,8 @@ def compute_indices(
     Longstring, IRV, Mahalanobis, psychometric synonyms and person-total use the answers as
     given (``raw_items``); even-odd consistency uses reverse-scored answers
     (``scored_items``), because it averages items within scales. Seconds per item is
-    included only if the schema declares a duration column.
+    included only if the schema declares a duration column (or start and end columns), and
+    attention-check failures only if the schema declares attention checks.
 
     Args:
         prepared: Output of :func:`surveydoctor.io.prepare_data`.
@@ -462,7 +496,8 @@ def compute_indices(
     Returns:
         One row per respondent (same index as ``prepared.raw_items``) with columns
         longstring, irv, mahalanobis, mahalanobis_p, even_odd, even_odd_sb, psychsyn,
-        person_total and, if available, seconds_per_item.
+        person_total and, if available, seconds_per_item, attention_failed and
+        attention_answered.
     """
     raw = prepared.raw_items[schema.items]
     scored = prepared.scored_items[schema.items]
@@ -478,4 +513,6 @@ def compute_indices(
         parts.append(
             seconds_per_item(prepared.durations_seconds, len(schema.items), warnings=warnings)
         )
+    if prepared.attention is not None:
+        parts.append(attention_failures(prepared.attention))
     return pd.concat(parts, axis=1)

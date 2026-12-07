@@ -9,6 +9,7 @@ import io
 import json
 import logging
 import math
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -19,6 +20,7 @@ from surveydoctor import __version__
 from surveydoctor.fsqca import FsqcaSpec
 from surveydoctor.io import load_csv
 from surveydoctor.pipeline import run_pipeline
+from surveydoctor.report import methods_and_references
 from surveydoctor.schema import SurveySchema
 from tests.conftest import BFI_CSV, BFI_SCHEMA, GOOGLE_FORMS_CSV
 
@@ -177,6 +179,20 @@ def test_analyze_bfi_sections(bfi_analysis) -> None:
     assert [s["test"] for s in body["sensitivity"]] == ["two_groups", "correlation", "anova"]
     assert body["limitations"][0].startswith("Statistical checks cannot fix who was sampled")
     assert body["warnings"]
+
+
+def test_analyze_methods_match_the_report(bfi_analysis, client, forms_schema) -> None:
+    """The website's "How this is computed" text is the report's, fsQCA included only when
+    the fsQCA was run."""
+    methods, references = methods_and_references(with_fsqca=True)
+    assert [(m["name"], m["description"]) for m in bfi_analysis["methods"]] == methods
+    assert bfi_analysis["references"] == references
+    response = post(
+        client, "/api/analyze", GOOGLE_FORMS_CSV.read_bytes(), "forms.csv", schema=forms_schema
+    )
+    body = response.json()
+    assert [m["name"] for m in body["methods"]] == [n for n, _ in methods if n != "fsQCA"]
+    assert not any("QCA" in r for r in body["references"])
 
 
 def test_analyze_careless_section(bfi_analysis) -> None:
@@ -558,3 +574,168 @@ def test_download_name() -> None:
     assert download_name("Survey 2026 (final).csv", "x", "csv") == "x_Survey_2026_final.csv"
     assert download_name(None, "x", "html") == "x_survey.html"
     assert download_name('"; evil.csv', "x", "csv") == "x_evil.csv"
+
+
+# --- v1.1: insights, attention checks, timestamps, limits and headers ---------------------------
+
+
+def test_analyze_returns_survey_insights(bfi_analysis) -> None:
+    insights = bfi_analysis["insights"]
+    assert [s["scale"] for s in insights["scales"]] == [
+        "Agreeableness", "Conscientiousness", "Extraversion", "Neuroticism", "Openness",
+    ]  # fmt: skip
+    agreeableness = insights["scales"][0]
+    assert agreeableness["all"]["n"] == 2790
+    assert agreeableness["all"]["ci_low"] < agreeableness["all"]["mean"]
+    assert agreeableness["shift"] == pytest.approx(
+        agreeableness["without_flagged"]["mean"] - agreeableness["all"]["mean"]
+    )
+    a1 = insights["items"][0]
+    assert a1["item"] == "A1" and a1["reverse"] is True
+    assert sum(a1["counts"].values()) == a1["n"] == 2784
+    assert a1["share_mid"] is None  # 1–6 has no middle answer
+    assert [b["column"] for b in insights["breakdowns"]] == ["gender", "education"]
+    assert insights["min_group_size"] == 5
+    assert insights["shift_sentence"].startswith("Leaving out the 72 respondents")
+    assert insights["highlights_sentence"].startswith("The highest-rated question is O4")
+
+
+def test_attention_checks_and_timestamps_through_the_api(client) -> None:
+    csv_text = (
+        "Start time,Completion time,Email,q1,q2,q3,q4,Check\n"
+        "9/14/2026 10:00:00,9/14/2026 10:03:00,a@example.com,4,4,5,4,Agree\n"
+        "9/14/2026 10:00:00,9/14/2026 10:00:05,b@example.com,5,5,5,5,Agree\n"
+        "9/14/2026 10:00:00,9/14/2026 10:04:00,c@example.com,2,1,2,2,Disagree\n"
+        "9/14/2026 10:00:00,9/14/2026 10:02:30,d@example.com,3,3,4,3,Agree\n"
+        "9/14/2026 10:00:00,9/14/2026 10:05:00,e@example.com,4,5,4,4,\n"
+    )
+    schema = {
+        "items": ["q1", "q2", "q3", "q4"],
+        "scales": {"S": ["q1", "q2", "q3", "q4"]},
+        "reverse_items": [],
+        "scale_min": 1,
+        "scale_max": 5,
+        "label_map": {"disagree": 2, "agree": 4},
+        "start_column": "Start time",
+        "end_column": "Completion time",
+        "attention_checks": {"Check": 4},
+    }
+    response = post(client, "/api/analyze", csv_text.encode(), schema=json.dumps(schema))
+    assert response.status_code == 200, response.text
+    body = response.json()
+    rules = {r["name"]: r for r in body["careless"]["rules"]}
+    assert rules["attention_check"]["status"] == "applied"
+    assert rules["attention_check"]["count"] == 1
+    # 5 s for 4 questions = 1.25 s per question: below 2 s.
+    assert rules["seconds_per_item"]["status"] == "applied"
+    assert rules["seconds_per_item"]["count"] == 1
+    reasons = " ".join(r["reasons"] for r in body["careless"]["flagged"])
+    assert "Failed 1 of 1 attention check" in reasons
+    assert not any("No attention checks" in x for x in body["limitations"])
+    assert "@example.com" not in response.text
+
+
+def test_invalid_attention_check_is_explained(client, bfi) -> None:
+    csv_bytes, schema_text = bfi
+    schema = json.loads(schema_text) | {"attention_checks": {"A1": 4}}
+    response = post(client, "/api/analyze", csv_bytes, schema=json.dumps(schema))
+    assert response.status_code == 422
+    assert response.json()["code"] == "invalid_schema"
+    assert "is also selected as an item" in response.json()["message"]
+
+
+def test_rate_limit_answers_429_with_retry_after() -> None:
+    limited = TestClient(create_app(rate_limit_per_minute=2))
+    for _ in range(2):
+        assert (
+            limited.post("/api/inspect", files={"file": ("a.csv", b"q1\n1\n")}).status_code == 200
+        )
+    response = limited.post("/api/inspect", files={"file": ("a.csv", b"q1\n1\n")})
+    assert response.status_code == 429
+    assert response.json()["code"] == "too_many_requests"
+    assert 1 <= int(response.headers["retry-after"]) <= 60
+    # Reading endpoints are not limited.
+    assert limited.get("/api/health").status_code == 200
+
+
+def test_rate_limit_uses_the_proxy_address() -> None:
+    limited = TestClient(create_app(rate_limit_per_minute=1))
+    send = lambda forwarded: limited.post(  # noqa: E731
+        "/api/inspect",
+        files={"file": ("a.csv", b"q1\n1\n")},
+        headers={"X-Forwarded-For": forwarded},
+    )
+    assert send("1.1.1.1, 10.0.0.1").status_code == 200
+    # Same last (proxy-added) address with a different spoofed first entry: still limited.
+    assert send("9.9.9.9, 10.0.0.1").status_code == 429
+    assert send("1.1.1.1, 10.0.0.2").status_code == 200
+
+
+def test_rate_limit_setting_from_environment(monkeypatch) -> None:
+    monkeypatch.setenv("RATE_LIMIT_PER_MINUTE", "0")
+    assert api.main.rate_limit_from_env() is None
+    monkeypatch.setenv("RATE_LIMIT_PER_MINUTE", "45")
+    assert api.main.rate_limit_from_env() == 45
+    monkeypatch.delenv("RATE_LIMIT_PER_MINUTE")
+    assert api.main.rate_limit_from_env() == 20
+
+
+def test_security_headers_on_every_response(client) -> None:
+    for response in (client.get("/api/health"), client.get("/api/nope")):
+        assert response.headers["x-content-type-options"] == "nosniff"
+        assert response.headers["x-frame-options"] == "DENY"
+        assert response.headers["referrer-policy"] == "no-referrer"
+        assert response.headers["cache-control"] == "no-store"
+
+
+def test_analysis_concurrency_setting(monkeypatch) -> None:
+    monkeypatch.delenv("ANALYSIS_CONCURRENCY", raising=False)
+    assert api.main.analysis_concurrency() == 1
+    monkeypatch.setenv("ANALYSIS_CONCURRENCY", "3")
+    assert api.main.analysis_concurrency() == 3
+    monkeypatch.setenv("ANALYSIS_CONCURRENCY", "0")
+    assert api.main.analysis_concurrency() == 1
+    monkeypatch.setenv("ANALYSIS_CONCURRENCY", "many")
+    assert api.main.analysis_concurrency() == 1
+
+
+def test_analyses_run_one_at_a_time(bfi) -> None:
+    """Two requests at once: the second analysis starts only after the first has finished."""
+    import threading as th
+
+    csv_bytes, schema = bfi
+    spans: list[tuple[float, float]] = []
+    original = api.main.run_pipeline
+
+    def timed(*args, **kwargs):
+        start = time.perf_counter()
+        result = original(*args, **kwargs)
+        spans.append((start, time.perf_counter()))
+        return result
+
+    client = TestClient(create_app())
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(api.main, "run_pipeline", timed)
+        threads = [
+            th.Thread(
+                target=post, args=(client, "/api/analyze", csv_bytes), kwargs={"schema": schema}
+            )
+            for _ in range(2)
+        ]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    (a_start, a_end), (b_start, b_end) = sorted(spans)
+    assert b_start >= a_end
+
+
+def test_course_feedback_sample(client) -> None:
+    response = client.get("/api/sample", params={"name": "course_feedback"})
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["filename"] == "course_feedback.csv"
+    assert list(body["schema"]["scales"]) == ["Course", "Instructor"]
+    assert body["csv"].startswith("Instructor,Course,Repeat,Attendance,Difficulty,")
+    # An unknown sample name is a validation error, not a file lookup.
+    assert client.get("/api/sample", params={"name": "../secret"}).status_code == 422

@@ -657,3 +657,30 @@ Never claim user adoption, accuracy on real users, or validation that was not ru
 | Frontend and backend data shapes drift apart | Regenerate `schema.ts` from `/openapi.json` after every API change; API tests pin the response shapes |
 | CORS errors after deployment | `ALLOWED_ORIGINS` must exactly match the Vercel URL; Stage 15 documents the check |
 | Owner misses days | Follow the slip rule in §9 |
+
+---
+
+## 14. v1.1 extension: real-world surveys (owner decision, 11 November 2026)
+
+The owner asked for SurveyDoctor to be industry-ready and to give useful insights for any survey, such as student feedback on courses and teachers, before deployment. These additions are approved by the owner. The supervisor is to be informed. Everything in §2 still applies: nothing is stored, the website computes no statistics, there is no LLM text and every sentence is templated.
+
+1. **Attention checks.** The schema can name instructed-response questions and the one correct answer for each (`attention_checks`: column → answer number; text answers go through `label_map`). A new flag rule, `attention_check`, fires when a respondent fails at least one answered check. It is the check that the careless-responding literature recommends most strongly (Meade & Craig, 2012), and it answers the weak real-data agreement found in Stage 8. It does not enter the composite score, which stays a ranking of the original indices.
+2. **Completion time from two timestamps.** The schema can name a start column and an end column instead of a duration column; Microsoft Forms exports "Start time" and "Completion time". Duration = end − start. Negative or unparseable values are reported and left out.
+3. **Survey insights (`descriptives.py`).** These are descriptive statistics only, with no new hypothesis tests:
+   - the answer distribution of each question (share below, at and above the scale midpoint);
+   - each scale's mean with a 95% CI (t);
+   - the same means without the respondents flagged by two or more rules, with the shift;
+   - the highest- and lowest-rated questions after reverse scoring;
+   - breakdowns of scale means by group columns. Eligible columns are non-question, non-personal columns with 2–30 values and at least two groups of 5 or more respondents. Groups under 5 are shown as "too few" without means, to protect anonymity in small classes.
+
+   The insights appear on the website and as "Survey overview" in the report.
+4. **Hardening.**
+   - The API gets a per-client request limit and security headers.
+   - Analyses run one at a time by default, so that peak memory stays inside a 512 MB server.
+   - A stress test runs at the 50,000-row limit.
+   - When 20% or more of respondents gave the same answer to every question, the limitations say that this inflates alpha.
+   - A rule that could not be applied says exactly why.
+   - The website gets an error boundary.
+   - GitHub Actions runs the backend and website tests on every push.
+
+Still out of scope: everything in §1.2, including per-course batch reports, accounts and LLM text.

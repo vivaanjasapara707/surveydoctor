@@ -2,6 +2,7 @@ import {
   MAX_UPLOAD_BYTES,
   TOO_LARGE_MESSAGE,
   type InspectResponse,
+  type SampleName,
   type SurveySchema,
 } from '../api/client'
 import { formatBytes } from './format'
@@ -13,6 +14,8 @@ export interface UploadState {
   inspect: InspectResponse
   /** The sample's schema, used to fill in the Scales step; null for an upload. */
   sampleSchema: SurveySchema | null
+  /** Which built-in sample, when source is 'sample'. */
+  sampleName?: SampleName
 }
 
 export type LoadStatus =

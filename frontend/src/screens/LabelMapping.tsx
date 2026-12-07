@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react'
 import type { LabelDetection } from '../api/client'
 import { Button } from '../components/Button'
 import { Notice } from '../components/Notice'
+import { PageHeader } from '../components/PageHeader'
 import { plural } from '../lib/format'
 import {
   initialDraft,
@@ -59,16 +60,13 @@ export function LabelMapping({ labels, confirmed, onConfirm, onEdit, onBack }: L
 
   return (
     <div className="max-w-measure space-y-8">
-      <div>
-        <h1 tabIndex={-1} className="text-section font-semibold">
-          Check the answer labels
-        </h1>
-        <p className="mt-2 text-graphite">
+      <PageHeader eyebrow="Step 2 of 5" title="Check the answer labels">
+        <p>
           Some answers are words, not numbers. Each word needs a number on the scale before the
           checks can run. Higher numbers should mean more of what the questions ask about: more
           agreement, more often, or more satisfied.
         </p>
-      </div>
+      </PageHeader>
 
       <div className="space-y-3">
         {labels.label_set && (
@@ -97,7 +95,7 @@ export function LabelMapping({ labels, confirmed, onConfirm, onEdit, onBack }: L
         )}
       </div>
 
-      <fieldset>
+      <fieldset className="rounded-md border border-rule bg-paper p-4 shadow-card sm:p-6">
         <legend className="text-sub font-semibold">Scale range</legend>
         <p className="mt-1 text-graphite">The lowest and highest number an answer can have.</p>
         <div className="mt-3 flex flex-wrap gap-4">

@@ -201,3 +201,45 @@ At most one animation: the verdict band fades in (150 ms) when results first app
 2. **Verdict status rules** in §5: approved as written.
 3. **Palette:** approved as written.
 4. **Dark mode:** out of scope for v1, agreed.
+
+## 11. Website refresh (11 November 2026)
+
+**Why.** The owner asked for a website that looks professional yet modern and attractive, with features that show expert data analysis, and delegated the design decisions to Claude Code ("lets decide"). This section updates §1–§9 **for the website only**. The HTML report keeps the original plan: it must print, and it already uses the same palette and type.
+
+**What stays.**
+- IBM Plex type.
+- Signal as the one accent colour.
+- Status colours always paired with a word and an icon.
+- Caveats next to results.
+- Plain, active words.
+- Every number and sentence comes from the API.
+
+**What changes**, all with measured contrast (WCAG 2.1):
+
+| Change | Detail |
+|---|---|
+| App canvas | The page background becomes Canvas `#F7F8FA`; content sits on Paper cards with a 1 px Rule border, an 8 px radius and a soft shadow. Ink on Canvas 15.30, Slate 4.67, Signal 6.26. |
+| Dark hero | The landing page opens with a Night `#0E1A2B` band with a faint dot grid (decorative). Paper text 17.48; Sky `#9CC8F2` 9.95; Muted `#B8C4D2` 9.88. On Night-2 `#17263C` cards: Paper 15.23, Sky 8.67. |
+| Logo | A small mark (a check inside a pulse line) in Signal, also used as the favicon. |
+| Shadows and radius | Tokens `shadow-card` (1 px + 4 px, 6% Ink) and `shadow-lift` (hover); radius `md` 8 px for cards and `lg` 12 px for the hero preview. Buttons stay at 4 px. |
+| Motion | Still one fade for the verdict band, plus gentle hover lifts on cards (150 ms); all of it off for reduced motion. |
+| Signal-soft `#E8F0F8` | Selected and active backgrounds (Signal text on it 5.78, Ink 14.13). Slate text is not used on it (4.31). |
+
+**New website features.** All of them display API data; none computes a statistic.
+1. **Results as a dashboard.** On wide screens a sticky left navigation lists the sections with a status dot and highlights the section in view. Key figures are cards.
+2. **Reliability forest plot.** Alpha per scale with its 95% CI as a horizontal line, omega as a hollow diamond, and a dashed reference at 0.70 labelled "commonly treated as acceptable" (the §7.10 wording). There is a "Show as table" switch.
+3. **Loadings heatmap.** Each cell is shaded by the size of the loading, in Signal for positive and Copper for negative, in 6 steps (Signal 8–48%, Copper 12–36% over Paper; Ink text ≥ 7.36). The value is always printed, and weak or cross loadings keep their words.
+4. **Robustness forest plot.** The estimate and 95% CI for each exclusion variant against a zero line. Changed variants are marked with the word "changed".
+5. **Flag explorer.** Filter the flagged respondents by rule (chips with the number in the list), search by respondent ID, and see each reason as a separate line.
+6. **"How this is computed".** Each section opens the method description and references sent by the API, the same text as the report's "Methods and references". A Methods section closes the results.
+7. **Copy results paragraph.** One button copies the API's templated sentences (verdict, careless responding, reliability, structure, sample size, robustness) as plain text for a thesis draft.
+8. **Data checks grouped as in the report.** Blank answers become one line listing the columns and counts, instead of one row per column.
+9. **Landing page.**
+   - A dark hero with the one-sentence promise and the two actions.
+   - A product preview drawn from interface parts (a verdict band and chart shapes, with no numbers).
+   - "How it works" in three steps.
+   - The five checks as cards with icons.
+   - "Validated against R (`psych`, `careless`, `QCA`) and G*Power" with a link to the repository's validation notes.
+   - The export guide (checked against Google's and Microsoft's help pages on 11 November 2026) and the privacy note.
+
+**Owner decision (11 November 2026):** design choices delegated to Claude Code; this section records them.

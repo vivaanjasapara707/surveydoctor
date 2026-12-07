@@ -28,6 +28,7 @@ from surveydoctor.robustness import GroupComparison, RobustnessResult
 from surveydoctor.structure import MIN_KMO, MIN_N_PER_ITEM, MIN_N_STABLE, StructureResults
 
 if TYPE_CHECKING:
+    from surveydoctor.descriptives import Descriptives, ItemSummary
     from surveydoctor.pipeline import Results
 
 Status = Literal["clear", "review", "problem", "not_checked"]
@@ -85,6 +86,18 @@ PEARSON_LIMITATION = (
 )
 NO_DURATION = (
     "The data has no completion-time column, so response-time screening was not performed."
+)
+# Share of same-answer respondents from which alpha and the factor results get a warning.
+SAME_ANSWER_WARNING_SHARE = 0.20
+SAME_ANSWER_INFLATES = (
+    "Many respondents gave the same answer to every question. Their answers make every "
+    "question correlate with every other, so alpha and the factor results look stronger and "
+    "more uniform than the questions really are; check them again without these respondents."
+)
+NO_ATTENTION_CHECKS = (
+    "No attention checks were declared. An instructed question such as “Select ‘Agree’ "
+    "here” is the most direct sign of careless responding; adding one to the next survey "
+    "makes this screening stronger."
 )
 FSQCA_LIMITATIONS = [
     "fsQCA solutions describe set relations in this sample, not causes.",
@@ -521,14 +534,78 @@ def path_status_summary(run: FsqcaRun, statuses: dict[str, str]) -> str:
     return ", ".join(parts)
 
 
+# --- Survey insights (v1.1) ---------------------------------------------------------------
+
+
+def _quoted(item: ItemSummary) -> str:
+    """A question as "code: text" when the text differs from the code."""
+    return item.item if item.question == item.item else f"{item.item} (“{item.question}”)"
+
+
+def highlights_sentence(d: Descriptives) -> str | None:
+    """The highest- and lowest-rated questions, after reverse scoring."""
+    if not d.highest or not d.lowest:
+        return None
+    by_code = {i.item: i for i in d.items}
+    top, bottom = by_code[d.highest[0]], by_code[d.lowest[0]]
+    return (
+        f"The highest-rated question is {_quoted(top)} (mean {fmt(top.scored_mean)} on a "
+        f"{d.scale_min}–{d.scale_max} scale); the lowest-rated is {_quoted(bottom)} (mean "
+        f"{fmt(bottom.scored_mean)}). Means are after reverse scoring, so higher always means "
+        "more of what the scale measures."
+    )
+
+
+def same_answer_sentence(d: Descriptives) -> str | None:
+    """How many respondents gave the same answer to every question, if any did."""
+    if d.n_same_answer == 0:
+        return None
+    return (
+        f"{fmt_count(d.n_same_answer)} respondent{'' if d.n_same_answer == 1 else 's'} "
+        f"({fmt_share(d.n_same_answer, d.n_respondents)}) gave the same answer to every "
+        "question they answered; their ratings say nothing about individual questions."
+    )
+
+
+def flagged_shift_sentence(d: Descriptives) -> str:
+    """Whether leaving out the respondents flagged by two or more rules moves the means."""
+    if d.n_flagged_two_rules == 0:
+        return (
+            "No respondent was flagged by two or more rules, so the scale means include everyone."
+        )
+    shifts = [abs(s.shift) for s in d.scales if s.shift is not None]
+    if not shifts:
+        return "The scale means could not be compared without the flagged respondents."
+    who = (
+        f"the {fmt_count(d.n_flagged_two_rules)} respondent"
+        f"{'' if d.n_flagged_two_rules == 1 else 's'} flagged by two or more rules"
+    )
+    return (
+        f"Leaving out {who} moves no scale mean by more than {fmt(max(shifts))} points, so the "
+        "averages do not depend on them."
+        if max(shifts) < 0.1
+        else f"Leaving out {who} moves a scale mean by up to {fmt(max(shifts))} points: report "
+        "the means with and without them."
+    )
+
+
 # --- Limitations --------------------------------------------------------------------------
 
 
 def limitations(results: Results) -> list[str]:
     """Limitations that apply to these results, always starting with the sampling warning."""
     items = [CONVENIENCE_SAMPLE]
-    if results.schema.duration_column is None:
+    if results.prepared.durations_seconds is None:
         items.append(NO_DURATION)
+    if not results.schema.attention_checks:
+        items.append(NO_ATTENTION_CHECKS)
+    d = getattr(results, "descriptives", None)
+    if (
+        d is not None
+        and d.n_respondents
+        and (d.n_same_answer / d.n_respondents >= SAME_ANSWER_WARNING_SHARE)
+    ):
+        items.append(SAME_ANSWER_INFLATES)
     s = results.structure
     small_n = s.n_used < MIN_N_STABLE or s.n_used < MIN_N_PER_ITEM * max(len(s.items), 1)
     low_kmo = s.kmo is not None and s.kmo.overall < MIN_KMO

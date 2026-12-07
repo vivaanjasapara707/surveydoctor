@@ -159,7 +159,7 @@ describe('validateDraft', () => {
   it('needs at least two questions and distinct ID and time columns', () => {
     const draft = { ...teamwork(), idColumn: 'Q8', durationColumn: 'Q8' }
     expect(validateDraft(draft, formsColumns, null)).toEqual([
-      'The ID column and the completion-time column must be different columns.',
+      'The ID, completion-time, start and end columns must all be different columns.',
     ])
     const few = { ...emptyDraft(formsColumns, { min: 1, max: 5 }), included: ['Q1'] }
     expect(validateDraft(few, formsColumns, null)[0]).toBe(

@@ -118,10 +118,21 @@ def test_issue_rows_group_per_column_issues() -> None:
 
 
 def test_report_has_every_section(bfi_html: str) -> None:
-    for heading in ["1 Summary", "2 Data checks", "3 Careless responding", "4 Reliability",
-                    "5 Factor structure", "6 Sample sensitivity", "7 Robustness", "8 fsQCA",
-                    "9 Limitations", "10 Methods and references"]:  # fmt: skip
+    for heading in ["1 Summary", "2 Survey overview", "3 Data checks", "4 Careless responding",
+                    "5 Reliability", "6 Factor structure", "7 Sample sensitivity", "8 Robustness",
+                    "9 fsQCA", "10 Limitations", "11 Methods and references"]:  # fmt: skip
         assert f">{heading}</h2>" in bfi_html
+
+
+def test_report_survey_overview(bfi_html: str) -> None:
+    """The v1.1 overview: scale means with and without flagged respondents, answers per
+    question and the gender and education breakdowns."""
+    assert "Leaving out the 72 respondents flagged by two or more rules" in bfi_html
+    assert "The highest-rated question is O4" in bfi_html
+    assert "Scale means by gender" in bfi_html and "Scale means by education" in bfi_html
+    assert "reverse-worded" in bfi_html
+    # 1–6 has no middle answer, so there is no "At 3.5" column.
+    assert "Below 3.5" in bfi_html and "At 3.5" not in bfi_html
 
 
 def test_report_verdict_on_bfi(bfi_html: str) -> None:

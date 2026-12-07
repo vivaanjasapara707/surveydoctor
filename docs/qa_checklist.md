@@ -19,7 +19,7 @@ Test files:
 
 - [ ] One sentence says what the tool does; two buttons: "Try with sample data" (filled) and "Upload your survey" (outlined).
 - [ ] "What it checks", "Getting a CSV file from your form" (Google Forms and Microsoft Forms) and "Your data" are shown.
-- [ ] The Google Forms and Microsoft Forms steps match what those websites show today. **[Not verified yet: please check once against the real menus.]**
+- [ ] The Google Forms and Microsoft Forms steps match those products' help pages. (Checked on 11 November 2026 against Google's "View & manage form responses" and Microsoft's "View results" pages. Microsoft's tab is now called "View responses", and the arrow next to "Open results in Excel" offers "Download a copy"; the landing page now says this.)
 - [ ] Press Tab once: a blue "Skip to content" button appears top left. Press Enter: focus jumps to the page content.
 
 ## 2. Upload (messy CSV)
@@ -88,8 +88,21 @@ Test files:
 - [ ] Windows Settings → Accessibility → Visual effects → Animation effects **off** → the verdict band appears without fading in.
 - [ ] Browser zoom at 200%: nothing overlaps, and the page does not scroll sideways (tables may scroll inside their box).
 
+## 10. Course feedback and survey insights (v1.1)
+
+- [ ] Landing → "Try 5,820 real course evaluations". The Upload screen shows **5,820** responses and credits the source (UCI Machine Learning Repository, CC BY 4.0).
+- [ ] "Continue to scales": two scales, Course and Instructor, are filled in. "Run checks" opens Results.
+- [ ] "What respondents said" is the first section. It says **2,985 respondents (51.3%) gave the same answer to every question**, and the Limitations warn that this makes alpha and the factor results look stronger than they are.
+- [ ] Answers per question show all 28 questions. The highest- and lowest-rated questions are named.
+- [ ] Group comparison "by Instructor" has 3 rows; switching "Group by" to Course gives 13 rows.
+- [ ] In the careless-responding rules, Even-odd consistency says "not applied (it needs at least 3 scales with 4 or more items, and this survey has 2)".
+- [ ] Scales screen (messy CSV): "Start and end time columns" offers a start and an end menu, and a column used in one is not offered in the other. "Add an attention check" with Q9 shows an answer menu labelled "4 (agree)", and Q9 can no longer be ticked as a question.
+- [ ] At phone width the insights do not scroll sideways.
+
 ## Log
 
 | Date | Who | Browser and width | Result / problems found |
 |---|---|---|---|
+| 11 Nov 2026 | Claude Code, automated (headless Edge 157 driven through every item above) | 1280 px, 375 px, 640 px (200% zoom) | Before the website refresh: 51 of 51 automated checks passed. After the refresh: 51 of 51 passed, with no browser errors. Also passed: the report printed to a 10-page A4 PDF; with the API stopped, the wake-up message after 3 s, the sample loading by itself once the API was back, and "Could not reach the analysis server…" after 90 s; no email address or name in the flags CSV or the report made from the messy CSV. Not automatable: opening the CSV in Excel itself (checked instead: the file starts with the UTF-8 byte-order mark that Excel needs) and a screen reader (checked instead: every control has an accessible name, each screen has one h1, and errors use role="alert"). |
+| 11 Nov 2026 | Claude Code, automated (headless Edge 157) | 1280 px, 375 px, 640 px (200% zoom) | v1.1: sections 0–10, 58 of 58 automated checks passed, 0 browser errors. Section 10 ran on the course-feedback sample: 5,820 responses with the source credited, Course and Instructor scales, the same-answer finding (2,985, 51.3%) and the alpha warning, 28 questions charted, 3 then 13 groups, the exact reason for even-odd, the accessibility audit and no sideways scroll at 375 px. The Scales-screen item for start/end times and attention checks is covered by the component tests in `ScaleBuilder.test.tsx`, not by the browser run. |
 | | | | |

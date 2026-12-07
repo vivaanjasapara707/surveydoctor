@@ -8,6 +8,8 @@ import {
 import { Button } from '../components/Button'
 import { Downloads } from '../components/Downloads'
 import { Notice } from '../components/Notice'
+import { PageHeader } from '../components/PageHeader'
+import { RobustnessForest } from '../components/RobustnessForest'
 import { StatusTag } from '../components/StatusTag'
 import { VariantTable } from '../components/VariantTable'
 import {
@@ -127,18 +129,15 @@ export function Robustness({
 
   return (
     <div className="space-y-10">
-      <div className="max-w-measure">
-        <h1 tabIndex={-1} className="text-section font-semibold">
-          Check robustness
-        </h1>
-        <p className="mt-2 text-graphite">
+      <PageHeader eyebrow="Step 5 of 5" title="Check robustness">
+        <p>
           Choose the main result you plan to report. SurveyDoctor runs it on all respondents, and
           again without the respondents flagged by each rule set, to show whether the result depends
           on them.
         </p>
-      </div>
+      </PageHeader>
 
-      <fieldset className="max-w-measure space-y-6">
+      <fieldset className="space-y-6 rounded-md border border-rule bg-paper p-4 shadow-card sm:p-6">
         <legend className="text-sub font-semibold">Your analysis</legend>
         <div className="space-y-2" role="radiogroup" aria-label="Kind of analysis">
           <Choice
@@ -279,7 +278,10 @@ export function Robustness({
       </div>
 
       {result ? (
-        <section aria-labelledby="robustness-result" className="space-y-4">
+        <section
+          aria-labelledby="robustness-result"
+          className="space-y-4 rounded-md border border-rule bg-paper p-4 shadow-card sm:p-6"
+        >
           <div className="border-b border-rule pb-2">
             <h2
               id="robustness-result"
@@ -295,6 +297,7 @@ export function Robustness({
             </p>
           </div>
           <p className="max-w-measure">{result.response.robustness.sentence}</p>
+          <RobustnessForest robustness={result.response.robustness} />
           <VariantTable robustness={result.response.robustness} />
           {result.response.warnings.length > 0 && (
             <details className="rounded-sm border border-rule">
@@ -315,7 +318,10 @@ export function Robustness({
         </p>
       )}
 
-      <section aria-labelledby="robustness-downloads" className="space-y-4">
+      <section
+        aria-labelledby="robustness-downloads"
+        className="space-y-4 rounded-md border border-rule bg-paper p-4 shadow-card sm:p-6"
+      >
         <h2 id="robustness-downloads" className="text-section font-semibold">
           Downloads
         </h2>

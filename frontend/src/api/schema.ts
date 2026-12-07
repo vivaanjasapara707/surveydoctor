@@ -33,7 +33,8 @@ export interface paths {
         };
         /**
          * Sample
-         * @description The bfi sample dataset as CSV text, with its schema.
+         * @description A sample dataset as CSV text, with its schema: 'bfi' (personality, 2,800
+         *     respondents) or 'course_feedback' (5,820 course evaluations, UCI, CC BY 4.0).
          */
         get: operations["sample_api_sample_get"];
         put?: never;
@@ -193,6 +194,17 @@ export interface components {
             limitations: string[];
             /** Warnings */
             warnings: string[];
+            /**
+             * Methods
+             * @description How each check is computed; the same text as the HTML report.
+             */
+            methods: components["schemas"]["MethodModel"][];
+            /**
+             * References
+             * @description Sorted reference list (verify before citing).
+             */
+            references: string[];
+            insights: components["schemas"]["InsightsModel"];
         };
         /** AnchorsModel */
         AnchorsModel: {
@@ -337,6 +349,19 @@ export interface components {
              * @description Optional number of EFA factors; leave out to let parallel analysis decide.
              */
             n_factors?: number | null;
+        };
+        /** BreakdownModel */
+        BreakdownModel: {
+            /** Column */
+            column: string;
+            /** Label */
+            label: string;
+            /** Groups */
+            groups: components["schemas"]["GroupRowModel"][];
+            /** N Small Groups */
+            n_small_groups: number;
+            /** N Missing */
+            n_missing: number;
         };
         /** CarelessModel */
         CarelessModel: {
@@ -622,6 +647,20 @@ export interface components {
             /** Group B */
             group_b: string | number;
         };
+        /** GroupRowModel */
+        GroupRowModel: {
+            /** Value */
+            value: string;
+            /** N */
+            n: number;
+            /**
+             * Means
+             * @description Scale -> mean; null for groups too small to show (fewer than 5).
+             */
+            means: {
+                [key: string]: components["schemas"]["MeanCIModel"] | null;
+            };
+        };
         /** HealthResponse */
         HealthResponse: {
             /**
@@ -638,6 +677,45 @@ export interface components {
             bin_edges: number[];
             /** Counts */
             counts: number[];
+        };
+        /**
+         * InsightsModel
+         * @description What respondents said: descriptive statistics only (BLUEPRINT §14).
+         */
+        InsightsModel: {
+            /** Scale Min */
+            scale_min: number;
+            /** Scale Max */
+            scale_max: number;
+            /** Midpoint */
+            midpoint: number;
+            /** Items */
+            items: components["schemas"]["ItemSummaryModel"][];
+            /** Scales */
+            scales: components["schemas"]["ScaleSummaryModel"][];
+            /** Highest */
+            highest: string[];
+            /** Lowest */
+            lowest: string[];
+            /** Breakdowns */
+            breakdowns: components["schemas"]["BreakdownModel"][];
+            /** N Flagged Two Rules */
+            n_flagged_two_rules: number;
+            /** N Respondents */
+            n_respondents: number;
+            /**
+             * N Same Answer
+             * @description Respondents who gave the same answer to every question they answered.
+             */
+            n_same_answer: number;
+            /** Min Group Size */
+            min_group_size: number;
+            /** Highlights Sentence */
+            highlights_sentence: string | null;
+            /** Shift Sentence */
+            shift_sentence: string;
+            /** Same Answer Sentence */
+            same_answer_sentence: string | null;
         };
         /** InspectResponse */
         InspectResponse: {
@@ -691,6 +769,42 @@ export interface components {
             /** Alpha If Deleted */
             alpha_if_deleted: number | null;
         };
+        /**
+         * ItemSummaryModel
+         * @description How one question was answered. Shares split the answers at the scale midpoint;
+         *     share_mid is null on scales with an even number of points.
+         */
+        ItemSummaryModel: {
+            /** Item */
+            item: string;
+            /** Question */
+            question: string;
+            /** Scale */
+            scale: string | null;
+            /** Reverse */
+            reverse: boolean;
+            /** N */
+            n: number;
+            /** Mean */
+            mean: number | null;
+            /** Sd */
+            sd: number | null;
+            /** Scored Mean */
+            scored_mean: number | null;
+            /**
+             * Counts
+             * @description Answer value -> number of respondents.
+             */
+            counts: {
+                [key: string]: number;
+            };
+            /** Share Low */
+            share_low: number | null;
+            /** Share Mid */
+            share_mid: number | null;
+            /** Share High */
+            share_high: number | null;
+        };
         /** KMOModel */
         KMOModel: {
             /** Overall */
@@ -727,6 +841,29 @@ export interface components {
             condition: string;
             /** Present */
             present: boolean;
+        };
+        /** MeanCIModel */
+        MeanCIModel: {
+            /** N */
+            n: number;
+            /** Mean */
+            mean: number | null;
+            /** Sd */
+            sd: number | null;
+            /** Ci Low */
+            ci_low: number | null;
+            /** Ci High */
+            ci_high: number | null;
+        };
+        /**
+         * MethodModel
+         * @description One method as described in the report's "Methods and references" section.
+         */
+        MethodModel: {
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
         };
         /** NecessityModel */
         NecessityModel: {
@@ -913,6 +1050,16 @@ export interface components {
             /** Sentence */
             sentence: string;
         };
+        /** ScaleSummaryModel */
+        ScaleSummaryModel: {
+            /** Scale */
+            scale: string;
+            all: components["schemas"]["MeanCIModel"] | null;
+            /** @description Without the respondents flagged by two or more rules. */
+            without_flagged: components["schemas"]["MeanCIModel"] | null;
+            /** Shift */
+            shift: number | null;
+        };
         /** ScreePointModel */
         ScreePointModel: {
             /** Position */
@@ -1037,6 +1184,23 @@ export interface components {
             question_text?: {
                 [key: string]: string;
             } | null;
+            /**
+             * Start Column
+             * @description Start-time column (with end_column, instead of a duration).
+             */
+            start_column?: string | null;
+            /**
+             * End Column
+             * @description End-time column.
+             */
+            end_column?: string | null;
+            /**
+             * Attention Checks
+             * @description Attention-check column -> the one correct answer, as a number on the scale.
+             */
+            attention_checks?: {
+                [key: string]: number;
+            } | null;
         };
         /** TruthTableRowModel */
         TruthTableRowModel: {
@@ -1147,7 +1311,9 @@ export interface operations {
     };
     sample_api_sample_get: {
         parameters: {
-            query?: never;
+            query?: {
+                name?: "bfi" | "course_feedback";
+            };
             header?: never;
             path?: never;
             cookie?: never;

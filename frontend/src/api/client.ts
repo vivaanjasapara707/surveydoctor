@@ -28,6 +28,13 @@ export type Correlation = Schemas['CorrelationModel']
 export type Analysis = GroupComparison | Correlation
 export type RobustnessResponse = Schemas['RobustnessResponse']
 export type VariantResult = Schemas['VariantResultModel']
+export type Insights = Schemas['InsightsModel']
+export type ItemSummary = Schemas['ItemSummaryModel']
+export type MeanCI = Schemas['MeanCIModel']
+export type Breakdown = Schemas['BreakdownModel']
+
+/** The built-in samples: personality (bfi) and course feedback (UCI, CC BY 4.0). */
+export type SampleName = 'bfi' | 'course_feedback'
 
 export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '')
 
@@ -159,8 +166,8 @@ export async function waitForServer({
   }
 }
 
-export function getSample(): Promise<SampleResponse> {
-  return requestJson<SampleResponse>('/api/sample')
+export function getSample(name: SampleName = 'bfi'): Promise<SampleResponse> {
+  return requestJson<SampleResponse>(`/api/sample?name=${name}`)
 }
 
 /** The sample CSV as a File, so it goes through exactly the same steps as an upload. */

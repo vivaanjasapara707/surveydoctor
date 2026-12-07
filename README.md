@@ -1,6 +1,10 @@
 # SurveyDoctor
 
-SurveyDoctor checks the quality of rating-scale survey data (careless responding, reliability, factor structure, sample sensitivity, robustness) before anyone draws conclusions from it.
+SurveyDoctor checks the quality of rating-scale survey data (careless responding, reliability, factor structure, sample sensitivity, robustness) before anyone draws conclusions from it. It also summarises what respondents said: answer shares per question, scale averages with 95% confidence intervals, the highest- and lowest-rated questions, and breakdowns by group (for example by instructor or course). Attention-check questions and start/end timestamps from Google Forms or Microsoft Forms are supported.
+
+Two sample datasets ship with it (`backend/data/sample/`, sources and licences in its README):
+- **Personality questionnaire** (`bfi`, 2,800 respondents, R package `psych`).
+- **Course feedback** (5,820 student evaluations, UCI "Turkiye Student Evaluation", CC BY 4.0).
 
 **Status:** under construction. See `BLUEPRINT.md` for the full plan. No evaluation results are reported yet; they will be copied here from generated files in `backend/results/` once they exist.
 
@@ -17,9 +21,14 @@ cd backend
 uv venv --seed --python 3.11 .venv
 # Windows:  .venv\Scripts\activate      macOS/Linux:  source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
-python scripts/download_data.py
+python scripts/download_data.py              # bfi sample (if missing)
+python scripts/download_course_feedback.py   # course-feedback sample (if missing)
 pytest
 ```
+
+Every push runs the same checks on GitHub (`.github/workflows/ci.yml`): ruff, the backend tests, and the website's lint, format check, tests and build.
+
+**Stress test** at the API's limits (50,000 rows, nothing written to disk): `python scripts/stress_test.py`. On the development laptop: about 4.5 s per analysis and a peak of about 420 MB for one request.
 
 ## Run the API locally
 
@@ -28,7 +37,17 @@ cd backend
 uvicorn api.main:app --reload
 ```
 
-Then open http://localhost:8000/docs to try every endpoint. The API is stateless: each request carries its CSV, which is processed in memory and discarded. Limits: 10 MB and 50,000 rows per file. Set `ALLOWED_ORIGINS` (comma-separated) to the website's address when deploying.
+Then open http://localhost:8000/docs to try every endpoint. The API is stateless: each request carries its CSV, which is processed in memory and discarded. Limits: 10 MB and 50,000 rows per file.
+
+Settings (environment variables):
+
+| Variable | Default | What it does |
+|---|---|---|
+| `ALLOWED_ORIGINS` | local website addresses | Comma-separated website addresses allowed to call the API. Set it to the website's address when deploying. |
+| `RATE_LIMIT_PER_MINUTE` | `20` | Requests per minute per client before the API answers 429 with `Retry-After`. `0` switches the limit off. |
+| `ANALYSIS_CONCURRENCY` | `1` | Analyses allowed to run at the same time. Others wait their turn. One 50,000-row analysis peaks at about 420 MB, so keep 1 on a 512 MB server. |
+
+Every response carries security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`).
 
 ## Run the website locally
 

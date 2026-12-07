@@ -2,11 +2,14 @@ import { useId, useRef, useState, type ChangeEvent } from 'react'
 import { WAKE_UP_MESSAGE, type SurveySchema } from '../api/client'
 import { Button } from '../components/Button'
 import { Notice } from '../components/Notice'
+import { PageHeader } from '../components/PageHeader'
 import { SCHEMA_FILENAME, saveFile, schemaBlob } from '../lib/download'
 import { plural } from '../lib/format'
+import { parseWhole } from '../lib/labels'
 import {
   DURATION_UNITS,
   buildSchema,
+  columnRoles,
   draftFromSchema,
   newScaleId,
   numericAnswers,
@@ -54,7 +57,19 @@ export function ScaleBuilder({
   const [errors, setErrors] = useState<string[]>([])
   const [fileMessage, setFileMessage] = useState<string | null>(null)
   const errorRef = useRef<HTMLDivElement>(null)
-  const ids = { min: useId(), max: useId(), id: useId(), time: useId(), unit: useId() }
+  const ids = {
+    min: useId(),
+    max: useId(),
+    id: useId(),
+    time: useId(),
+    unit: useId(),
+    start: useId(),
+    end: useId(),
+    attention: useId(),
+  }
+  const [timeMode, setTimeMode] = useState<'none' | 'duration' | 'startend'>(
+    draft.startColumn || draft.endColumn ? 'startend' : draft.durationColumn ? 'duration' : 'none',
+  )
   const running = status.kind === 'loading'
 
   const edit = (next: ScaleDraft) => {
@@ -110,19 +125,34 @@ export function ScaleBuilder({
   }
 
   const nonItems = columns.filter((c) => !draft.included.includes(c.code))
+  const roles = columnRoles(draft)
+  /** Non-question columns not yet used for another role (plus the current choice). */
+  const optionsFor = (current: string) =>
+    nonItems.filter((c) => !roles[c.code] || c.code === current)
+  const range = { min: parseWhole(draft.scaleMin), max: parseWhole(draft.scaleMax) }
+  const answerOptions =
+    range.min !== null && range.max !== null && range.min < range.max
+      ? Array.from({ length: range.max - range.min + 1 }, (_, i) => (range.min as number) + i)
+      : []
+  /** "4 (agree)" when the confirmed answer labels name the number. */
+  const answerLabel = (value: number) => {
+    const words = Object.entries(labelMap ?? {})
+      .filter(([, v]) => v === value)
+      .map(([label]) => label)
+    return words.length > 0 ? `${value} (${words.join(' / ')})` : String(value)
+  }
   const answers = numericAnswers(draft, columns)
   const unassigned = draft.included.filter((code) => !draft.assignment[code]).length
 
   return (
     <div className="space-y-10">
       <div className="max-w-measure">
-        <h1 tabIndex={-1} className="text-section font-semibold">
-          Build your scales
-        </h1>
-        <p className="mt-2 text-graphite">
-          Tick the columns that are rating questions, group them into scales, and mark the questions
-          worded in the opposite direction. SurveyDoctor never guesses these.
-        </p>
+        <PageHeader eyebrow="Step 3 of 5" title="Build your scales">
+          <p>
+            Tick the columns that are rating questions, group them into scales, and mark the
+            questions worded in the opposite direction. SurveyDoctor never guesses these.
+          </p>
+        </PageHeader>
         {isSample && (
           <div className="mt-4">
             <Notice kind="note" title="Sample scales filled in">
@@ -135,7 +165,10 @@ export function ScaleBuilder({
         )}
       </div>
 
-      <section aria-labelledby="scales-heading" className="max-w-measure space-y-3">
+      <section
+        aria-labelledby="scales-heading"
+        className="space-y-3 rounded-md border border-rule bg-paper p-4 shadow-card sm:p-6"
+      >
         <h2 id="scales-heading" className="text-sub font-semibold">
           Scales
         </h2>
@@ -185,7 +218,10 @@ export function ScaleBuilder({
         </Button>
       </section>
 
-      <section aria-labelledby="questions-heading" className="space-y-3">
+      <section
+        aria-labelledby="questions-heading"
+        className="space-y-3 rounded-md border border-rule bg-paper p-4 shadow-card sm:p-6"
+      >
         <div className="max-w-measure">
           <h2 id="questions-heading" className="text-sub font-semibold">
             Questions
@@ -223,8 +259,8 @@ export function ScaleBuilder({
             <tbody>
               {columns.map((column) => {
                 const included = draft.included.includes(column.code)
-                const otherRole =
-                  column.code === draft.idColumn || column.code === draft.durationColumn
+                const role = roles[column.code]
+                const otherRole = Boolean(role)
                 return (
                   <tr key={column.code} className={included ? undefined : 'text-slate'}>
                     <td className={td}>
@@ -243,7 +279,9 @@ export function ScaleBuilder({
                           )}
                           {otherRole && (
                             <span className="block text-small">
-                              Used as the {column.code === draft.idColumn ? 'ID' : 'time'} column
+                              {role === 'attention check'
+                                ? 'Used as an attention check'
+                                : `Used as the ${role} column`}
                             </span>
                           )}
                         </span>
@@ -309,7 +347,7 @@ export function ScaleBuilder({
         </p>
       </section>
 
-      <fieldset className="max-w-measure">
+      <fieldset className="rounded-md border border-rule bg-paper p-4 shadow-card sm:p-6">
         <legend className="text-sub font-semibold">Answer range</legend>
         <p className="mt-1 text-graphite">
           The lowest and highest answer a question can have.{' '}
@@ -345,7 +383,7 @@ export function ScaleBuilder({
         </div>
       </fieldset>
 
-      <fieldset className="max-w-measure space-y-4">
+      <fieldset className="space-y-4 rounded-md border border-rule bg-paper p-4 shadow-card sm:p-6">
         <legend className="text-sub font-semibold">Other columns (optional)</legend>
         <div>
           <label htmlFor={ids.id} className="block font-semibold">
@@ -361,60 +399,197 @@ export function ScaleBuilder({
             className={`${input} mt-1 w-64 max-w-full`}
           >
             <option value="">None</option>
-            {nonItems.map((c) => (
+            {optionsFor(draft.idColumn).map((c) => (
               <option key={c.code} value={c.code}>
                 {columnLabel(c)}
               </option>
             ))}
           </select>
         </div>
-        <div>
-          <label htmlFor={ids.time} className="block font-semibold">
-            Completion time
-          </label>
+        <fieldset>
+          <legend className="font-semibold">Completion time</legend>
           <p className="text-table text-graphite">
-            Total time each respondent took. Used to find answers that were too fast.
+            How long each respondent took. Used to find answers that were too fast to be read.
           </p>
-          <div className="mt-1 flex flex-wrap gap-3">
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+            {(
+              [
+                ['none', 'Not in the file'],
+                ['duration', 'One column with the total time'],
+                ['startend', 'Start and end time columns (e.g. Microsoft Forms)'],
+              ] as const
+            ).map(([mode, label]) => (
+              <label key={mode} className="inline-flex min-h-10 cursor-pointer items-center gap-2">
+                <input
+                  type="radio"
+                  name="time-mode"
+                  checked={timeMode === mode}
+                  onChange={() => {
+                    setTimeMode(mode)
+                    edit({ ...draft, durationColumn: '', startColumn: '', endColumn: '' })
+                  }}
+                  className="size-4 accent-signal"
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+          {timeMode === 'startend' && (
+            <div className="mt-2 flex flex-wrap gap-3">
+              {(
+                [
+                  [ids.start, 'Start time', 'startColumn'],
+                  [ids.end, 'End time', 'endColumn'],
+                ] as const
+              ).map(([id, label, key]) => (
+                <div key={key}>
+                  <label htmlFor={id} className="block text-table text-graphite">
+                    {label}
+                  </label>
+                  <select
+                    id={id}
+                    value={draft[key]}
+                    onChange={(e) => edit({ ...draft, [key]: e.target.value })}
+                    className={`${input} mt-1 w-64 max-w-full`}
+                  >
+                    <option value="">Choose…</option>
+                    {optionsFor(draft[key]).map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {columnLabel(c)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+          )}
+          {timeMode === 'duration' && (
+            <div className="mt-2 flex flex-wrap gap-3">
+              <label htmlFor={ids.time} className="sr-only">
+                Column with the total time
+              </label>
+              <select
+                id={ids.time}
+                value={draft.durationColumn}
+                onChange={(e) => edit({ ...draft, durationColumn: e.target.value })}
+                className={`${input} w-64 max-w-full`}
+              >
+                <option value="">Choose…</option>
+                {optionsFor(draft.durationColumn).map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {columnLabel(c)}
+                  </option>
+                ))}
+              </select>
+              {draft.durationColumn && (
+                <>
+                  <label htmlFor={ids.unit} className="sr-only">
+                    Unit of the completion time
+                  </label>
+                  <select
+                    id={ids.unit}
+                    value={draft.durationUnit}
+                    onChange={(e) =>
+                      edit({ ...draft, durationUnit: e.target.value as ScaleDraft['durationUnit'] })
+                    }
+                    className={`${input} w-44`}
+                  >
+                    {DURATION_UNITS.map((unit) => (
+                      <option key={unit} value={unit}>
+                        {unit}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
+            </div>
+          )}
+        </fieldset>
+        <div>
+          <h3 className="font-semibold">Attention checks</h3>
+          <p className="text-table text-graphite">
+            Questions that tell people which answer to give, such as “Select ‘Agree’ for this
+            question”. Anyone who answers anything else is flagged; this is the clearest sign of not
+            reading. Leave this empty if your form had none.
+          </p>
+          {Object.keys(draft.attention).length > 0 && (
+            <ul className="mt-2 space-y-2">
+              {Object.entries(draft.attention).map(([code, answer]) => {
+                const column = columns.find((c) => c.code === code)
+                const answerId = `${ids.attention}-${code}`
+                return (
+                  <li key={code} className="flex flex-wrap items-end gap-3">
+                    <span className="min-w-40 font-mono text-table">
+                      {column ? columnLabel(column) : code}
+                    </span>
+                    <div>
+                      <label htmlFor={answerId} className="block text-table text-graphite">
+                        Instructed answer for {code}
+                      </label>
+                      <select
+                        id={answerId}
+                        value={answer}
+                        onChange={(e) =>
+                          edit({
+                            ...draft,
+                            attention: { ...draft.attention, [code]: e.target.value },
+                          })
+                        }
+                        className={`${input} mt-1 w-56`}
+                      >
+                        <option value="">Choose…</option>
+                        {answerOptions.map((value) => (
+                          <option key={value} value={String(value)}>
+                            {answerLabel(value)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <Button
+                      variant="text"
+                      aria-label={`Remove the attention check ${code}`}
+                      onClick={() => {
+                        const attention = { ...draft.attention }
+                        delete attention[code]
+                        edit({ ...draft, attention })
+                      }}
+                    >
+                      Remove
+                    </Button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          <div className="mt-2">
+            <label htmlFor={ids.attention} className="block text-table text-graphite">
+              Add an attention check
+            </label>
             <select
-              id={ids.time}
-              value={draft.durationColumn}
-              onChange={(e) => edit({ ...draft, durationColumn: e.target.value })}
-              className={`${input} w-64 max-w-full`}
+              id={ids.attention}
+              value=""
+              onChange={(e) => {
+                if (e.target.value) {
+                  edit({ ...draft, attention: { ...draft.attention, [e.target.value]: '' } })
+                }
+              }}
+              className={`${input} mt-1 w-64 max-w-full`}
             >
-              <option value="">None</option>
-              {nonItems.map((c) => (
+              <option value="">Choose a column…</option>
+              {optionsFor('').map((c) => (
                 <option key={c.code} value={c.code}>
                   {columnLabel(c)}
                 </option>
               ))}
             </select>
-            {draft.durationColumn && (
-              <>
-                <label htmlFor={ids.unit} className="sr-only">
-                  Unit of the completion time
-                </label>
-                <select
-                  id={ids.unit}
-                  value={draft.durationUnit}
-                  onChange={(e) =>
-                    edit({ ...draft, durationUnit: e.target.value as ScaleDraft['durationUnit'] })
-                  }
-                  className={`${input} w-44`}
-                >
-                  {DURATION_UNITS.map((unit) => (
-                    <option key={unit} value={unit}>
-                      {unit}
-                    </option>
-                  ))}
-                </select>
-              </>
-            )}
           </div>
         </div>
       </fieldset>
 
-      <section aria-labelledby="schema-file-heading" className="max-w-measure space-y-3">
+      <section
+        aria-labelledby="schema-file-heading"
+        className="space-y-3 rounded-md border border-rule bg-paper p-4 shadow-card sm:p-6"
+      >
         <h2 id="schema-file-heading" className="text-sub font-semibold">
           Schema file
         </h2>

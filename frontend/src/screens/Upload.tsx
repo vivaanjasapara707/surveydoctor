@@ -1,8 +1,11 @@
 import { useState, type ChangeEvent, type DragEvent } from 'react'
-import { WAKE_UP_MESSAGE } from '../api/client'
+import { WAKE_UP_MESSAGE, type SampleName } from '../api/client'
 import { Button } from '../components/Button'
+import { Card } from '../components/Card'
+import { IconUpload } from '../components/Icons'
 import { KeyFigures } from '../components/KeyFigures'
 import { Notice } from '../components/Notice'
+import { PageHeader } from '../components/PageHeader'
 import { PreviewTable } from '../components/PreviewTable'
 import { formatCount, plural } from '../lib/format'
 import type { LoadStatus, UploadState } from '../lib/upload'
@@ -12,7 +15,7 @@ interface UploadProps {
   upload: UploadState | null
   labelsNeeded: boolean
   onFile: (file: File) => void
-  onSample: () => void
+  onSample: (name: SampleName) => void
   onCheckLabels: () => void
   onContinue: () => void
 }
@@ -31,21 +34,23 @@ export function Upload({
 
   return (
     <div className="space-y-8">
-      <div className="max-w-measure">
-        <h1 tabIndex={-1} className="text-section font-semibold">
-          Upload your survey responses
-        </h1>
-        <p className="mt-2 text-graphite">
+      <PageHeader eyebrow="Step 1 of 5" title="Upload your survey responses">
+        <p>
           Upload the responses as a CSV file: one row per respondent, one column per question or
           detail (such as a timestamp).
         </p>
-      </div>
+      </PageHeader>
 
       <DropZone onFile={onFile} disabled={loading} primary={!showFile} />
       {!showFile && (
-        <p>
-          <Button variant="text" onClick={onSample} disabled={loading}>
-            Or try the sample data
+        <p className="flex flex-wrap items-center gap-x-2 text-graphite">
+          Or try a sample:
+          <Button variant="text" onClick={() => onSample('bfi')} disabled={loading}>
+            Personality questionnaire (2,800 responses)
+          </Button>
+          <span aria-hidden="true">·</span>
+          <Button variant="text" onClick={() => onSample('course_feedback')} disabled={loading}>
+            Course feedback (5,820 evaluations)
           </Button>
         </p>
       )}
@@ -116,10 +121,13 @@ function DropZone({
       }}
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
-      className={`rounded-sm border-2 border-dashed px-4 py-8 text-center sm:px-6 sm:py-10 ${
-        dragging ? 'border-signal bg-mist' : 'border-field'
+      className={`rounded-md border-2 border-dashed px-4 py-8 text-center shadow-card sm:px-6 sm:py-12 ${
+        dragging ? 'border-signal bg-signal-soft' : 'border-field bg-paper'
       }`}
     >
+      <span className="mx-auto mb-3 inline-flex size-12 items-center justify-center rounded-full bg-signal-soft text-signal">
+        <IconUpload />
+      </span>
       <p className="font-semibold">Drag a CSV file here</p>
       <p className="my-2 text-graphite">or</p>
       <label
@@ -169,7 +177,22 @@ function FileSummary({
         </h2>
         {upload.source === 'sample' && (
           <p className="mt-1 text-graphite">
-            Personality questionnaire responses (the bfi dataset from the R package psych).
+            {upload.sampleName === 'course_feedback' ? (
+              <>
+                Student evaluations of 13 courses and 3 instructors at Gazi University, 12 questions
+                about the course and 16 about the instructor. Source: Fokoue &amp; Gunduz (2013),
+                Turkiye Student Evaluation, UCI Machine Learning Repository,{' '}
+                <a
+                  href="https://doi.org/10.24432/C5S02S"
+                  className="text-signal underline underline-offset-2"
+                >
+                  CC BY 4.0
+                </a>
+                ; question wording added as column headers.
+              </>
+            ) : (
+              'Personality questionnaire responses (the bfi dataset from the R package psych).'
+            )}
           </p>
         )}
       </div>
@@ -208,7 +231,7 @@ function FileSummary({
         )}
       </div>
 
-      <div className="space-y-2">
+      <Card className="space-y-2">
         <h3 className="font-semibold">First {plural(inspect.preview.rows.length, 'row')}</h3>
         <PreviewTable preview={inspect.preview} codes={codes} />
         {renamed && (
@@ -217,7 +240,7 @@ function FileSummary({
             <span className="font-mono">Q1</span>), which later steps use.
           </p>
         )}
-      </div>
+      </Card>
 
       <div className="max-w-measure">
         {labelsNeeded ? (

@@ -24,11 +24,7 @@ export function StepBar({ states, onSelect }: StepBarProps) {
           const state = states[step.id]
           return (
             <li key={step.id} className="flex items-center gap-1">
-              {index > 0 && (
-                <span aria-hidden="true" className="px-1 text-slate">
-                  ›
-                </span>
-              )}
+              {index > 0 && <span aria-hidden="true" className="mx-1 h-px w-4 bg-rule" />}
               <StepLabel
                 number={index + 1}
                 label={step.label}
@@ -55,11 +51,23 @@ function StepLabel({
   onSelect: () => void
 }) {
   const text = `${number} ${label}`
+  // The number sits in a circle; a space text node keeps the readable text "3 Scales".
+  const circle = (style: string, mark: string | number = number) => (
+    <span
+      aria-hidden={mark !== number}
+      className={`inline-flex size-6 items-center justify-center rounded-full text-small font-semibold ${style}`}
+    >
+      {mark}
+    </span>
+  )
   switch (state) {
     case 'current':
       return (
-        <span aria-current="step" className="border-b-2 border-signal py-1 font-semibold text-ink">
-          {text}
+        <span
+          aria-current="step"
+          className="inline-flex items-center gap-2 py-1 font-semibold text-ink"
+        >
+          {circle('bg-signal text-paper')} {label}
         </span>
       )
     case 'done':
@@ -69,19 +77,26 @@ function StepLabel({
           type="button"
           onClick={onSelect}
           aria-label={state === 'done' ? `${text} (completed)` : undefined}
-          className="min-h-10 rounded-sm px-1 text-signal underline underline-offset-2 hover:text-ink pointer-coarse:min-h-11"
+          className="inline-flex min-h-10 items-center gap-2 rounded-sm px-1 text-signal hover:underline underline-offset-2 pointer-coarse:min-h-11"
         >
-          {state === 'done' && <span aria-hidden="true">✓ </span>}
-          {text}
+          {state === 'done'
+            ? circle('bg-signal-soft text-signal', '✓')
+            : circle('border border-signal text-signal')}{' '}
+          {label}
         </button>
       )
     case 'skipped':
       return (
-        <span className="py-1 text-slate">
-          {text} <span className="text-small">(not needed)</span>
+        <span className="inline-flex items-center gap-2 py-1 text-slate">
+          {circle('border border-rule text-slate')} {label}{' '}
+          <span className="text-small">(not needed)</span>
         </span>
       )
     case 'locked':
-      return <span className="py-1 text-slate">{text}</span>
+      return (
+        <span className="inline-flex items-center gap-2 py-1 text-slate">
+          {circle('border border-rule text-slate')} {label}
+        </span>
+      )
   }
 }

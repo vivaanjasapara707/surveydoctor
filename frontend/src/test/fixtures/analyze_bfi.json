@@ -245,7 +245,7 @@
         "enabled": true,
         "settings": { "r_below": 0.0 },
         "description": "correlation below 0.00",
-        "status": "not applied (index not computed)",
+        "status": "not applied (the data has 1 item pair(s) correlating above 0.60, and at least 3 are needed)",
         "count": null
       },
       {
@@ -264,6 +264,15 @@
         "settings": { "seconds_below": 2.0 },
         "description": "fewer than 2 seconds per question",
         "status": "not applied (no completion-time column)",
+        "count": null
+      },
+      {
+        "name": "attention_check",
+        "label": "Attention checks",
+        "enabled": true,
+        "settings": { "failures_at_least": 1.0 },
+        "description": "1 or more attention checks answered other than instructed",
+        "status": "not applied (no attention checks declared)",
         "count": null
       }
     ],
@@ -3440,6 +3449,7 @@
   "limitations": [
     "Statistical checks cannot fix who was sampled. If respondents were recruited through personal networks or social media, results may not generalise.",
     "The data has no completion-time column, so response-time screening was not performed.",
+    "No attention checks were declared. An instructed question such as “Select ‘Agree’ here” is the most direct sign of careless responding; adding one to the next survey makes this screening stronger.",
     "Factor analysis uses Pearson correlations, which treat ordinal answers (such as 1–5 ratings) as continuous. This can understate how strongly items are related.",
     "Flag thresholds are heuristics and conventions, not proven cut-offs. A flag is a reason to look at a respondent, not proof that they answered carelessly.",
     "The composite score is a relative ranking within this file, not a probability. In SurveyDoctor's simulation study it separated straightlining and midpoint responding poorly; the longstring index is the one that catches those patterns.",
@@ -3457,5 +3467,805 @@
     "Reliability for scale 'Neuroticism' used 2694 respondents who answered all its items; 106 respondents with a missing answer were left out.",
     "Reliability for scale 'Openness' used 2726 respondents who answered all its items; 74 respondents with a missing answer were left out.",
     "Factor analysis used 2436 respondents who answered all 25 analysed questions; 364 respondents with a missing answer were left out."
-  ]
+  ],
+  "methods": [
+    {
+      "name": "Careless-response indices",
+      "description": "Longstring is the longest run of identical answers in question order. Mahalanobis D² measures how unusual a whole answer pattern is (p from a chi-square distribution). Even-odd consistency correlates the odd-item and even-item halves of each scale across scales. Psychometric synonyms correlates answers to pairs of items that correlate above 0.60 in the sample. Person-total correlation compares a respondent's answers with everyone else's item means. IRV (the spread of a respondent's answers) is reported in the flags CSV only."
+    },
+    {
+      "name": "Composite score",
+      "description": "The average percentile rank across the available indices, each turned so that higher means more unusual. A relative ranking within one file, not a probability."
+    },
+    {
+      "name": "Reliability",
+      "description": "Cronbach's alpha with a 95% confidence interval (Feldt method), McDonald's omega total from a one-factor model, corrected item-total correlations and alpha if an item is deleted, on respondents who answered every item of the scale."
+    },
+    {
+      "name": "Factor structure",
+      "description": "Kaiser-Meyer-Olkin measure (KMO) and Bartlett's test of sphericity; parallel analysis against the 95th percentile of eigenvalues from random normal data; exploratory factor analysis (minimum residuals, oblimin rotation) with the suggested number of factors."
+    },
+    {
+      "name": "Sample sensitivity",
+      "description": "The smallest true effect that a two-sided test would detect with 80% power at α = 0.05 for the analysed sample size. Not post-hoc power: it uses no observed result."
+    },
+    {
+      "name": "Robustness",
+      "description": "The declared analysis rerun without the respondents of each flag variant: Welch's t-test with Cohen's d (Mann-Whitney U as a companion), or Pearson's r with a Fisher-z interval (Spearman's ρ as a companion)."
+    }
+  ],
+  "references": [
+    "Cohen, J. (1988). Statistical power analysis for the behavioral sciences (2nd ed.). Lawrence Erlbaum.",
+    "Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. Psychometrika, 16(3), 297–334.",
+    "Curran, P. G. (2016). Methods for the detection of carelessly invalid responses in survey data. Journal of Experimental Social Psychology, 66, 4–19.",
+    "Horn, J. L. (1965). A rationale and test for the number of factors in factor analysis. Psychometrika, 30(2), 179–185.",
+    "Huang, J. L., Curran, P. G., Keeney, J., Poposki, E. M., & DeShon, R. P. (2012). Detecting and deterring insufficient effort responding to surveys. Journal of Business and Psychology, 27(1), 99–114.",
+    "Johnson, J. A. (2005). Ascertaining the validity of individual protocols from Web-based personality inventories. Journal of Research in Personality, 39(1), 103–129.",
+    "Kaiser, H. F. (1974). An index of factorial simplicity. Psychometrika, 39(1), 31–36.",
+    "McDonald, R. P. (1999). Test theory: A unified treatment. Lawrence Erlbaum.",
+    "Meade, A. W., & Craig, S. B. (2012). Identifying careless responses in survey data. Psychological Methods, 17(3), 437–455."
+  ],
+  "insights": {
+    "scale_min": 1,
+    "scale_max": 6,
+    "midpoint": 3.5,
+    "items": [
+      {
+        "item": "A1",
+        "question": "A1",
+        "scale": "Agreeableness",
+        "reverse": true,
+        "n": 2784,
+        "mean": 2.413433908045977,
+        "sd": 1.407737150521484,
+        "scored_mean": 4.586566091954023,
+        "counts": { "1": 922, "2": 818, "3": 402, "4": 337, "5": 223, "6": 82 },
+        "share_low": 0.7693965517241379,
+        "share_mid": null,
+        "share_high": 0.23060344827586207
+      },
+      {
+        "item": "A2",
+        "question": "A2",
+        "scale": "Agreeableness",
+        "reverse": false,
+        "n": 2773,
+        "mean": 4.802380093761269,
+        "sd": 1.1720199216508462,
+        "scored_mean": 4.802380093761269,
+        "counts": { "1": 47, "2": 126, "3": 151, "4": 553, "5": 1023, "6": 873 },
+        "share_low": 0.11684096646231518,
+        "share_mid": null,
+        "share_high": 0.8831590335376848
+      },
+      {
+        "item": "A3",
+        "question": "A3",
+        "scale": "Agreeableness",
+        "reverse": false,
+        "n": 2774,
+        "mean": 4.603821196827686,
+        "sd": 1.3018336391914327,
+        "scored_mean": 4.603821196827686,
+        "counts": { "1": 90, "2": 172, "3": 207, "4": 564, "5": 986, "6": 755 },
+        "share_low": 0.16906993511175197,
+        "share_mid": null,
+        "share_high": 0.830930064888248
+      },
+      {
+        "item": "A4",
+        "question": "A4",
+        "scale": "Agreeableness",
+        "reverse": false,
+        "n": 2781,
+        "mean": 4.699748291981302,
+        "sd": 1.4796326862639155,
+        "scored_mean": 4.699748291981302,
+        "counts": { "1": 129, "2": 215, "3": 185, "4": 451, "5": 654, "6": 1147 },
+        "share_low": 0.19021934555915138,
+        "share_mid": null,
+        "share_high": 0.8097806544408486
+      },
+      {
+        "item": "A5",
+        "question": "A5",
+        "scale": "Agreeableness",
+        "reverse": false,
+        "n": 2784,
+        "mean": 4.560344827586207,
+        "sd": 1.2585120983718432,
+        "scored_mean": 4.560344827586207,
+        "counts": { "1": 59, "2": 186, "3": 254, "4": 617, "5": 973, "6": 695 },
+        "share_low": 0.17923850574712644,
+        "share_mid": null,
+        "share_high": 0.8207614942528736
+      },
+      {
+        "item": "C1",
+        "question": "C1",
+        "scale": "Conscientiousness",
+        "reverse": false,
+        "n": 2779,
+        "mean": 4.502338970852825,
+        "sd": 1.2413465477086096,
+        "scored_mean": 4.502338970852825,
+        "counts": { "1": 73, "2": 161, "3": 275, "4": 655, "5": 1018, "6": 597 },
+        "share_low": 0.18315940985966175,
+        "share_mid": null,
+        "share_high": 0.8168405901403383
+      },
+      {
+        "item": "C2",
+        "question": "C2",
+        "scale": "Conscientiousness",
+        "reverse": false,
+        "n": 2776,
+        "mean": 4.369956772334294,
+        "sd": 1.3183465476695864,
+        "scored_mean": 4.369956772334294,
+        "counts": { "1": 89, "2": 236, "3": 296, "4": 643, "5": 962, "6": 550 },
+        "share_low": 0.22370317002881845,
+        "share_mid": null,
+        "share_high": 0.7762968299711815
+      },
+      {
+        "item": "C3",
+        "question": "C3",
+        "scale": "Conscientiousness",
+        "reverse": false,
+        "n": 2780,
+        "mean": 4.303956834532374,
+        "sd": 1.2885518111416603,
+        "scored_mean": 4.303956834532374,
+        "counts": { "1": 84, "2": 248, "3": 293, "4": 741, "5": 942, "6": 472 },
+        "share_low": 0.22482014388489208,
+        "share_mid": null,
+        "share_high": 0.7751798561151079
+      },
+      {
+        "item": "C4",
+        "question": "C4",
+        "scale": "Conscientiousness",
+        "reverse": true,
+        "n": 2774,
+        "mean": 2.553352559480894,
+        "sd": 1.375118107401273,
+        "scored_mean": 4.446647440519106,
+        "counts": { "1": 769, "2": 794, "3": 472, "4": 448, "5": 228, "6": 63 },
+        "share_low": 0.7335976928622927,
+        "share_mid": null,
+        "share_high": 0.2664023071377073
+      },
+      {
+        "item": "C5",
+        "question": "C5",
+        "scale": "Conscientiousness",
+        "reverse": true,
+        "n": 2784,
+        "mean": 3.2966954022988504,
+        "sd": 1.6285418679833679,
+        "scored_mean": 3.7033045977011496,
+        "counts": { "1": 504, "2": 567, "3": 348, "4": 614, "5": 466, "6": 285 },
+        "share_low": 0.509698275862069,
+        "share_mid": null,
+        "share_high": 0.49030172413793105
+      },
+      {
+        "item": "E1",
+        "question": "E1",
+        "scale": "Extraversion",
+        "reverse": true,
+        "n": 2777,
+        "mean": 2.9744328411955347,
+        "sd": 1.6315054587283944,
+        "scored_mean": 4.025567158804465,
+        "counts": { "1": 663, "2": 652, "3": 404, "4": 450, "5": 367, "6": 241 },
+        "share_low": 0.6190133237306445,
+        "share_mid": null,
+        "share_high": 0.3809866762693554
+      },
+      {
+        "item": "E2",
+        "question": "E2",
+        "scale": "Extraversion",
+        "reverse": true,
+        "n": 2784,
+        "mean": 3.141882183908046,
+        "sd": 1.6052103155514634,
+        "scored_mean": 3.858117816091954,
+        "counts": { "1": 533, "2": 670, "3": 343, "4": 599, "5": 385, "6": 254 },
+        "share_low": 0.555316091954023,
+        "share_mid": null,
+        "share_high": 0.444683908045977
+      },
+      {
+        "item": "E3",
+        "question": "E3",
+        "scale": "Extraversion",
+        "reverse": false,
+        "n": 2775,
+        "mean": 4.000720720720721,
+        "sd": 1.3527187713868505,
+        "scored_mean": 4.000720720720721,
+        "counts": { "1": 149, "2": 293, "3": 412, "4": 826, "5": 743, "6": 352 },
+        "share_low": 0.30774774774774777,
+        "share_mid": null,
+        "share_high": 0.6922522522522523
+      },
+      {
+        "item": "E4",
+        "question": "E4",
+        "scale": "Extraversion",
+        "reverse": false,
+        "n": 2791,
+        "mean": 4.422429236832676,
+        "sd": 1.4575173975211413,
+        "scored_mean": 4.422429236832676,
+        "counts": { "1": 140, "2": 262, "3": 271, "4": 450, "5": 942, "6": 726 },
+        "share_low": 0.24113221067717663,
+        "share_mid": null,
+        "share_high": 0.7588677893228234
+      },
+      {
+        "item": "E5",
+        "question": "E5",
+        "scale": "Extraversion",
+        "reverse": false,
+        "n": 2779,
+        "mean": 4.416336811802807,
+        "sd": 1.3347677186532771,
+        "scored_mean": 4.416336811802807,
+        "counts": { "1": 95, "2": 221, "3": 288, "4": 619, "5": 940, "6": 616 },
+        "share_low": 0.21734436847786973,
+        "share_mid": null,
+        "share_high": 0.7826556315221302
+      },
+      {
+        "item": "N1",
+        "question": "N1",
+        "scale": "Neuroticism",
+        "reverse": false,
+        "n": 2778,
+        "mean": 2.9290856731461483,
+        "sd": 1.5709174818637917,
+        "scored_mean": 2.9290856731461483,
+        "counts": { "1": 654, "2": 654, "3": 427, "4": 515, "5": 334, "6": 194 },
+        "share_low": 0.6245500359971202,
+        "share_mid": null,
+        "share_high": 0.3754499640028798
+      },
+      {
+        "item": "N2",
+        "question": "N2",
+        "scale": "Neuroticism",
+        "reverse": false,
+        "n": 2779,
+        "mean": 3.507736595897805,
+        "sd": 1.5259435895342515,
+        "scored_mean": 3.507736595897805,
+        "counts": { "1": 325, "2": 535, "3": 411, "4": 709, "5": 510, "6": 289 },
+        "share_low": 0.45735876214465637,
+        "share_mid": null,
+        "share_high": 0.5426412378553437
+      },
+      {
+        "item": "N3",
+        "question": "N3",
+        "scale": "Neuroticism",
+        "reverse": false,
+        "n": 2789,
+        "mean": 3.2165650770885623,
+        "sd": 1.602902081765988,
+        "scored_mean": 3.2165650770885623,
+        "counts": { "1": 499, "2": 638, "3": 365, "4": 591, "5": 439, "6": 257 },
+        "share_low": 0.5385442811043385,
+        "share_mid": null,
+        "share_high": 0.4614557188956615
+      },
+      {
+        "item": "N4",
+        "question": "N4",
+        "scale": "Neuroticism",
+        "reverse": false,
+        "n": 2764,
+        "mean": 3.185600578871201,
+        "sd": 1.5696850936330353,
+        "scored_mean": 3.185600578871201,
+        "counts": { "1": 472, "2": 655, "3": 401, "4": 608, "5": 380, "6": 248 },
+        "share_low": 0.552821997105644,
+        "share_mid": null,
+        "share_high": 0.447178002894356
+      },
+      {
+        "item": "N5",
+        "question": "N5",
+        "scale": "Neuroticism",
+        "reverse": false,
+        "n": 2771,
+        "mean": 2.9696860339227715,
+        "sd": 1.618647385897704,
+        "scored_mean": 2.9696860339227715,
+        "counts": { "1": 654, "2": 660, "3": 382, "4": 507, "5": 327, "6": 241 },
+        "share_low": 0.6120534103211837,
+        "share_mid": null,
+        "share_high": 0.3879465896788163
+      },
+      {
+        "item": "O1",
+        "question": "O1",
+        "scale": "Openness",
+        "reverse": false,
+        "n": 2778,
+        "mean": 4.81605471562275,
+        "sd": 1.1295302830428444,
+        "scored_mean": 4.81605471562275,
+        "counts": { "1": 22, "2": 103, "3": 210, "4": 606, "5": 925, "6": 912 },
+        "share_low": 0.12059035277177826,
+        "share_mid": null,
+        "share_high": 0.8794096472282218
+      },
+      {
+        "item": "O2",
+        "question": "O2",
+        "scale": "Openness",
+        "reverse": true,
+        "n": 2800,
+        "mean": 2.713214285714286,
+        "sd": 1.5651518378766438,
+        "scored_mean": 4.286785714285714,
+        "counts": { "1": 805, "2": 717, "3": 388, "4": 435, "5": 276, "6": 179 },
+        "share_low": 0.6821428571428572,
+        "share_mid": null,
+        "share_high": 0.31785714285714284
+      },
+      {
+        "item": "O3",
+        "question": "O3",
+        "scale": "Openness",
+        "reverse": false,
+        "n": 2772,
+        "mean": 4.438311688311688,
+        "sd": 1.2209011140901669,
+        "scored_mean": 4.438311688311688,
+        "counts": { "1": 76, "2": 145, "3": 292, "4": 775, "5": 943, "6": 541 },
+        "share_low": 0.18506493506493507,
+        "share_mid": null,
+        "share_high": 0.814935064935065
+      },
+      {
+        "item": "O4",
+        "question": "O4",
+        "scale": "Openness",
+        "reverse": false,
+        "n": 2786,
+        "mean": 4.892318736539842,
+        "sd": 1.2212504438750365,
+        "scored_mean": 4.892318736539842,
+        "counts": { "1": 55, "2": 125, "3": 154, "4": 481, "5": 887, "6": 1084 },
+        "share_low": 0.1198851399856425,
+        "share_mid": null,
+        "share_high": 0.8801148600143575
+      },
+      {
+        "item": "O5",
+        "question": "O5",
+        "scale": "Openness",
+        "reverse": true,
+        "n": 2780,
+        "mean": 2.489568345323741,
+        "sd": 1.3279590221286275,
+        "scored_mean": 4.510431654676259,
+        "counts": { "1": 746, "2": 883, "3": 526, "4": 364, "5": 191, "6": 70 },
+        "share_low": 0.7751798561151079,
+        "share_mid": null,
+        "share_high": 0.22482014388489208
+      }
+    ],
+    "scales": [
+      {
+        "scale": "Agreeableness",
+        "all": {
+          "n": 2790,
+          "mean": 4.651505376344086,
+          "sd": 0.8974584003097913,
+          "ci_low": 4.618189684981654,
+          "ci_high": 4.684821067706518
+        },
+        "without_flagged": {
+          "n": 2718,
+          "mean": 4.676490066225166,
+          "sd": 0.8803016921938036,
+          "ci_low": 4.643380887213824,
+          "ci_high": 4.709599245236508
+        },
+        "shift": 0.024984689881080158
+      },
+      {
+        "scale": "Conscientiousness",
+        "all": {
+          "n": 2790,
+          "mean": 4.2656093189964155,
+          "sd": 0.9520679525204384,
+          "ci_low": 4.2302663971949315,
+          "ci_high": 4.3009522407978995
+        },
+        "without_flagged": {
+          "n": 2718,
+          "mean": 4.284896983075791,
+          "sd": 0.9439524344148444,
+          "ci_low": 4.249393825003533,
+          "ci_high": 4.32040014114805
+        },
+        "shift": 0.019287664079375766
+      },
+      {
+        "scale": "Extraversion",
+        "all": {
+          "n": 2796,
+          "mean": 4.144635193133047,
+          "sd": 1.0612561375970817,
+          "ci_low": 4.105281288267815,
+          "ci_high": 4.18398909799828
+        },
+        "without_flagged": {
+          "n": 2724,
+          "mean": 4.166997063142437,
+          "sd": 1.0562065026629677,
+          "ci_low": 4.127315711185793,
+          "ci_high": 4.2066784150990815
+        },
+        "shift": 0.02236187000938994
+      },
+      {
+        "scale": "Neuroticism",
+        "all": {
+          "n": 2791,
+          "mean": 3.1601039054102467,
+          "sd": 1.1962703494847755,
+          "ci_low": 3.115703599994829,
+          "ci_high": 3.2045042108256645
+        },
+        "without_flagged": {
+          "n": 2719,
+          "mean": 3.143306362633321,
+          "sd": 1.1936008209281508,
+          "ci_low": 3.0984218994642267,
+          "ci_high": 3.1881908258024154
+        },
+        "shift": -0.016797542776925578
+      },
+      {
+        "scale": "Openness",
+        "all": {
+          "n": 2794,
+          "mean": 4.587670007158196,
+          "sd": 0.8086375212647551,
+          "ci_low": 4.557673062431711,
+          "ci_high": 4.617666951884681
+        },
+        "without_flagged": {
+          "n": 2722,
+          "mean": 4.607990448199853,
+          "sd": 0.7963299471285348,
+          "ci_low": 4.578061579238111,
+          "ci_high": 4.637919317161596
+        },
+        "shift": 0.02032044104165731
+      }
+    ],
+    "highest": ["O4", "O1", "A2"],
+    "lowest": ["N1", "N5", "N4"],
+    "breakdowns": [
+      {
+        "column": "gender",
+        "label": "gender",
+        "groups": [
+          {
+            "value": "1",
+            "n": 919,
+            "means": {
+              "Agreeableness": {
+                "n": 917,
+                "mean": 4.386205016357688,
+                "sd": 0.9273518393279542,
+                "ci_low": 4.326103948834949,
+                "ci_high": 4.446306083880427
+              },
+              "Conscientiousness": {
+                "n": 917,
+                "mean": 4.138767720828789,
+                "sd": 0.967625118865759,
+                "ci_low": 4.0760565683413,
+                "ci_high": 4.201478873316279
+              },
+              "Extraversion": {
+                "n": 918,
+                "mean": 3.9848583877995636,
+                "sd": 1.1196663369975306,
+                "ci_low": 3.9123331819305136,
+                "ci_high": 4.057383593668614
+              },
+              "Neuroticism": {
+                "n": 916,
+                "mean": 2.9483078602620085,
+                "sd": 1.143353268406273,
+                "ci_low": 2.874167337324552,
+                "ci_high": 3.022448383199465
+              },
+              "Openness": {
+                "n": 918,
+                "mean": 4.654684095860566,
+                "sd": 0.8145252100224091,
+                "ci_low": 4.601924084605056,
+                "ci_high": 4.707444107116077
+              }
+            }
+          },
+          {
+            "value": "2",
+            "n": 1881,
+            "means": {
+              "Agreeableness": {
+                "n": 1873,
+                "mean": 4.781393486385477,
+                "sd": 0.8531189831823561,
+                "ci_low": 4.742732788071897,
+                "ci_high": 4.820054184699058
+              },
+              "Conscientiousness": {
+                "n": 1873,
+                "mean": 4.327709556860651,
+                "sd": 0.9383840202411132,
+                "ci_low": 4.285184912322209,
+                "ci_high": 4.370234201399094
+              },
+              "Extraversion": {
+                "n": 1878,
+                "mean": 4.222736954206603,
+                "sd": 1.0227615036084352,
+                "ci_low": 4.176450404615281,
+                "ci_high": 4.269023503797925
+              },
+              "Neuroticism": {
+                "n": 1875,
+                "mean": 3.2635733333333325,
+                "sd": 1.2081548900490127,
+                "ci_low": 3.208852757694972,
+                "ci_high": 3.318293908971693
+              },
+              "Openness": {
+                "n": 1876,
+                "mean": 4.5548773987206825,
+                "sd": 0.8039246637346746,
+                "ci_low": 4.518475212816347,
+                "ci_high": 4.591279584625018
+              }
+            }
+          }
+        ],
+        "n_small_groups": 0,
+        "n_missing": 0
+      },
+      {
+        "column": "education",
+        "label": "education",
+        "groups": [
+          {
+            "value": "1",
+            "n": 224,
+            "means": {
+              "Agreeableness": {
+                "n": 222,
+                "mean": 4.5162162162162165,
+                "sd": 0.8911876808230558,
+                "ci_low": 4.398340158072951,
+                "ci_high": 4.634092274359482
+              },
+              "Conscientiousness": {
+                "n": 223,
+                "mean": 4.124215246636772,
+                "sd": 0.9416758055878658,
+                "ci_low": 3.99994386492314,
+                "ci_high": 4.2484866283504035
+              },
+              "Extraversion": {
+                "n": 224,
+                "mean": 3.9756696428571425,
+                "sd": 1.0886180393812328,
+                "ci_low": 3.8323310984317924,
+                "ci_high": 4.119008187282493
+              },
+              "Neuroticism": {
+                "n": 224,
+                "mean": 3.2558035714285714,
+                "sd": 1.2149709907351678,
+                "ci_low": 3.095828109851624,
+                "ci_high": 3.415779033005519
+              },
+              "Openness": {
+                "n": 224,
+                "mean": 4.546875,
+                "sd": 0.837163191092501,
+                "ci_low": 4.436645563304383,
+                "ci_high": 4.657104436695617
+              }
+            }
+          },
+          {
+            "value": "2",
+            "n": 292,
+            "means": {
+              "Agreeableness": {
+                "n": 291,
+                "mean": 4.581615120274914,
+                "sd": 0.8854165995761948,
+                "ci_low": 4.479458735451084,
+                "ci_high": 4.683771505098743
+              },
+              "Conscientiousness": {
+                "n": 292,
+                "mean": 4.229109589041095,
+                "sd": 0.9854483663766115,
+                "ci_low": 4.115608365210213,
+                "ci_high": 4.342610812871977
+              },
+              "Extraversion": {
+                "n": 292,
+                "mean": 4.19486301369863,
+                "sd": 1.079259792349982,
+                "ci_low": 4.070556848664742,
+                "ci_high": 4.319169178732517
+              },
+              "Neuroticism": {
+                "n": 292,
+                "mean": 3.2347602739726025,
+                "sd": 1.277501162693976,
+                "ci_low": 3.087621214881884,
+                "ci_high": 3.381899333063321
+              },
+              "Openness": {
+                "n": 292,
+                "mean": 4.61404109589041,
+                "sd": 0.8199979706345882,
+                "ci_low": 4.519595992137205,
+                "ci_high": 4.708486199643614
+              }
+            }
+          },
+          {
+            "value": "3",
+            "n": 1249,
+            "means": {
+              "Agreeableness": {
+                "n": 1246,
+                "mean": 4.7585473515248795,
+                "sd": 0.8496119930414633,
+                "ci_low": 4.711326684770775,
+                "ci_high": 4.805768018278984
+              },
+              "Conscientiousness": {
+                "n": 1245,
+                "mean": 4.387349397590361,
+                "sd": 0.9088318237010315,
+                "ci_low": 4.33681702474639,
+                "ci_high": 4.437881770434332
+              },
+              "Extraversion": {
+                "n": 1247,
+                "mean": 4.233520449077787,
+                "sd": 1.0267231318271794,
+                "ci_low": 4.176479035078399,
+                "ci_high": 4.2905618630771745
+              },
+              "Neuroticism": {
+                "n": 1243,
+                "mean": 3.1299275945293643,
+                "sd": 1.1994653577789067,
+                "ci_low": 3.0631818367809474,
+                "ci_high": 3.1966733522777813
+              },
+              "Openness": {
+                "n": 1246,
+                "mean": 4.507584269662921,
+                "sd": 0.7805135929607725,
+                "ci_low": 4.4642040295390615,
+                "ci_high": 4.55096450978678
+              }
+            }
+          },
+          {
+            "value": "4",
+            "n": 394,
+            "means": {
+              "Agreeableness": {
+                "n": 394,
+                "mean": 4.61484771573604,
+                "sd": 0.905251347524977,
+                "ci_low": 4.525185659456044,
+                "ci_high": 4.704509772016037
+              },
+              "Conscientiousness": {
+                "n": 393,
+                "mean": 4.220865139949109,
+                "sd": 0.9416982946756047,
+                "ci_low": 4.127473810744684,
+                "ci_high": 4.314256469153534
+              },
+              "Extraversion": {
+                "n": 394,
+                "mean": 4.056472081218274,
+                "sd": 1.1271527282296103,
+                "ci_low": 3.9448314505459336,
+                "ci_high": 4.168112711890615
+              },
+              "Neuroticism": {
+                "n": 394,
+                "mean": 3.063705583756345,
+                "sd": 1.1771855747821174,
+                "ci_low": 2.9471093703989255,
+                "ci_high": 3.180301797113765
+              },
+              "Openness": {
+                "n": 394,
+                "mean": 4.68502538071066,
+                "sd": 0.8070721906884657,
+                "ci_low": 4.605087634822319,
+                "ci_high": 4.7649631265990005
+              }
+            }
+          },
+          {
+            "value": "5",
+            "n": 418,
+            "means": {
+              "Agreeableness": {
+                "n": 417,
+                "mean": 4.735131894484413,
+                "sd": 0.8822880789156353,
+                "ci_low": 4.650202926944728,
+                "ci_high": 4.820060862024097
+              },
+              "Conscientiousness": {
+                "n": 417,
+                "mean": 4.2829736211031175,
+                "sd": 0.9805673307671766,
+                "ci_low": 4.188584302018637,
+                "ci_high": 4.377362940187598
+              },
+              "Extraversion": {
+                "n": 418,
+                "mean": 4.153947368421052,
+                "sd": 1.0325935158260058,
+                "ci_low": 4.0546696758440595,
+                "ci_high": 4.253225060998045
+              },
+              "Neuroticism": {
+                "n": 418,
+                "mean": 3.0647129186602875,
+                "sd": 1.108434001901474,
+                "ci_low": 2.958143616804239,
+                "ci_high": 3.171282220516336
+              },
+              "Openness": {
+                "n": 418,
+                "mean": 4.826555023923445,
+                "sd": 0.7942618539553317,
+                "ci_low": 4.750191495628836,
+                "ci_high": 4.902918552218055
+              }
+            }
+          }
+        ],
+        "n_small_groups": 0,
+        "n_missing": 223
+      }
+    ],
+    "n_flagged_two_rules": 72,
+    "n_respondents": 2800,
+    "n_same_answer": 5,
+    "min_group_size": 5,
+    "highlights_sentence": "The highest-rated question is O4 (mean 4.89 on a 1–6 scale); the lowest-rated is N1 (mean 2.93). Means are after reverse scoring, so higher always means more of what the scale measures.",
+    "shift_sentence": "Leaving out the 72 respondents flagged by two or more rules moves no scale mean by more than 0.02 points, so the averages do not depend on them.",
+    "same_answer_sentence": "5 respondents (0.2%) gave the same answer to every question they answered; their ratings say nothing about individual questions."
+  }
 }

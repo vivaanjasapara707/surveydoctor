@@ -46,6 +46,8 @@ MEASURE_LABELS: dict[str, str] = {
     "psychsyn": "Psychometric synonyms",
     "person_total": "Person-total correlation",
     "seconds_per_item": "Seconds per item",
+    # v1.1 rule; neither evaluation dataset declares attention checks, so it is never listed.
+    "attention_check": "Attention checks",
     FLAG_MEASURE: "Default flag rule (any rule fires)",
 }
 

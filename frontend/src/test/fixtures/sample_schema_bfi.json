@@ -40,5 +40,8 @@
   "duration_column": null,
   "duration_unit": "seconds",
   "label_map": null,
-  "question_text": null
+  "question_text": null,
+  "start_column": null,
+  "end_column": null,
+  "attention_checks": null
 }

@@ -15,10 +15,14 @@ multipart form fields next to the file, because a file upload cannot carry a JSO
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
+import threading
+import time
+from collections import defaultdict, deque
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import pandas as pd
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -57,6 +61,8 @@ REQUEST_OVERHEAD_BYTES = 1024 * 1024
 MAX_REQUEST_BYTES = MAX_UPLOAD_BYTES + REQUEST_OVERHEAD_BYTES
 DEFAULT_ORIGINS = ("http://localhost:5173", "http://127.0.0.1:5173")
 SAMPLE_DIR = Path(__file__).resolve().parents[1] / "data" / "sample"
+SampleName = Literal["bfi", "course_feedback"]
+SAMPLE_SCRIPTS = {"bfi": "download_data.py", "course_feedback": "download_course_feedback.py"}
 
 # Keep uploads in memory (BLUEPRINT §2 rule 7: no uploaded data is stored).
 MultiPartParser.spool_max_size = MAX_REQUEST_BYTES
@@ -138,6 +144,96 @@ class CatchUnexpected:
             if not started:
                 response = error_response("internal_error", INTERNAL_ERROR_MESSAGE)
                 await response(scope, receive, send)
+
+
+class SecurityHeaders:
+    """Headers that every response carries.
+
+    ``Cache-Control: no-store`` keeps results (which describe the uploaded answers) out of
+    browser and proxy caches; the others stop the API's responses being sniffed as another
+    type, framed, or sending the page address on to other sites.
+    """
+
+    HEADERS = (
+        (b"x-content-type-options", b"nosniff"),
+        (b"x-frame-options", b"DENY"),
+        (b"referrer-policy", b"no-referrer"),
+        (b"cache-control", b"no-store"),
+    )
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def with_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                names = {name.lower() for name, _ in message.get("headers", [])}
+                extra = [(n, v) for n, v in self.HEADERS if n not in names]
+                message["headers"] = list(message.get("headers", [])) + extra
+            await send(message)
+
+        await self.app(scope, receive, with_headers)
+
+
+RATE_LIMIT_MESSAGE = (
+    "Too many analyses from this connection in the last minute. Wait a minute and try again."
+)
+
+
+class RateLimit:
+    """At most ``per_minute`` POST requests (the analyses) per client in any 60 seconds.
+
+    The free server has one small worker; without a limit, one script could keep it busy for
+    everyone. Behind a proxy (Render) the client is the last address in X-Forwarded-For,
+    the one the proxy itself added; earlier entries can be set by the client. The counts
+    live in memory only and hold no request data.
+    """
+
+    WINDOW_SECONDS = 60.0
+
+    def __init__(self, app: ASGIApp, per_minute: int) -> None:
+        self.app = app
+        self.per_minute = per_minute
+        self.hits: dict[str, deque[float]] = defaultdict(deque)
+
+    def _client(self, scope: Scope) -> str:
+        forwarded = dict(scope["headers"]).get(b"x-forwarded-for")
+        if forwarded:
+            return forwarded.decode("latin-1").split(",")[-1].strip()
+        client = scope.get("client")
+        return client[0] if client else "unknown"
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope.get("method") != "POST":
+            await self.app(scope, receive, send)
+            return
+        now = time.monotonic()
+        hits = self.hits[self._client(scope)]
+        while hits and now - hits[0] > self.WINDOW_SECONDS:
+            hits.popleft()
+        if len(hits) >= self.per_minute:
+            wait = max(1, math.ceil(self.WINDOW_SECONDS - (now - hits[0])))
+            response = error_response("too_many_requests", RATE_LIMIT_MESSAGE)
+            response.headers["Retry-After"] = str(wait)
+            await response(scope, receive, send)
+            return
+        hits.append(now)
+        # Forget clients that have been quiet for a whole window, so memory stays small.
+        if len(self.hits) > 1000:
+            for key in [k for k, v in self.hits.items() if not v or now - v[-1] > 60]:
+                del self.hits[key]
+        await self.app(scope, receive, send)
+
+
+def rate_limit_from_env() -> int | None:
+    """RATE_LIMIT_PER_MINUTE (default 20; 0 switches the limit off)."""
+    value = os.environ.get("RATE_LIMIT_PER_MINUTE", "20").strip()
+    limit = int(value) if value.isdigit() else 20
+    return limit or None
 
 
 # --- Request parsing ------------------------------------------------------------------------
@@ -238,10 +334,27 @@ def parse_fsqca(value: str | None):
     return convert.to_fsqca_spec(model)
 
 
+def analysis_concurrency() -> int:
+    """ANALYSIS_CONCURRENCY: analyses allowed to run at the same time (default 1).
+
+    A 50,000-row analysis peaks at about 420 MB in this process (scripts/stress_test.py,
+    measured 11 November 2026), and Render's free service has 512 MB, so two at once could
+    run out of memory and stop the server for everyone. Further requests wait their turn; an
+    analysis takes seconds.
+    """
+    value = os.environ.get("ANALYSIS_CONCURRENCY", "1").strip()
+    return max(1, int(value)) if value.isdigit() else 1
+
+
+_ANALYSIS_SLOTS = threading.BoundedSemaphore(analysis_concurrency())
+
+
 def analyse(df: pd.DataFrame, schema: SurveySchema, **settings: Any) -> Results:
-    """Run the pipeline; data that does not fit the schema is a 400, bad settings a 422."""
+    """Run the pipeline, one analysis at a time (see :func:`analysis_concurrency`); data
+    that does not fit the schema is a 400, bad settings a 422."""
     try:
-        return run_pipeline(df, schema, **settings)
+        with _ANALYSIS_SLOTS:
+            return run_pipeline(df, schema, **settings)
     except DataError as exc:
         raise ApiError("data_mismatch", str(exc)) from exc
     except ValueError as exc:
@@ -311,7 +424,11 @@ def allowed_origins() -> list[str]:
     return origins or list(DEFAULT_ORIGINS)
 
 
-def create_app(origins: list[str] | None = None) -> FastAPI:
+def create_app(
+    origins: list[str] | None = None, rate_limit_per_minute: int | None = None
+) -> FastAPI:
+    """The API. ``rate_limit_per_minute`` caps POST requests per client (None: no cap; the
+    deployed app uses :func:`rate_limit_from_env`)."""
     app = FastAPI(
         title="SurveyDoctor API",
         version=__version__,
@@ -326,6 +443,9 @@ def create_app(origins: list[str] | None = None) -> FastAPI:
     # Added innermost first: CORS is outermost, so error responses carry CORS headers too.
     app.add_middleware(CatchUnexpected)
     app.add_middleware(RequestSizeLimit, max_bytes=MAX_REQUEST_BYTES)
+    if rate_limit_per_minute:
+        app.add_middleware(RateLimit, per_minute=rate_limit_per_minute)
+    app.add_middleware(SecurityHeaders)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=origins if origins is not None else allowed_origins(),
@@ -340,14 +460,16 @@ def create_app(origins: list[str] | None = None) -> FastAPI:
         return m.HealthResponse(status="ok", version=__version__)
 
     @app.get("/api/sample", response_model=m.SampleResponse, responses=ERROR_RESPONSES)
-    def sample() -> m.SampleResponse:
-        """The bfi sample dataset as CSV text, with its schema."""
-        csv_path, schema_path = SAMPLE_DIR / "bfi.csv", SAMPLE_DIR / "bfi_schema.json"
+    def sample(name: SampleName = "bfi") -> m.SampleResponse:
+        """A sample dataset as CSV text, with its schema: 'bfi' (personality, 2,800
+        respondents) or 'course_feedback' (5,820 course evaluations, UCI, CC BY 4.0)."""
+        csv_path, schema_path = SAMPLE_DIR / f"{name}.csv", SAMPLE_DIR / f"{name}_schema.json"
         if not (csv_path.exists() and schema_path.exists()):
+            script = SAMPLE_SCRIPTS[name]
             raise ApiError(
                 "sample_missing",
-                "The sample data is not on the server. Run 'python scripts/download_data.py' "
-                "in the backend folder.",
+                f"The sample data is not on the server. Run 'python scripts/{script}' in the "
+                "backend folder.",
             )
         return m.SampleResponse(
             filename=csv_path.name,
@@ -443,4 +565,4 @@ def create_app(origins: list[str] | None = None) -> FastAPI:
     return app
 
 
-app = create_app()
+app = create_app(rate_limit_per_minute=rate_limit_from_env())

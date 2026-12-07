@@ -14,6 +14,7 @@ import pandas as pd
 
 from api import models as m
 from surveydoctor import __version__, text
+from surveydoctor.descriptives import MIN_GROUP_SIZE, MeanCI
 from surveydoctor.flagging import composite_bins
 from surveydoctor.fsqca import Anchors, FsqcaCheck, FsqcaResults, FsqcaRun, FsqcaSpec, Solution
 from surveydoctor.io import detect_label_scale, inspect_columns, preview_rows
@@ -21,6 +22,7 @@ from surveydoctor.pipeline import Results
 from surveydoctor.report import (
     RULE_LABELS,
     csv_rows,
+    methods_and_references,
     respondent_ids,
     rule_description,
     rule_status,
@@ -289,6 +291,82 @@ def sensitivity_models(results: Results) -> list[m.SensitivityModel]:
     ]
 
 
+# --- Survey insights (v1.1) -----------------------------------------------------------------
+
+
+def _mean_ci(value: MeanCI | None) -> m.MeanCIModel | None:
+    if value is None:
+        return None
+    return m.MeanCIModel(
+        n=value.n,
+        mean=num(value.mean),
+        sd=num(value.sd),
+        ci_low=num(value.ci_low),
+        ci_high=num(value.ci_high),
+    )
+
+
+def insights_model(results: Results) -> m.InsightsModel:
+    d = results.descriptives
+    return m.InsightsModel(
+        scale_min=d.scale_min,
+        scale_max=d.scale_max,
+        midpoint=d.midpoint,
+        items=[
+            m.ItemSummaryModel(
+                item=i.item,
+                question=i.question,
+                scale=i.scale,
+                reverse=i.reverse,
+                n=i.n,
+                mean=num(i.mean),
+                sd=num(i.sd),
+                scored_mean=num(i.scored_mean),
+                counts={str(k): v for k, v in i.counts.items()},
+                share_low=num(i.share_low),
+                share_mid=num(i.share_mid),
+                share_high=num(i.share_high),
+            )
+            for i in d.items
+        ],
+        scales=[
+            m.ScaleSummaryModel(
+                scale=s.scale,
+                all=_mean_ci(s.all),
+                without_flagged=_mean_ci(s.without_flagged),
+                shift=num(s.shift),
+            )
+            for s in d.scales
+        ],
+        highest=d.highest,
+        lowest=d.lowest,
+        breakdowns=[
+            m.BreakdownModel(
+                column=b.column,
+                label=b.label,
+                groups=[
+                    m.GroupRowModel(
+                        value=g.value,
+                        n=g.n,
+                        means={scale: _mean_ci(v) for scale, v in g.means.items()},
+                    )
+                    for g in b.groups
+                ],
+                n_small_groups=b.n_small_groups,
+                n_missing=b.n_missing,
+            )
+            for b in d.breakdowns
+        ],
+        n_flagged_two_rules=d.n_flagged_two_rules,
+        n_respondents=d.n_respondents,
+        n_same_answer=d.n_same_answer,
+        min_group_size=MIN_GROUP_SIZE,
+        highlights_sentence=text.highlights_sentence(d),
+        shift_sentence=text.flagged_shift_sentence(d),
+        same_answer_sentence=text.same_answer_sentence(d),
+    )
+
+
 # --- fsQCA ----------------------------------------------------------------------------------
 
 
@@ -424,6 +502,7 @@ def _warnings(results: Results) -> list[str]:
 
 
 def analyze_response(results: Results) -> m.AnalyzeResponse:
+    methods, references = methods_and_references(results.fsqca is not None)
     return m.AnalyzeResponse(
         version=__version__,
         overview=m.OverviewModel(**vars(results.overview)),
@@ -437,6 +516,9 @@ def analyze_response(results: Results) -> m.AnalyzeResponse:
         fsqca=fsqca_model(results.fsqca) if results.fsqca is not None else None,
         limitations=text.limitations(results),
         warnings=_warnings(results),
+        methods=[m.MethodModel(name=name, description=d) for name, d in methods],
+        references=references,
+        insights=insights_model(results),
     )
 
 

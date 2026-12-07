@@ -20,7 +20,7 @@ function api(inspect = inspectGoogleForms) {
   fetchMock.mockImplementation(async (input) => {
     const url = String(input)
     if (url.endsWith('/api/health')) return json({ status: 'ok', version: '0.1.0' })
-    if (url.endsWith('/api/sample')) {
+    if (url.includes('/api/sample')) {
       return json({ filename: 'bfi.csv', csv: 'id,A1\n61617,2\n', schema: sampleSchemaBfi })
     }
     if (url.endsWith('/api/inspect')) return json(inspect)
@@ -53,7 +53,8 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('App', () => {
+// Full flows load the Results and Robustness screens on demand, which takes a moment.
+describe('App', { timeout: 15000 }, () => {
   it('goes from an upload with text labels to the results', async () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Upload your survey' }))
@@ -95,7 +96,7 @@ describe('App', () => {
     expect(schema.reverse_items).toEqual(['Q2'])
     expect(schema.label_map['Strongly agre']).toBe(5)
     expect(schema.question_text.Q2).toBe('I prefer to work alone.')
-    expect(within(progress()).getByText('4 Results', { selector: '[aria-current="step"]' }))
+    expect(progress().querySelector('[aria-current="step"]')).toHaveTextContent('4 Results')
   })
 
   it('runs the sample data with its own scales', async () => {
@@ -118,7 +119,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try with sample data' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Continue to scales' }))
     fireEvent.click(screen.getByRole('button', { name: 'Run checks' }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Change scales' }, LAZY))
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Change scales' }, LAZY))[0])
 
     expect(within(progress()).getByRole('button', { name: '4 Results' })).toBeVisible()
     fireEvent.click(screen.getByRole('checkbox', { name: 'A1 is reverse-worded' }))
@@ -168,13 +169,13 @@ describe('App', () => {
     const body = call?.[1]?.body as FormData
     expect(JSON.parse(String(body.get('analysis')))).toEqual(robustnessGender.robustness.analysis)
     expect(JSON.parse(String(body.get('schema')))).toEqual({ ...sampleSchemaBfi, label_map: null })
-    expect(within(progress()).getByText('5 Robustness', { selector: '[aria-current="step"]' }))
+    expect(progress().querySelector('[aria-current="step"]')).toHaveTextContent('5 Robustness')
 
     fireEvent.click(screen.getByRole('button', { name: 'Back to results' }))
     const chips = within(await screen.findByRole('list', { name: 'Checks' }, LAZY)).getAllByRole(
       'listitem',
     )
-    expect(chips[3]).toHaveTextContent('RobustnessNo concern')
+    expect(chips[3]).toHaveTextContent(/^Robustness✓No concern/)
   })
 
   it('refuses a file over 10 MB without sending it', () => {

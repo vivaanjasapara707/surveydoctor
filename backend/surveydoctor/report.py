@@ -20,6 +20,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from surveydoctor import __version__, text
 from surveydoctor.charts import FONT_DIR, TOKENS, composite_histogram, scree_plot
+from surveydoctor.descriptives import MIN_GROUP_SIZE
 from surveydoctor.flagging import longstring_threshold
 from surveydoctor.fsqca import Anchors, FsqcaCheck, FsqcaRun, Solution
 from surveydoctor.pipeline import Results
@@ -41,6 +42,7 @@ RULE_LABELS = {
     "psychsyn": "Psychometric synonyms",
     "person_total": "Person-total correlation",
     "seconds_per_item": "Seconds per item",
+    "attention_check": "Attention checks",
 }
 
 METHODS = [
@@ -123,6 +125,14 @@ REFERENCES = [
 ]
 
 
+def methods_and_references(with_fsqca: bool) -> tuple[list[tuple[str, str]], list[str]]:
+    """The method descriptions and the sorted reference list, with the fsQCA ones if the
+    fsQCA was run. Shared by the report and the API, so both say exactly the same."""
+    methods = METHODS + [FSQCA_METHOD] * with_fsqca
+    references = sorted(REFERENCES + FSQCA_REFERENCES * with_fsqca)
+    return methods, references
+
+
 @dataclass
 class Cell:
     """One table cell: display text plus an optional marker word and tint class."""
@@ -145,6 +155,9 @@ def rule_description(name: str, settings: dict[str, Any], n_items: int) -> str:
         return f"answer pattern unusual at p < {settings['p_below']:g}"
     if name == "seconds_per_item":
         return f"fewer than {settings['seconds_below']:g} seconds per question"
+    if name == "attention_check":
+        n_failed = int(settings["failures_at_least"])
+        return f"{n_failed} or more attention checks answered other than instructed"
     return f"correlation below {settings['r_below']:.2f}"
 
 
@@ -214,9 +227,23 @@ def rule_status(results: Results, name: str) -> str:
         return "applied"
     if not results.rules[name]["enabled"]:
         return "switched off"
-    if name == "seconds_per_item" and results.schema.duration_column is None:
+    if name == "seconds_per_item" and results.prepared.durations_seconds is None:
         return "not applied (no completion-time column)"
+    if name == "attention_check" and not results.schema.attention_checks:
+        return "not applied (no attention checks declared)"
+    # The index module says why it could not compute an index; reuse its exact reason.
+    prefix = _NOT_COMPUTED_PREFIX.get(name)
+    for warning in results.warnings if prefix else []:
+        if warning.startswith(prefix):
+            return f"not applied ({warning[len(prefix) :].rstrip('.')})"
     return "not applied (index not computed)"
+
+
+# Start of careless.py's warning when an index cannot be computed for anyone.
+_NOT_COMPUTED_PREFIX = {
+    "even_odd": "Even-odd consistency was not computed: ",
+    "psychsyn": "Psychometric synonyms were not computed: ",
+}
 
 
 def respondent_table(results: Results) -> pd.DataFrame:
@@ -521,6 +548,88 @@ def _fsqca_section(results: Results) -> dict[str, Any] | None:
     return section
 
 
+def _share_text(share: float | None) -> str:
+    return "–" if share is None or math.isnan(share) else f"{share:.0%}"
+
+
+def _insights_section(results: Results) -> dict[str, Any]:
+    """The survey overview (BLUEPRINT §14): scale means with CIs, with and without the
+    respondents flagged by two or more rules, answers per question and group breakdowns."""
+    d = results.descriptives
+    midpoint = f"{d.midpoint:g}"
+
+    def ci_text(value: Any) -> str:
+        return "–" if value is None else f"{text.fmt(value.ci_low)} to {text.fmt(value.ci_high)}"
+
+    scales = [
+        {
+            "scale": s.scale,
+            "n": text.fmt_count(s.all.n) if s.all else "–",
+            "mean": text.fmt(s.all.mean) if s.all else "–",
+            "ci": ci_text(s.all),
+            "cleaned": text.fmt(s.without_flagged.mean) if s.without_flagged else "–",
+            "shift": f"{s.shift:+.2f}" if s.shift is not None else "–",
+        }
+        for s in d.scales
+    ]
+    items = [
+        {
+            "item": i.item,
+            "question": i.question,
+            "reverse": i.reverse,
+            "n": text.fmt_count(i.n),
+            "mean": text.fmt(i.mean),
+            "low": _share_text(i.share_low),
+            "mid": _share_text(i.share_mid),
+            "high": _share_text(i.share_high),
+        }
+        for i in d.items
+    ]
+    scale_names = [s.scale for s in d.scales]
+    breakdowns = []
+    for b in d.breakdowns:
+        notes = []
+        if b.n_small_groups:
+            notes.append(
+                f"{b.n_small_groups} group(s) with fewer than {MIN_GROUP_SIZE} respondents are "
+                "shown without means, to keep them stable and anonymous."
+            )
+        if b.n_missing:
+            notes.append(f"{text.fmt_count(b.n_missing)} respondent(s) have no value.")
+        breakdowns.append(
+            {
+                "label": b.label,
+                "groups": [
+                    {
+                        "value": g.value,
+                        "n": text.fmt_count(g.n),
+                        "cells": [
+                            "too few"
+                            if g.means[name] is None
+                            else f"{text.fmt(g.means[name].mean)} ({ci_text(g.means[name])})"
+                            for name in scale_names
+                        ],
+                    }
+                    for g in b.groups
+                ],
+                "note": " ".join(notes),
+            }
+        )
+    return {
+        "highlights": text.highlights_sentence(d),
+        "shift": text.flagged_shift_sentence(d),
+        "same_answer": text.same_answer_sentence(d),
+        "scales": scales,
+        "questions": items,
+        "range": f"{d.scale_min}–{d.scale_max}",
+        "midpoint": midpoint,
+        "has_mid": d.midpoint == int(d.midpoint),
+        "n_flagged": text.fmt_count(d.n_flagged_two_rules),
+        "scale_names": scale_names,
+        "breakdowns": breakdowns,
+    }
+
+
 def report_context(
     results: Results, source_name: str | None = None, generated_at: datetime | None = None
 ) -> dict[str, Any]:
@@ -561,6 +670,7 @@ def report_context(
                 ),
             ],  # fmt: skip
         },
+        "insights": _insights_section(results),
         "issues": _issue_rows(results.issues),
         "careless": _careless_section(results),
         "reliability": _reliability_section(results),
@@ -574,8 +684,8 @@ def report_context(
         "limitations": text.limitations(results),
         # The Pearson note is already a limitation (text.PEARSON_LIMITATION); don't repeat it.
         "warnings": [w for w in results.warnings if w != PEARSON_NOTE],
-        "methods": METHODS + [FSQCA_METHOD] * with_fsqca,
-        "references": sorted(REFERENCES + FSQCA_REFERENCES * with_fsqca),
+        "methods": methods_and_references(with_fsqca)[0],
+        "references": methods_and_references(with_fsqca)[1],
     }
 
 

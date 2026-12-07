@@ -132,7 +132,41 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 {% endfor %}
 </dl>
 
-<h2 id="data">2 Data checks</h2>
+<h2 id="overview">2 Survey overview</h2>
+<p>What respondents said. {% if insights.highlights %}{{ insights.highlights }} {% endif %}{% if insights.same_answer %}{{ insights.same_answer }} {% endif %}{{ insights.shift }}</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Scale</th><th class="num">N</th><th class="num">Mean</th><th class="num">95% CI</th><th class="num">Mean without flagged</th><th class="num">Shift</th></tr></thead>
+  <tbody>
+  {% for s in insights.scales %}
+    <tr><td>{{ s.scale }}</td><td class="num">{{ s.n }}</td><td class="num">{{ s.mean }}</td><td class="num">{{ s.ci }}</td><td class="num">{{ s.cleaned }}</td><td class="num">{{ s.shift }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<p class="secondary">Scale means on the {{ insights.range }} scale, after reverse scoring; "without flagged" leaves out the {{ insights.n_flagged }} respondents flagged by two or more rules.</p>
+<h3>Answers per question</h3>
+<div class="table-wrap"><table class="compact">
+  <thead><tr><th>Question</th><th class="num">N</th><th class="num">Mean</th><th class="num">Below {{ insights.midpoint }}</th>{% if insights.has_mid %}<th class="num">At {{ insights.midpoint }}</th>{% endif %}<th class="num">Above {{ insights.midpoint }}</th></tr></thead>
+  <tbody>
+  {% for i in insights.questions %}
+    <tr><td><span class="code">{{ i.item }}</span>{% if i.question != i.item %} {{ i.question }}{% endif %}{% if i.reverse %}<span class="mark">reverse-worded</span>{% endif %}</td><td class="num">{{ i.n }}</td><td class="num">{{ i.mean }}</td><td class="num">{{ i.low }}</td>{% if insights.has_mid %}<td class="num">{{ i.mid }}</td>{% endif %}<td class="num">{{ i.high }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<p class="secondary">Means and shares use the answers as given, before reverse scoring.</p>
+{% for b in insights.breakdowns %}
+<h3>Scale means by {{ b.label }}</h3>
+<div class="table-wrap"><table class="compact">
+  <thead><tr><th>{{ b.label }}</th><th class="num">N</th>{% for scale in insights.scale_names %}<th class="num">{{ scale }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for g in b.groups %}
+    <tr><td>{{ g.value }}</td><td class="num">{{ g.n }}</td>{% for cell in g.cells %}<td class="num">{{ cell }}</td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% if b.note %}<p class="secondary">{{ b.note }}</p>{% endif %}
+{% endfor %}
+
+<h2 id="data">3 Data checks</h2>
 {% if issues %}
 <p>Every problem in the data was counted. Nothing was removed silently.</p>
 <div class="table-wrap"><table>
@@ -147,7 +181,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 <p>No invalid or missing answers were found.</p>
 {% endif %}
 
-<h2 id="careless">3 Careless responding</h2>
+<h2 id="careless">4 Careless responding</h2>
 <p>{{ careless.sentence }}</p>
 <h3>Rules used</h3>
 <div class="table-wrap"><table>
@@ -178,7 +212,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 <p>No respondent was flagged by any rule.</p>
 {% endif %}
 
-<h2 id="reliability">4 Reliability</h2>
+<h2 id="reliability">5 Reliability</h2>
 <div class="table-wrap"><table>
   <thead><tr><th>Scale</th><th class="num">Items</th><th class="num">N</th><th class="num">Alpha</th><th class="num">95% CI</th><th class="num">Omega</th></tr></thead>
   <tbody>
@@ -195,7 +229,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 {% endfor %}
 </ul>
 
-<h2 id="structure">5 Factor structure</h2>
+<h2 id="structure">6 Factor structure</h2>
 <p>{{ structure.sentence }}</p>
 {% if not structure.skipped %}
 <dl class="figures">
@@ -234,7 +268,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 {% endif %}
 {% endif %}
 
-<h2 id="sensitivity">6 Sample sensitivity</h2>
+<h2 id="sensitivity">7 Sample sensitivity</h2>
 {% if sensitivity.sentences %}
 <ul class="plain">
 {% for sentence in sensitivity.sentences %}<li>{{ sentence }}</li>{% endfor %}
@@ -244,7 +278,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 <p>Not computed: the sample is too small.</p>
 {% endif %}
 
-<h2 id="robustness">7 Robustness</h2>
+<h2 id="robustness">8 Robustness</h2>
 {% if robustness %}
 <p>Declared analysis: {{ robustness.description }}.</p>
 <div class="table-wrap"><table class="compact">
@@ -261,7 +295,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 <p>No analysis was declared, so the robustness check was not run.</p>
 {% endif %}
 
-<h2 id="fsqca">8 fsQCA</h2>
+<h2 id="fsqca">9 fsQCA</h2>
 {% if fsqca %}
 <p>{{ fsqca.sentence }}</p>
 {% if not fsqca.skipped %}
@@ -346,7 +380,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 <p>No fsQCA was requested.</p>
 {% endif %}
 
-<h2 id="limitations">9 Limitations</h2>
+<h2 id="limitations">10 Limitations</h2>
 <ul class="plain">
 {% for item in limitations %}<li>{{ item }}</li>{% endfor %}
 </ul>
@@ -357,7 +391,7 @@ footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--rule);
 </ul>
 {% endif %}
 
-<h2 id="methods">10 Methods and references</h2>
+<h2 id="methods">11 Methods and references</h2>
 {% for name, description in methods %}
 <p><b>{{ name }}.</b> {{ description }}</p>
 {% endfor %}

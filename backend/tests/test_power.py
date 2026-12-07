@@ -266,3 +266,19 @@ def test_matches_gpower() -> None:
         if abs(_ours(case) - case["gpower_effect"]) > GPOWER_TOLERANCE
     ]
     assert not mismatches, "Differences above 0.01:\n" + "\n".join(mismatches)
+
+
+@pytest.mark.parametrize("n", [9, 34, 267, 1522, 5548, 5820, 5821, 50_000])
+def test_sensitivity_never_fails_and_is_positive(n: int) -> None:
+    """Regression (v1.1): statsmodels sometimes returns a one-element array (a crash under
+    NumPy 2, first seen at n = 5,820) or the negative root of the two-sided power equation
+    (d = -0.34 at n = 267). Every result must be positive and reproduce 80% power."""
+    from statsmodels.stats.power import FTestAnovaPower, TTestIndPower
+
+    d, r, f = sample_sensitivity(n)
+    assert all(0 < x.min_effect < 100 for x in (d, r, f))
+    n1, n2 = d.details["n1"], d.details["n2"]
+    assert TTestIndPower().power(d.min_effect, n1, 0.05, ratio=n2 / n1) == pytest.approx(
+        0.8, abs=1e-3
+    )
+    assert FTestAnovaPower().power(f.min_effect, n, 0.05, 3) == pytest.approx(0.8, abs=1e-3)

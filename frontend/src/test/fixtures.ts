@@ -6,11 +6,16 @@ import type {
   SurveySchema,
 } from '../api/client'
 import analyzeBfiJson from './fixtures/analyze_bfi.json'
+import analyzeFeedbackJson from './fixtures/analyze_course_feedback.json'
 import inspectBfiJson from './fixtures/inspect_bfi.json'
 import inspectJson from './fixtures/inspect_google_forms.json'
 import robustnessCorrelationJson from './fixtures/robustness_bfi_correlation.json'
 import robustnessGenderJson from './fixtures/robustness_bfi_gender.json'
 import sampleSchemaJson from './fixtures/sample_schema_bfi.json'
+
+/** The real /api/analyze response for the course-feedback sample (UCI, CC BY 4.0), saved on
+ *  11 November 2026: 5,820 evaluations, 2,985 with one answer to all 28 questions. */
+export const analyzeFeedback = analyzeFeedbackJson as unknown as AnalyzeResponse
 
 /** Real /api/robustness responses for the bfi sample (saved in Stage 14): Agreeableness by
  *  gender (1 vs 2), and the Neuroticism–Extraversion correlation. Both are "stable". */

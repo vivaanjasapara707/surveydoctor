@@ -91,4 +91,5 @@ def test_html_report_renders(results: Results) -> None:
     assert html.lstrip().startswith("<!doctype html>")
     assert html.rstrip().endswith("</html>")
     assert "Review before drawing conclusions" in html
-    assert "7 Robustness" in html and "Stable:" in html
+    assert "8 Robustness" in html and "Stable:" in html
+    assert "2 Survey overview" in html

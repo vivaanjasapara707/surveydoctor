@@ -34,6 +34,13 @@ class SurveySchema:
         id_column: Optional column identifying respondents.
         duration_column: Optional column holding total completion time.
         duration_unit: Unit of ``duration_column``.
+        start_column: Optional column with the time each respondent started (with
+            ``end_column``, an alternative to ``duration_column``; e.g. Microsoft Forms'
+            "Start time").
+        end_column: Optional column with the time each respondent finished.
+        attention_checks: Optional instructed-response questions: column -> the one correct
+            answer, as a number on the scale (text answers are mapped with ``label_map``).
+            These columns are not items; they only feed the attention-check flag rule.
         label_map: Optional text label -> number mapping, e.g. {"strongly agree": 5}.
         question_text: Optional short code -> original column header, e.g. {"Q1": "I enjoy..."}.
     """
@@ -48,6 +55,9 @@ class SurveySchema:
     duration_unit: DurationUnit = "seconds"
     label_map: dict[str, int] | None = None
     question_text: dict[str, str] | None = field(default=None)
+    start_column: str | None = None
+    end_column: str | None = None
+    attention_checks: dict[str, int] | None = None
 
     def __post_init__(self) -> None:
         self.validate()
@@ -99,12 +109,35 @@ class SurveySchema:
                 f"These reverse-scored items are not selected as items: {', '.join(bad_reverse)}."
             )
 
-        for name, column in (("ID", self.id_column), ("duration", self.duration_column)):
+        roles = (
+            ("ID", self.id_column),
+            ("duration", self.duration_column),
+            ("start-time", self.start_column),
+            ("end-time", self.end_column),
+        )
+        for name, column in roles:
             if column is not None and column in item_set:
                 raise SchemaError(
                     f"The {name} column '{column}' is also selected as an item. "
                     "A column cannot be both."
                 )
+        named = [column for _, column in roles if column is not None]
+        repeated = sorted({c for c in named if named.count(c) > 1})
+        if repeated:
+            raise SchemaError(
+                f"The column '{repeated[0]}' is used for more than one role (ID, duration, "
+                "start or end time). Each role needs its own column."
+            )
+        if (self.start_column is None) != (self.end_column is None):
+            raise SchemaError(
+                "Give both a start-time and an end-time column, or neither. Completion time is "
+                "end time minus start time."
+            )
+        if self.start_column is not None and self.duration_column is not None:
+            raise SchemaError(
+                "Choose either a duration column or start and end columns for the completion "
+                "time, not both."
+            )
         if self.duration_unit not in DURATION_UNITS:
             raise SchemaError(
                 f"Duration unit must be one of {', '.join(DURATION_UNITS)}; "
@@ -119,6 +152,32 @@ class SurveySchema:
                     raise SchemaError(
                         f"Label '{label}' maps to {value}, which is outside the scale range "
                         f"{self.scale_min}–{self.scale_max}."
+                    )
+
+        if self.attention_checks is not None:
+            if not isinstance(self.attention_checks, dict):
+                raise SchemaError("'attention_checks' must map columns to their correct answer.")
+            for column, answer in self.attention_checks.items():
+                if not isinstance(column, str):
+                    raise SchemaError("Attention-check columns must be column names (text).")
+                if column in item_set:
+                    raise SchemaError(
+                        f"The attention check '{column}' is also selected as an item. An "
+                        "attention check is not part of any scale; untick it as a question."
+                    )
+                if column in named:
+                    raise SchemaError(
+                        f"The attention check '{column}' is also used as the ID or a time column."
+                    )
+                if isinstance(answer, bool) or not isinstance(answer, int):
+                    raise SchemaError(
+                        f"The correct answer for attention check '{column}' must be a whole "
+                        f"number, got {answer!r}."
+                    )
+                if not self.scale_min <= answer <= self.scale_max:
+                    raise SchemaError(
+                        f"The correct answer for attention check '{column}' is {answer}, "
+                        f"outside the scale range {self.scale_min}–{self.scale_max}."
                     )
 
         if self.question_text is not None:

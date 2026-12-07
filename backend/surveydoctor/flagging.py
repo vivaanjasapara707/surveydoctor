@@ -19,8 +19,9 @@ import pandas as pd
 
 from surveydoctor.careless import INDEX_DIRECTIONS
 
-# Default flag rules (all configurable). Every rule except longstring flags values strictly
-# below its threshold; longstring flags runs at least ceil(share_of_items × number of items).
+# Default flag rules (all configurable). Longstring flags runs of at least
+# ceil(share_of_items × number of items) and the attention check flags at least
+# failures_at_least failed checks; every other rule flags values strictly below its threshold.
 DEFAULT_RULES: dict[str, dict[str, Any]] = {
     "longstring": {"enabled": True, "share_of_items": 0.5},
     "mahalanobis": {"enabled": True, "p_below": 0.001},
@@ -28,6 +29,8 @@ DEFAULT_RULES: dict[str, dict[str, Any]] = {
     "psychsyn": {"enabled": True, "r_below": 0.0},
     "person_total": {"enabled": True, "r_below": 0.0},
     "seconds_per_item": {"enabled": True, "seconds_below": 2.0},
+    # v1.1: fires at or above this many failed attention checks (only if checks are declared).
+    "attention_check": {"enabled": True, "failures_at_least": 1},
 }
 
 # Rule name -> (index column it reads, setting that holds its threshold).
@@ -38,7 +41,15 @@ _RULE_SOURCES: dict[str, tuple[str, str]] = {
     "psychsyn": ("psychsyn", "r_below"),
     "person_total": ("person_total", "r_below"),
     "seconds_per_item": ("seconds_per_item", "seconds_below"),
+    "attention_check": ("attention_failed", "failures_at_least"),
 }
+
+# Rules whose index exists only when the schema declares the data for it (a completion time,
+# attention checks). Without that data they are skipped quietly, not reported as failing.
+_OPTIONAL_RULES: tuple[str, ...] = ("seconds_per_item", "attention_check")
+
+# Rules that fire at or above their threshold; all others fire strictly below it.
+_AT_LEAST_RULES: tuple[str, ...] = ("longstring", "attention_check")
 
 # Indices that enter the composite score. IRV is left out because its careless direction
 # is ambiguous. Mahalanobis p and the Spearman–Brown even-odd value are left out because
@@ -97,6 +108,9 @@ def merge_rules(rules: dict[str, dict[str, Any]] | None = None) -> dict[str, dic
             raise ValueError(f"The correlation threshold for rule '{name}' must be from -1 to 1.")
     if merged["seconds_per_item"]["seconds_below"] <= 0:
         raise ValueError("The seconds-per-item threshold must be above 0.")
+    failures = merged["attention_check"]["failures_at_least"]
+    if failures < 1 or failures != int(failures):
+        raise ValueError("The attention-check threshold must be a whole number of at least 1.")
     return merged
 
 
@@ -138,6 +152,9 @@ def _reason(rule: str, row: pd.Series, threshold: float) -> str:
         )
     if rule == "person_total":
         return f"Person-total r = {_format_r(row['person_total'])} (threshold < {threshold:.2f})"
+    if rule == "attention_check":
+        failed, answered = int(row["attention_failed"]), int(row["attention_answered"])
+        return f"Failed {failed} of {answered} attention check{'' if answered == 1 else 's'}"
     return f"{row['seconds_per_item']:.1f} seconds per item (threshold < {threshold:g})"
 
 
@@ -184,7 +201,7 @@ def apply_flags(
         column, key = _RULE_SOURCES[rule]
         values = indices[column] if column in indices else None
         if values is None or values.isna().all():
-            if rule != "seconds_per_item" or values is not None:
+            if rule not in _OPTIONAL_RULES or values is not None:
                 _warn(
                     warnings,
                     f"The {rule.replace('_', '-')} flag rule was not applied because the "
@@ -192,8 +209,12 @@ def apply_flags(
                 )
             continue
         values = values.astype(float)
-        if rule == "longstring":
-            threshold = float(longstring_threshold(n_items, settings[key]))
+        if rule in _AT_LEAST_RULES:
+            threshold = (
+                float(longstring_threshold(n_items, settings[key]))
+                if rule == "longstring"
+                else float(settings[key])
+            )
             fired = values >= threshold
         else:
             threshold = float(settings[key])

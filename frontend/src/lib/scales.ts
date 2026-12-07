@@ -33,6 +33,25 @@ export interface ScaleDraft {
   idColumn: string
   durationColumn: string
   durationUnit: DurationUnit
+  /** Start and end time columns: an alternative to a duration column (BLUEPRINT §14). */
+  startColumn: string
+  endColumn: string
+  /** Attention-check column -> the instructed answer, as typed (a whole number). */
+  attention: Record<string, string>
+}
+
+/** Every column with a role other than "question", and the role's name for messages. */
+export function columnRoles(draft: ScaleDraft): Record<string, string> {
+  const roles: Record<string, string> = {}
+  const add = (code: string, role: string) => {
+    if (code) roles[code] = role
+  }
+  add(draft.idColumn, 'ID')
+  add(draft.durationColumn, 'completion time')
+  add(draft.startColumn, 'start time')
+  add(draft.endColumn, 'end time')
+  for (const code of Object.keys(draft.attention)) add(code, 'attention check')
+  return roles
 }
 
 export const DURATION_UNITS: DurationUnit[] = ['seconds', 'minutes', 'milliseconds']
@@ -72,6 +91,9 @@ export function emptyDraft(
     idColumn: '',
     durationColumn: '',
     durationUnit: 'seconds',
+    startColumn: '',
+    endColumn: '',
+    attention: {},
   }
 }
 
@@ -84,6 +106,9 @@ export function draftFromSchema(schema: SurveySchema, columns: ColumnChoice[]): 
     ...schema.items,
     ...(schema.id_column ? [schema.id_column] : []),
     ...(schema.duration_column ? [schema.duration_column] : []),
+    ...(schema.start_column ? [schema.start_column] : []),
+    ...(schema.end_column ? [schema.end_column] : []),
+    ...Object.keys(schema.attention_checks ?? {}),
   ]
   const missing = used.filter((code) => !codes.has(code))
   if (missing.length > 0) {
@@ -125,6 +150,14 @@ export function draftFromSchema(schema: SurveySchema, columns: ColumnChoice[]): 
       idColumn: schema.id_column ?? '',
       durationColumn: schema.duration_column ?? '',
       durationUnit: schema.duration_unit ?? 'seconds',
+      startColumn: schema.start_column ?? '',
+      endColumn: schema.end_column ?? '',
+      attention: Object.fromEntries(
+        Object.entries(schema.attention_checks ?? {}).map(([code, answer]) => [
+          code,
+          String(answer),
+        ]),
+      ),
     },
   }
 }
@@ -206,8 +239,27 @@ export function validateDraft(
     }
   }
 
-  if (draft.idColumn && draft.idColumn === draft.durationColumn) {
-    errors.push('The ID column and the completion-time column must be different columns.')
+  const named = [draft.idColumn, draft.durationColumn, draft.startColumn, draft.endColumn]
+  const used = named.filter(Boolean)
+  if (new Set(used).size < used.length) {
+    errors.push('The ID, completion-time, start and end columns must all be different columns.')
+  }
+  if (Boolean(draft.startColumn) !== Boolean(draft.endColumn)) {
+    errors.push('Choose both a start-time and an end-time column, or neither.')
+  }
+  if (draft.durationColumn && (draft.startColumn || draft.endColumn)) {
+    errors.push('Use either one completion-time column or start and end columns, not both.')
+  }
+  for (const [code, answer] of Object.entries(draft.attention)) {
+    const value = parseWhole(answer)
+    if (value === null) {
+      errors.push(`Choose the instructed answer for the attention check ${code}.`)
+    } else if (min !== null && max !== null && (value < min || value > max)) {
+      errors.push(
+        `The instructed answer for the attention check ${code} (${value}) is outside the ` +
+          `range ${min}–${max}.`,
+      )
+    }
   }
   return errors
 }
@@ -235,6 +287,14 @@ export function buildSchema(
     id_column: draft.idColumn || null,
     duration_column: draft.durationColumn || null,
     duration_unit: draft.durationUnit,
+    start_column: draft.startColumn || null,
+    end_column: draft.endColumn || null,
+    attention_checks:
+      Object.keys(draft.attention).length > 0
+        ? Object.fromEntries(
+            Object.entries(draft.attention).map(([code, answer]) => [code, Number(answer)]),
+          )
+        : null,
     label_map: labelMap,
     question_text: renamed ? questionText : null,
   }

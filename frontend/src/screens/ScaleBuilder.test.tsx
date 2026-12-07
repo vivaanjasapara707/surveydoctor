@@ -207,3 +207,51 @@ describe('ScaleBuilder', () => {
     expect(screen.getByRole('button', { name: 'Run checks' })).toBeDisabled()
   })
 })
+
+describe('ScaleBuilder: attention checks and completion time', () => {
+  function teamwork() {
+    addScale('Teamwork')
+    for (const code of ['Q1', 'Q2', 'Q3', 'Q4']) assign(code, 'Teamwork')
+  }
+
+  it('adds an attention check with its instructed answer, named by the answer labels', () => {
+    const { onRun } = setup()
+    teamwork()
+    fireEvent.change(screen.getByLabelText('Add an attention check'), { target: { value: 'Q9' } })
+    const answer = screen.getByLabelText('Instructed answer for Q9')
+    // The confirmed labels name the numbers.
+    expect(within(answer).getByRole('option', { name: '4 (agree)' })).toBeInTheDocument()
+    fireEvent.change(answer, { target: { value: '4' } })
+    // The column is now taken: it cannot be ticked as a question.
+    expect(screen.getByRole('checkbox', { name: /^Q9\s*Any other comments/ })).toBeDisabled()
+    run()
+    expect(onRun.mock.calls[0][0].attention_checks).toEqual({ Q9: 4 })
+  })
+
+  it('removes an attention check', () => {
+    setup()
+    fireEvent.change(screen.getByLabelText('Add an attention check'), { target: { value: 'Q9' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Remove the attention check Q9' }))
+    expect(screen.queryByLabelText('Instructed answer for Q9')).not.toBeInTheDocument()
+  })
+
+  it('takes start and end time columns', () => {
+    const { onRun } = setup()
+    teamwork()
+    fireEvent.click(screen.getByRole('radio', { name: /Start and end time columns/ }))
+    fireEvent.change(screen.getByLabelText('Start time'), { target: { value: 'Timestamp' } })
+    // A column already used is not offered again.
+    const endOptions = within(screen.getByLabelText('End time'))
+      .getAllByRole('option')
+      .map((o) => o.textContent)
+    expect(endOptions).not.toContain('Timestamp')
+    fireEvent.change(screen.getByLabelText('End time'), { target: { value: 'Q8' } })
+    run()
+    const schema = onRun.mock.calls[0][0]
+    expect([schema.start_column, schema.end_column, schema.duration_column]).toEqual([
+      'Timestamp',
+      'Q8',
+      null,
+    ])
+  })
+})

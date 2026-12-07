@@ -612,3 +612,117 @@ There were no browser errors or warnings and no sideways scrolling. Fixed after 
 ### For the owner
 - `docs/qa_checklist.md` is the manual click-through for desktop and phone width with the messy CSV. Its log table is for the owner to fill in.
 - Not verified: the Google Forms and Microsoft Forms export steps on the landing page (carried over from Stage 12).
+
+## Website refresh — 11 November 2026
+
+The owner asked for a website that looks professional yet modern, with features that show expert data analysis, and delegated the design decisions. The plan is in `docs/design.md` §11. What was done:
+
+### API change
+- **New fields.** `/api/analyze` now also returns `methods` (name and description of each method) and `references`.
+- **One source.** The text comes from a new function, `report.methods_and_references(with_fsqca)`, which the HTML report uses too, so the website and the report can never describe the methods differently.
+- **fsQCA.** Its method and references are included only when the fsQCA was run.
+- **Test.** `test_api.py::test_analyze_methods_match_the_report` checks both cases.
+- **No other values changed.** The saved `analyze_bfi.json` fixture gained only these two fields.
+
+### Website
+- **Look.**
+  - A Canvas background with white cards (border, 8 px radius, soft shadow).
+  - A sticky header with a new logo mark, which is also the new favicon.
+  - Numbered circles in the step bar.
+  - A dark hero on the landing page.
+
+  The new colour pairs were all measured against WCAG 2.1 (`design.md` §11).
+- **Landing page.**
+  - Hero with the promise, the two actions and a product preview drawn from interface shapes, with no numbers.
+  - "How it works" in three steps; the five checks as cards with the methods named.
+  - "Numbers you can stand behind", linking to `docs/validation.md` on GitHub (the repository is public).
+  - The export guide; the privacy note.
+- **Results dashboard.**
+  - Verdict card with one tile per check that shows its reason.
+  - Key-figure cards; "Copy results text"; a link to the downloads.
+  - A sticky side navigation that marks the section in view and shows each check's status dot.
+  - Every section is a card with "How this is computed" (the API's method text).
+  - A final "Methods and references" section.
+- **New displays.** All of them show API values only.
+  - **Reliability forest plot:** alpha with its 95% CI and omega per scale, against the 0.70 line.
+  - **Robustness forest plot:** the estimate and CI per exclusion variant, against 0. It is on the Robustness screen and in the Results robustness section.
+  - **Loadings heatmap:** 6 Signal shades for positive and 3 Copper shades for negative loadings, with the value always printed.
+  - **Flag explorer:** filter by rule (chips with the number in the list), search by respondent ID or CSV row, one reason per line.
+  - **Data checks grouped** as in the report: the 24 bfi "blank answers" lines become one row.
+  - **Sample size** as three cards.
+- **Not a statistic.** The only arithmetic on the website is for display:
+  - axis positions and ticks of the forest plots;
+  - the shade step of a loading;
+  - counting rows per rule in the flag list;
+  - the total of blank answers (as in the report).
+- **Defects found and fixed during the refresh:**
+  - the zero tick of the forest plots showed as "-0.0" (negative zero);
+  - on a phone, the robustness plot's long labels squeezed the plot and its axis numbers overlapped (labels now take their own line);
+  - the rule chips' spoken names ran label and count together ("Longstring2"; now "Longstring, 2 in the list").
+- **Export guide** checked against Google's and Microsoft's help pages (11 November 2026). Microsoft's tab is now "View responses", and the download is under the arrow next to "Open results in Excel" ("Download a copy").
+
+### Tests
+- 145 website tests, including new ones for:
+  - methods text, sorting and filtering, heatmap shading, side navigation and copying results;
+  - grouped data checks, axis ticks and both forest plots' spoken descriptions.
+- Backend: the new API test.
+- The automated browser run of `docs/qa_checklist.md` passed 51 of 51 checks before and after the refresh (log in the checklist).
+
+## v1.1: real-world surveys — 11 November 2026
+
+The owner asked for SurveyDoctor to be industry-ready, with useful insights for any survey (for example student feedback on courses and teachers), and free of errors and known limitations before it goes online. Deployment (Stage 15) stays deferred. The scope is BLUEPRINT §14. The supervisor is to be informed.
+
+### New inputs
+- **Attention checks.**
+  - The schema field `attention_checks` maps a column to its instructed answer number; text answers go through `label_map`.
+  - An answer that is not on the scale counts as failed; a blank is neither passed nor failed and is reported as a data check.
+  - The new rule `attention_check` (on by default, 1 or more failures) gives the reason "Failed k of n attention check(s)".
+  - It is left out of the composite score, which stays a ranking of the original indices (§14.1).
+  - Without checks, the rule is skipped quietly and the limitations recommend adding one.
+- **Start and end times.**
+  - `start_column` and `end_column` give the completion time as end − start (Microsoft Forms exports "Start time" and "Completion time").
+  - Dates are read both month-first and day-first, and the reading that parses more values wins. A day-first value such as 14/09 decides it.
+  - Negative or unparseable durations are left out and reported.
+- **Validation.** No column may have two roles. Start and end come together and exclude a duration column. An attention column cannot be a question. The instructed answer must be a whole number in the scale range.
+- **Website.** The Scales screen has a completion-time choice (none / one column / start and end) and an attention-check list whose answer menu is labelled from the confirmed labels ("4 (agree)").
+
+### Survey insights (`descriptives.py`)
+Descriptive statistics only (§14.3), with no new hypothesis tests:
+- the share of answers below, at and above the midpoint for each question;
+- each scale's mean with a t-based 95% CI, also without the respondents flagged by two or more rules, and the shift between the two;
+- the three highest- and lowest-rated questions after reverse scoring;
+- scale means by group, for up to 10 columns. A column qualifies with 2–30 values and at least two groups of 5 or more. Smaller groups show "too few" without a mean, to protect anonymity in small classes. Personal columns are never used.
+
+They appear on the website as the first Results section, "What respondents said", and in the report as "2 Survey overview" (later sections renumbered 3–11).
+
+### Problems found on real data, and what was done
+The course-feedback sample (below) was the first large real form export. It exposed four things:
+- **Same answer everywhere.** 2,985 of 5,820 students (51.3%) gave the same answer to all 28 questions. That makes every question correlate with every other: alpha is 0.98 for both scales and the two scales do not separate. The insights now count these respondents. When they are 20% or more, the limitations say that alpha and the factor results are inflated.
+- **Flag rates.** 5,557 (95.5%) are flagged by at least one rule; longstring alone flags 4,098. This is the data, not a fault: half the file is straightlined. The verdict is "review", and the flag rules can be changed on the Results screen.
+- **Power-calculation crash (a real bug).** At n = 5,820, statsmodels returned a one-element array that numpy 2 refuses to turn into a number, so the analysis failed. At n = 267 the solver also returned a negative d (−0.34).
+  - The fix:
+    - `_scalar` accepts one-element arrays and takes the absolute value;
+    - every solution is checked to reach the target power within 0.001;
+    - the root is searched in a bracket that starts at the normal approximation and doubles until it contains the answer.
+  - A scan of 11,141 sample sizes (4 to 60,000) now gives no failures. The G*Power reference tests still match, and a regression test runs over several n.
+- **Vague status.** "Even-odd consistency: not applied (index not computed)" did not say why. A rule that could not be computed now gives the index's own reason. For example: "not applied (it needs at least 3 scales with 4 or more items, and this survey has 2)".
+
+### Second sample: course feedback
+- UCI "Turkiye Student Evaluation" (Fokoue & Gunduz, 2013, CC BY 4.0): 5,820 evaluations, 13 courses, 3 instructors, 28 questions rated 1–5.
+- `scripts/download_course_feedback.py` gives the columns their full question wording, as a real export would have, and readable names for the descriptive columns. No value is changed.
+- The changes and the attribution are stated in the script, in `backend/data/sample/README.md` and on the Upload screen, as the licence asks.
+- `/api/sample?name=course_feedback`. The landing page offers "Try 5,820 real course evaluations"; the Upload screen offers both samples.
+- On this sample, Instructor 3 (3,601 evaluations) is rated lowest on both scales (Course 2.96, Instructor 3.14, against 3.28–3.48 for instructors 1 and 2), with CIs that do not overlap.
+
+### Hardening
+- **Stress test** (`scripts/stress_test.py`, 50,000 rows resampled from bfi with times and an attention check): the pipeline takes 4.5 s and `/api/analyze` 4.6 s. One request peaks at 417 MB and a combined run at 491 MB, against 512 MB on Render's free plan.
+- **One analysis at a time.** Because of that peak, analyses queue behind a semaphore (`ANALYSIS_CONCURRENCY`, default 1); a test checks that two requests never overlap.
+- **Request limit.** Each client gets 20 requests per minute (`RATE_LIMIT_PER_MINUTE`; 0 switches it off). Above that, the API answers 429 with `Retry-After` and a plain-English message. Behind a proxy the client is the last `X-Forwarded-For` entry, because that is the one the proxy itself adds and the client cannot forge.
+- **Security headers** on every response: `nosniff`, `X-Frame-Options: DENY`, `no-referrer`, `no-store`.
+- **Error boundary.** If a screen crashes, the website shows a message and a "Start over" button instead of a blank page. The upload is not kept.
+- **CI.** `.github/workflows/ci.yml` runs ruff, the backend tests, and the website's lint, format check, tests and build on every push. It has not run on GitHub yet; the first push will show whether it passes there.
+
+### Tests
+- Backend: 591 tests, ruff clean. New: `test_descriptives.py` and `test_v11_inputs.py`, plus API tests for insights, attention checks and times through the API, the request limit, the headers, the queue and the second sample.
+- Website: tests for the insights section, the new Scales controls, the error boundary and the second sample.
+- The automated browser run of `docs/qa_checklist.md` now has a section 10 (course feedback and insights); log in the checklist.

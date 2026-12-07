@@ -11,9 +11,12 @@ import {
   type Analysis,
   type AnalyzeResponse,
   type RobustnessResponse,
+  type SampleName,
   type SurveySchema,
 } from './api/client'
 import { Button } from './components/Button'
+import { ErrorBoundary } from './components/ErrorBoundary'
+import { Logo } from './components/Logo'
 import { StepBar } from './components/StepBar'
 import { formatCount } from './lib/format'
 import { labelsNeeded, type LabelChoice } from './lib/labels'
@@ -43,6 +46,7 @@ interface Loaded {
   file: File
   source: UploadState['source']
   sampleSchema: SurveySchema | null
+  sampleName?: SampleName
 }
 
 /** The guided flow and its state. All data lives in React state only: nothing is saved in
@@ -137,12 +141,17 @@ export default function App() {
     )
   }
 
-  function handleSample() {
+  function handleSample(name: SampleName = 'bfi') {
     setScreen('upload')
     void load(
       async () => {
-        const sample = await getSample()
-        return { file: sampleFile(sample), source: 'sample', sampleSchema: sample.schema }
+        const sample = await getSample(name)
+        return {
+          file: sampleFile(sample),
+          source: 'sample',
+          sampleSchema: sample.schema,
+          sampleName: name,
+        }
       },
       'Loading the sample data…',
       'Could not load the sample data',
@@ -290,87 +299,93 @@ export default function App() {
       >
         Skip to content
       </a>
-      <header className="border-b border-rule">
-        <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-3 sm:px-6">
-          <p className="text-sub font-semibold">SurveyDoctor</p>
+      <header className="sticky top-0 z-20 border-b border-rule bg-paper">
+        <div className="mx-auto flex max-w-wide flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-3 sm:px-6">
+          <Logo />
           {screen !== 'landing' && <StepBar states={steps} onSelect={selectStep} />}
         </div>
       </header>
 
-      <main
-        id="main"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-page flex-1 px-4 py-8 focus:outline-none sm:px-6 sm:py-12"
-      >
-        {screen === 'landing' && (
-          <Landing onSample={handleSample} onUpload={() => setScreen('upload')} />
-        )}
-        {screen === 'upload' && (
-          <Upload
-            status={status}
-            upload={upload}
-            labelsNeeded={needLabels}
-            onFile={handleFile}
-            onSample={handleSample}
-            onCheckLabels={() => setScreen('labels')}
-            onContinue={() => goToScales()}
-          />
-        )}
-        {screen === 'labels' && upload && (
-          <LabelMapping
-            labels={upload.inspect.labels}
-            confirmed={labelChoice}
-            onConfirm={confirmLabels}
-            onEdit={() => {
-              setLabelChoice(null)
-              clearResults()
-            }}
-            onBack={() => setScreen('upload')}
-          />
-        )}
-        {screen === 'scales' && upload && draft && (
-          <ScaleBuilder
-            columns={columns}
-            questionText={upload.inspect.question_text}
-            draft={draft}
-            onChange={editDraft}
-            labelMap={labelChoice?.labelMap ?? null}
-            status={runStatus}
-            isSample={upload.source === 'sample'}
-            onRun={(schema) => void runChecks(schema)}
-            onBack={() => setScreen(needLabels ? 'labels' : 'upload')}
-            backLabel={needLabels ? 'Back to answer labels' : 'Back to upload'}
-          />
-        )}
-        {screen === 'results' && results && upload && resultSchema && (
-          <Suspense fallback={<p role="status">Loading the results…</p>}>
-            <Results
-              results={results}
-              robustness={robustness}
-              file={upload.file}
-              schema={resultSchema}
-              onChangeScales={() => setScreen('scales')}
-              onCheckRobustness={() => setScreen('robustness')}
-            />
-          </Suspense>
-        )}
-        {screen === 'robustness' && results && upload && resultSchema && (
-          <Suspense fallback={<p role="status">Loading…</p>}>
-            <Robustness
-              file={upload.file}
-              schema={resultSchema}
-              columns={columns}
-              result={robustness}
-              status={robustnessStatus}
-              onRun={(analysis) => void runRobustness(analysis)}
-              onBack={() => setScreen('results')}
-            />
-          </Suspense>
-        )}
+      <main id="main" tabIndex={-1} className="w-full flex-1 focus:outline-none">
+        <ErrorBoundary key={screen} onReset={startOver}>
+          {screen === 'landing' && (
+            <Landing onSample={handleSample} onUpload={() => setScreen('upload')} />
+          )}
+          {screen !== 'landing' && (
+            <div
+              className={`mx-auto w-full px-4 py-8 sm:px-6 sm:py-10 ${
+                screen === 'results' || screen === 'robustness' ? 'max-w-wide' : 'max-w-page'
+              }`}
+            >
+              {screen === 'upload' && (
+                <Upload
+                  status={status}
+                  upload={upload}
+                  labelsNeeded={needLabels}
+                  onFile={handleFile}
+                  onSample={handleSample}
+                  onCheckLabels={() => setScreen('labels')}
+                  onContinue={() => goToScales()}
+                />
+              )}
+              {screen === 'labels' && upload && (
+                <LabelMapping
+                  labels={upload.inspect.labels}
+                  confirmed={labelChoice}
+                  onConfirm={confirmLabels}
+                  onEdit={() => {
+                    setLabelChoice(null)
+                    clearResults()
+                  }}
+                  onBack={() => setScreen('upload')}
+                />
+              )}
+              {screen === 'scales' && upload && draft && (
+                <ScaleBuilder
+                  columns={columns}
+                  questionText={upload.inspect.question_text}
+                  draft={draft}
+                  onChange={editDraft}
+                  labelMap={labelChoice?.labelMap ?? null}
+                  status={runStatus}
+                  isSample={upload.source === 'sample'}
+                  onRun={(schema) => void runChecks(schema)}
+                  onBack={() => setScreen(needLabels ? 'labels' : 'upload')}
+                  backLabel={needLabels ? 'Back to answer labels' : 'Back to upload'}
+                />
+              )}
+              {screen === 'results' && results && upload && resultSchema && (
+                <Suspense fallback={<p role="status">Loading the results…</p>}>
+                  <Results
+                    results={results}
+                    robustness={robustness}
+                    file={upload.file}
+                    schema={resultSchema}
+                    onChangeScales={() => setScreen('scales')}
+                    onCheckRobustness={() => setScreen('robustness')}
+                  />
+                </Suspense>
+              )}
+              {screen === 'robustness' && results && upload && resultSchema && (
+                <Suspense fallback={<p role="status">Loading…</p>}>
+                  <Robustness
+                    file={upload.file}
+                    schema={resultSchema}
+                    columns={columns}
+                    result={robustness}
+                    status={robustnessStatus}
+                    onRun={(analysis) => void runRobustness(analysis)}
+                    onBack={() => setScreen('results')}
+                  />
+                </Suspense>
+              )}
+            </div>
+          )}
+        </ErrorBoundary>
       </main>
 
-      <footer className="border-t border-rule">
-        <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3 text-small text-slate sm:px-6">
+      <footer className="border-t border-rule bg-paper">
+        <div className="mx-auto flex max-w-wide flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3 text-small text-slate sm:px-6">
           <p>
             Your data stays in this browser tab and is not stored. Refreshing the page clears it.
           </p>

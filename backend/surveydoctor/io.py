@@ -17,6 +17,7 @@ import csv
 import io
 import math
 import re
+import warnings
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -64,8 +65,12 @@ class PreparedData:
         raw_items: Item answers as given (numeric; NaN for missing or invalid answers).
         scored_items: Same answers with reverse items recoded as scale_min + scale_max - x.
         meta: All non-item columns, minus columns that look like personal information.
-        durations_seconds: Completion time in seconds, if a duration column was declared.
+        durations_seconds: Completion time in seconds, if a duration column (or start and
+            end columns) was declared.
         issues: Counts of missing/invalid answers, removed rows and excluded columns.
+        attention: One column per declared attention check: 1.0 if the respondent gave a
+            different answer than instructed (including an unusable one), 0.0 if they gave
+            the instructed answer, NaN if they left it blank. None if no checks are declared.
 
     The index of every frame is the respondent's 0-based row position in the uploaded CSV
     (data rows only, header excluded), so results can always be traced back to the file.
@@ -76,6 +81,7 @@ class PreparedData:
     meta: pd.DataFrame
     durations_seconds: pd.Series | None
     issues: list[DataIssue]
+    attention: pd.DataFrame | None = None
 
 
 # --------------------------------------------------------------------------------------
@@ -543,6 +549,84 @@ def scale_scores(
 _SECONDS_PER_UNIT = {"seconds": 1.0, "minutes": 60.0, "milliseconds": 0.001}
 
 
+def _parse_times(values: pd.Series) -> pd.Series:
+    """Parse a timestamp column. pandas infers the format from the first value and applies it
+    to the column; if that leaves many values unparsed (e.g. day-first dates such as
+    14/09/2026 read month-first), the column is read again day-first and the parse with more
+    usable values is kept."""
+    present = values.notna() & (values.astype(str).str.strip() != "")
+    with warnings.catch_warnings():
+        # "Could not infer format" just means each value is parsed on its own.
+        warnings.simplefilter("ignore", UserWarning)
+        month_first = pd.to_datetime(values, errors="coerce")
+        day_first = pd.to_datetime(values, errors="coerce", dayfirst=True)
+    if day_first[present].notna().sum() > month_first[present].notna().sum():
+        return day_first
+    return month_first
+
+
+def durations_from_timestamps(
+    start: pd.Series, end: pd.Series
+) -> tuple[pd.Series, DataIssue | None]:
+    """Completion time in seconds as end time minus start time (e.g. Microsoft Forms' "Start
+    time" and "Completion time" columns).
+
+    Missing or unparseable timestamps and negative differences become NaN and are counted
+    in one issue. Both columns are read with the same rules, so an ambiguous date format
+    (day or month first) affects both alike; a respondent whose start and end fall on
+    different days can still be misread, and such negative values are left out.
+    """
+    seconds = (_parse_times(end) - _parse_times(start)).dt.total_seconds()
+    seconds = seconds.where(seconds >= 0).astype(float).rename("duration")
+    n_unusable = int(seconds.isna().sum())
+    issue = None
+    if n_unusable:
+        issue = DataIssue(
+            kind="invalid_durations",
+            count=n_unusable,
+            column=f"{start.name} → {end.name}",
+            message=(
+                f"{n_unusable} respondent(s) have a missing or unusable start or end time in "
+                f"'{start.name}' / '{end.name}'; response-time screening skips them."
+            ),
+        )
+    return seconds, issue
+
+
+def attention_answers(
+    df: pd.DataFrame, schema: SurveySchema
+) -> tuple[pd.DataFrame | None, list[DataIssue]]:
+    """Score each declared attention check: 1.0 = failed (any answer other than the
+    instructed one, including an answer that is not on the scale), 0.0 = passed, NaN =
+    left blank. A blank is not counted as a failure, because the question may have been
+    optional."""
+    if not schema.attention_checks:
+        return None, []
+    out = pd.DataFrame(index=df.index)
+    issues: list[DataIssue] = []
+    for column, expected in schema.attention_checks.items():
+        numeric, _invalid = convert_answers(
+            df[column], schema.scale_min, schema.scale_max, schema.label_map
+        )
+        present = df[column].notna() & (df[column].astype(str).str.strip() != "")
+        failed = present & (numeric != expected)
+        out[column] = failed.astype(float).where(present)
+        n_blank = int((~present).sum())
+        if n_blank:
+            issues.append(
+                DataIssue(
+                    kind="attention_blank",
+                    count=n_blank,
+                    column=column,
+                    message=(
+                        f"{n_blank} respondent(s) left the attention check '{column}' blank; "
+                        "a blank is not counted as a failure."
+                    ),
+                )
+            )
+    return out, issues
+
+
 def convert_durations(values: pd.Series, unit: str) -> tuple[pd.Series, DataIssue | None]:
     """Convert a completion-time column to seconds.
 
@@ -583,7 +667,12 @@ def prepare_data(
         df = apply_short_codes(df, schema.question_text)
 
     required = list(schema.items)
-    required += [c for c in (schema.id_column, schema.duration_column) if c is not None]
+    required += [
+        c
+        for c in (schema.id_column, schema.duration_column, schema.start_column, schema.end_column)
+        if c is not None
+    ]
+    required += list(schema.attention_checks or {})
     missing_columns = [c for c in required if c not in df.columns]
     if missing_columns:
         raise DataError(
@@ -592,7 +681,10 @@ def prepare_data(
         )
 
     item_set = set(schema.items)
-    non_items = df[[c for c in df.columns if c not in item_set]]
+    # Attention checks are answers, not descriptions of the respondent: they stay out of the
+    # meta columns, so they cannot be used to group respondents.
+    not_meta = item_set | set(schema.attention_checks or {})
+    non_items = df[[c for c in df.columns if c not in not_meta]]
     personal = detect_personal_columns(non_items) if exclude_personal else []
     if schema.id_column is not None and schema.id_column in personal:
         raise DataError(
@@ -679,12 +771,20 @@ def prepare_data(
     meta = non_items.loc[keep].drop(columns=personal)
 
     durations = None
+    duration_issue = None
     if schema.duration_column is not None:
         durations, duration_issue = convert_durations(
             df.loc[keep, schema.duration_column], schema.duration_unit
         )
-        if duration_issue is not None:
-            issues.append(duration_issue)
+    elif schema.start_column is not None and schema.end_column is not None:
+        durations, duration_issue = durations_from_timestamps(
+            df.loc[keep, schema.start_column], df.loc[keep, schema.end_column]
+        )
+    if duration_issue is not None:
+        issues.append(duration_issue)
+
+    attention, attention_issues = attention_answers(df.loc[keep], schema)
+    issues.extend(attention_issues)
 
     return PreparedData(
         raw_items=raw,
@@ -692,4 +792,5 @@ def prepare_data(
         meta=meta,
         durations_seconds=durations,
         issues=issues,
+        attention=attention,
     )

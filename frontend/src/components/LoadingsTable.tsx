@@ -1,6 +1,7 @@
 import type { StructureResult } from '../api/client'
 import { formatNumber } from '../lib/format'
 import { TABLE } from '../lib/status'
+import { HEAT_NEGATIVE, HEAT_POSITIVE, heatColor } from '../lib/tokens'
 
 type EFA = NonNullable<StructureResult['efa']>
 
@@ -10,8 +11,9 @@ interface LoadingsTableProps {
   factorScales: Record<string, string[]>
 }
 
-/** EFA loadings: one row per question, the main loading in bold, and weak or cross-loading
- *  questions marked with a tint and a word, never the tint alone (design.md §6). */
+/** EFA loadings as a heatmap (design.md §11): each cell shaded by the size of the loading,
+ *  the value always printed, the main loading in bold, and weak or cross-loading questions
+ *  named in words, never by shade alone (design.md §6). */
 export function LoadingsTable({ efa, factorScales }: LoadingsTableProps) {
   return (
     <div className="space-y-2">
@@ -21,6 +23,32 @@ export function LoadingsTable({ efa, factorScales }: LoadingsTableProps) {
       <p className="text-table text-graphite">
         Loadings of each question on each factor; the main loading is in bold. Weak: main loading
         below 0.30 in size. Cross: also 0.30 or more on a second factor.
+      </p>
+      <p
+        className="flex flex-wrap items-center gap-x-4 gap-y-1 text-small text-graphite"
+        aria-hidden="true"
+      >
+        <span className="inline-flex items-center gap-1.5">
+          Shading: small
+          {HEAT_POSITIVE.map((c) => (
+            <span
+              key={c}
+              className="inline-block size-3 rounded-sm"
+              style={{ backgroundColor: c }}
+            />
+          ))}
+          large
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          negative
+          {HEAT_NEGATIVE.map((c) => (
+            <span
+              key={c}
+              className="inline-block size-3 rounded-sm"
+              style={{ backgroundColor: c }}
+            />
+          ))}
+        </span>
       </p>
       <div className={TABLE.box} role="region" aria-label="Factor loadings" tabIndex={0}>
         <table className={TABLE.table}>
@@ -59,7 +87,8 @@ export function LoadingsTable({ efa, factorScales }: LoadingsTableProps) {
                   {efa.factors.map((factor) => (
                     <td
                       key={factor}
-                      className={`${TABLE.tdNum} ${factor === item.primary_factor ? 'font-semibold' : 'text-graphite'}`}
+                      style={{ backgroundColor: heatColor(item.loadings[factor] ?? null) }}
+                      className={`${TABLE.tdNum} ${factor === item.primary_factor ? 'font-semibold' : ''}`}
                     >
                       {formatNumber(item.loadings[factor])}
                     </td>

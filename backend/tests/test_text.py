@@ -173,26 +173,33 @@ def test_robustness_sentences() -> None:
 
 def test_limitations_always_start_with_sampling_warning() -> None:
     structure = NS(skipped_reason=None, n_used=150, items=list(range(10)), kmo=NS(overall=0.55))
-    res = NS(schema=NS(duration_column=None), structure=structure, fsqca=None)
-    items = text.limitations(res)
+
+    def res(duration=None, checks=None, structure=structure, fsqca=None):
+        return NS(
+            schema=NS(attention_checks=checks),
+            prepared=NS(durations_seconds=duration),
+            structure=structure,
+            fsqca=fsqca,
+        )
+
+    items = text.limitations(res())
     assert items[0] == text.CONVENIENCE_SAMPLE
     assert text.NO_DURATION in items
+    assert text.NO_ATTENTION_CHECKS in items
     assert (
         "Factor results may be unstable (only 150 complete respondents and KMO of 0.55)." in items
     )
     assert text.PEARSON_LIMITATION in items
     assert text.COMPOSITE_NOTE in items and text.ITEM_ORDER_NOTE in items
     assert not set(text.FSQCA_LIMITATIONS) & set(items)
-    with_time = NS(schema=NS(duration_column="secs"), fsqca=None,
-                   structure=NS(skipped_reason="x", n_used=0, items=[], kmo=None))  # fmt: skip
-    assert text.NO_DURATION not in text.limitations(with_time)
-    assert text.PEARSON_LIMITATION not in text.limitations(with_time)
-    with_fsqca = NS(schema=NS(duration_column=None), structure=structure,
-                    fsqca=NS(skipped_reason=None))  # fmt: skip
-    assert text.limitations(with_fsqca)[-3:] == text.FSQCA_LIMITATIONS
-    skipped_fsqca = NS(schema=NS(duration_column=None), structure=structure,
-                       fsqca=NS(skipped_reason="tied anchors"))  # fmt: skip
-    assert not set(text.FSQCA_LIMITATIONS) & set(text.limitations(skipped_fsqca))
+    skipped = NS(skipped_reason="x", n_used=0, items=[], kmo=None)
+    with_time = text.limitations(res(duration="seconds", checks={"c": 4}, structure=skipped))
+    assert text.NO_DURATION not in with_time
+    assert text.NO_ATTENTION_CHECKS not in with_time
+    assert text.PEARSON_LIMITATION not in with_time
+    assert text.limitations(res(fsqca=NS(skipped_reason=None)))[-3:] == text.FSQCA_LIMITATIONS
+    skipped_fsqca = text.limitations(res(fsqca=NS(skipped_reason="tied anchors")))
+    assert not set(text.FSQCA_LIMITATIONS) & set(skipped_fsqca)
 
 
 # --- fsQCA --------------------------------------------------------------------------------

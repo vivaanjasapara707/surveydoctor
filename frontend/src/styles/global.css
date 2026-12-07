@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 @import './fonts.css';
 
-/* Design tokens from docs/design.md §9. Tailwind's default colours, fonts, text sizes,
+/* Design tokens from docs/design.md §9 and §11 (website refresh). Tailwind's default colours, fonts, text sizes,
    radii and shadows are removed, so components can only use these tokens. */
 @theme {
   --color-*: initial;
@@ -20,6 +20,14 @@
   --color-review-tint: #fbf0d9;
   --color-problem: #a6261f;
   --color-problem-tint: #fae6e4;
+  /* §11: canvas behind cards, the dark hero, and a soft Signal background. */
+  --color-canvas: #f7f8fa;
+  --color-night: #0e1a2b;
+  --color-night-2: #17263c;
+  --color-night-line: #2a3b55;
+  --color-sky: #9cc8f2;
+  --color-haze: #b8c4d2;
+  --color-signal-soft: #e8f0f8;
 
   --font-*: initial;
   --font-sans: 'IBM Plex Sans', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -27,6 +35,8 @@
 
   /* Type scale, ratio 1.25 (design.md §3). */
   --text-*: initial;
+  --text-hero: 2.75rem;
+  --text-hero--line-height: 1.15;
   --text-verdict: 1.9375rem;
   --text-verdict--line-height: 1.25;
   --text-section: 1.5625rem;
@@ -42,23 +52,31 @@
 
   --radius-*: initial;
   --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
 
   --shadow-*: initial;
+  --shadow-card: 0 1px 2px rgb(24 33 43 / 0.06), 0 4px 12px rgb(24 33 43 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(24 33 43 / 0.08), 0 10px 24px rgb(24 33 43 / 0.1);
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
 
   /* Page width 1040 px; reading width 720 px (design.md §4). */
   --container-page: 65rem;
   --container-measure: 45rem;
+  /* §11: results dashboard with a side navigation. */
+  --container-wide: 76rem;
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    /* Section links land below the sticky header. */
+    scroll-padding-top: 5rem;
   }
 
   body {
-    background-color: var(--color-paper);
+    background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: var(--text-body);
@@ -69,6 +87,11 @@
   :focus-visible {
     outline: 2px solid var(--color-signal);
     outline-offset: 2px;
+  }
+
+  /* On the dark hero the Signal outline is too faint; Sky has 9.95:1 against Night. */
+  .on-dark :focus-visible {
+    outline-color: var(--color-sky);
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -11,6 +11,7 @@ from scipy import stats
 
 from surveydoctor.careless import (
     INDEX_DIRECTIONS,
+    attention_failures,
     compute_indices,
     even_odd,
     irv,
@@ -436,11 +437,38 @@ class TestComputeIndices:
         assert lowered.notna().any()
 
     def test_every_column_has_a_direction(self):
-        schema = self.schema(duration_column="time")
+        schema = self.schema(duration_column="time", attention_checks={"check": 4})
         raw = self.data()
         durations = pd.Series(np.full(40, 60.0), index=raw.index)
-        result = compute_indices(prepared_from(raw, schema, durations), schema)
+        prepared = prepared_from(raw, schema, durations)
+        prepared.attention = pd.DataFrame({"check": np.zeros(40)}, index=raw.index)
+        result = compute_indices(prepared, schema)
         assert set(result.columns) == set(INDEX_DIRECTIONS)
+
+    def test_attention_columns_only_when_checks_are_declared(self):
+        schema = self.schema()
+        result = compute_indices(prepared_from(self.data(), schema), schema)
+        assert "attention_failed" not in result.columns
+
+
+class TestAttentionFailures:
+    def test_counts_failed_and_answered_checks(self):
+        # 1 = failed, 0 = passed, NaN = blank (from io.attention_answers).
+        attention = pd.DataFrame(
+            {"c1": [0.0, 1.0, 1.0, np.nan], "c2": [0.0, 0.0, 1.0, np.nan]}, index=[10, 11, 12, 13]
+        )
+        result = attention_failures(attention)
+        assert result["attention_failed"].tolist()[:3] == [0.0, 1.0, 2.0]
+        assert result["attention_answered"].tolist() == [2.0, 2.0, 2.0, 0.0]
+        # Every check left blank: no evidence either way.
+        assert math.isnan(result.loc[13, "attention_failed"])
+        assert result.index.tolist() == [10, 11, 12, 13]
+
+    def test_a_blank_check_is_not_a_failure(self):
+        attention = pd.DataFrame({"c1": [np.nan], "c2": [0.0]})
+        result = attention_failures(attention)
+        assert result.loc[0, "attention_failed"] == 0.0
+        assert result.loc[0, "attention_answered"] == 1.0
 
 
 class TestBfiSample:

@@ -748,3 +748,53 @@ The course-feedback sample (below) was the first large real form export. It expo
 
 **For the supervisor:** confirm the 0.90 certainty, or choose another level (0.5 = plain cut-offs).
 
+## Launch work: Excel, limits, policy pages, accessibility, security — 7 December 2026
+
+The owner asked for every launch-plan item that does not need an account (`docs/launch_plan.md`, A–E) on 7 December 2026 ("do everything you need to do in the list"). This entry records the choices made along the way.
+
+### Excel files (D1)
+
+- **New dependency: `openpyxl` 3.1.5** (and its helper `et-xmlfile` 2.0.0), both MIT. Approved by the owner on 7 December 2026 as part of "do everything in the list", which included D1 ("needs `openpyxl`, owner approval"). Microsoft Forms downloads responses as `.xlsx`, so without it the most common college export was refused.
+- The **first sheet** is read, with cached formula results (`data_only`), and turned into the same CSV text a "Save as CSV" would give: whole numbers without `.0`, dates as `YYYY-MM-DD HH:MM:SS`, empty rows skipped. Everything after that is the existing CSV path, so the checks, issues and messages are identical (`tests/test_xlsx.py` compares the two on the messy Google Forms fixture).
+- **Zip-bomb guard:** a workbook is refused if it is not a valid zip or unpacks to more than 100 MB. Old `.xls` files are recognised by their signature and explained ("Save As … Excel Workbook (.xlsx) or CSV UTF-8").
+
+### Limits and the rate limit (C2, C3)
+
+- **`MAX_ROWS`** (default 50,000, clamped to 100–50,000) and the upload size are reported by `/api/health`, so the website states the server's real limit on the Upload screen. `render.yaml` sets 25,000.
+- **Memory, re-measured on Linux** (`scripts/stress_test.py --api-only`, 7 December 2026): peak 336 MB at 25,000 rows and 468 MB at 50,000. The earlier figures (about 420 MB on Windows in November; 491 MB in the launch plan) were replaced in the code comments and README. 468 MB leaves too little of Render's 512 MB, hence 25,000.
+- **Rate limit:** 60 analyses (POST requests) per minute per address, up from 20, because a class on one college Wi-Fi shares an address; reading endpoints are not counted. The client address is the last `X-Forwarded-For` entry (the one the nearest proxy added) unless `CLIENT_IP_HEADER` names a proxy header. Which one is right on Render can only be checked after deploying; `docs/deploy.md` §4 has the test.
+- **The rate limiter now forgets addresses** after at most two minutes. Before, it swept only when more than 1,000 addresses had piled up, so on a quiet server an address could stay in memory for days. Found while writing the Privacy page, which states the two minutes.
+
+### Flags CSV: spreadsheet formulas (D2)
+
+Text cells that start with `=`, `+`, `-`, `@`, a tab or a carriage return get a leading `'`, the usual defence against formula injection (OWASP "CSV Injection"). Numeric columns are untouched, so negative correlations stay numbers. The respondent ID comes from the user's own file, which is why this matters.
+
+### Help, Privacy, Terms and Credits pages (D3, E1, E2)
+
+- Four pages, linked from the footer and addressable as `#help`, `#privacy`, `#terms` and `#credits`. Opening one hides the flow instead of unmounting it, so an upload or results survive a look at the help page.
+- **Privacy** states only what the code does: the file is sent over HTTPS, processed in memory and discarded; it is sent again for each step; personal-looking columns are left out of the checks but are still in the file sent; no cookies, storage, analytics or third-party assets (fonts are self-hosted); the hosts keep their own request logs; the server's error log holds the error type and path only; rate-limit counts are forgotten within two minutes; the server runs in Singapore (`render.yaml` now pins the region). It names India's DPDP Act 2023 only to say that the uploader stays responsible for their respondents' data. **Both policy pages are drafts by Claude Code and should be read by someone qualified before the site is promoted** (launch plan E1).
+- Contact is the project's GitHub issues page (public), with a warning not to post data there. No personal contact details are published.
+- **Credits** name the bfi source (R package `psych`, IPIP items, SAPA project) and the course-feedback source with its CC BY 4.0 licence and the changes made, as CC BY requires.
+
+### Accessibility (D5)
+
+An axe-core audit (WCAG 2.1 A and AA) of every screen, run by the new `frontend/scripts/qa_browser.mjs`, found three problems, all fixed:
+1. The rule filter buttons in the flagged-respondents table had an `aria-label` ("Longstring, 4 in the list") that did not contain their visible text ("Longstring 4"), so voice-control users could not name them (WCAG 2.5.3). The visible text now is the name, with " in the list" for screen readers only.
+2. The histogram and scree plot are images (`role="img"` with a description, and a table view), but Recharts 3 adds its own focusable keyboard layer inside. It is switched off (`accessibilityLayer={false}`) for these two charts.
+3. The "Order" menu of the answers-per-question chart was inside the chart's image, where screen readers cannot reach it. `ChartFrame` now has a `controls` slot beside "Show as table", and the menu is there.
+A colour-contrast finding on the verdict band turned out to be the audit measuring during its 150 ms fade-in; the QA script now waits until the band is fully shown, and records that it gets there.
+
+### Security and dependencies (E4)
+
+- `pip-audit` found 42 known vulnerabilities in `pillow` 12.3.0 (used by matplotlib for the report's charts) and 2 in `opentelemetry-api` 1.45.0. Upgraded to 13.0.0 and 1.45.2, the fixed versions it named; all 623 backend tests pass, including `tests/test_report.py`, which checks that the report's charts are valid PNGs. `pip-audit` now reports none.
+- `npm audit fix` updated `cross-spawn` (critical, development tools only, Windows). The remaining finding is `minimatch` (moderate) inside ESLint's own dependencies; only a forced major upgrade of the lint tools fixes it, and it reads only this project's file patterns, so it was left (as in Stage 13).
+- CI now runs `pip-audit -r requirements.txt` and `npm audit --omit=dev --audit-level=high` (the website's shipped packages).
+
+### Other
+
+- The Results chunk (585 KB) is split: the chart library and the animation library are cached separately, and no chunk exceeds Vite's 500 KB warning.
+- `frontend/scripts/update_fixtures.py` saves real API responses as the website's test fixtures, so they cannot drift from the API by hand-editing.
+- The httpx test-client deprecation warning is filtered in `pyproject.toml` (launch plan A5): replacing `httpx` would be a dependency change for no user benefit.
+- **Automated QA** (`frontend/scripts/qa_browser.mjs`): 88 of 88 checks passed on 7 December 2026 (see the log in `docs/qa_checklist.md`).
+- **A sentence that read "moves no scale mean by more than 0.00 points"** (seen in the README screenshot) now reads "changes each scale mean by less than 0.01 points" when the largest change rounds to zero; a test pins both wordings (624 backend tests).
+- **Example report and screenshots** for the README: `docs/example_report_bfi.html` (from `scripts/report_bfi.py`) and `docs/screenshots/`, taken from the production build with the bfi sample.

@@ -609,13 +609,19 @@ def flagged_shift_sentence(d: Descriptives) -> str:
         f"the {fmt_count(d.n_flagged_two_rules)} respondent"
         f"{'' if d.n_flagged_two_rules == 1 else 's'} flagged by two or more rules"
     )
-    return (
-        f"Leaving out {who} moves no scale mean by more than {fmt(max(shifts))} points, so the "
-        "averages do not depend on them."
-        if max(shifts) < 0.1
-        else f"Leaving out {who} moves a scale mean by up to {fmt(max(shifts))} points: report "
-        "the means with and without them."
+    largest = max(shifts)
+    if largest >= 0.1:
+        return (
+            f"Leaving out {who} moves a scale mean by up to {fmt(largest)} points: report the "
+            "means with and without them."
+        )
+    # A largest change that rounds to 0.00 would read "by more than 0.00 points".
+    how_much = (
+        "changes each scale mean by less than 0.01 points"
+        if fmt(largest) == "0.00"
+        else f"moves no scale mean by more than {fmt(largest)} points"
     )
+    return f"Leaving out {who} {how_much}, so the averages do not depend on them."
 
 
 # --- Limitations --------------------------------------------------------------------------

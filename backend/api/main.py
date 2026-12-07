@@ -70,8 +70,9 @@ def max_rows_from_env() -> int:
     """MAX_ROWS: the most responses one file may have (default and ceiling 50,000; at least
     100).
 
-    Render's servers have 512 MB of memory and a 50,000-row analysis peaks at about 420 MB
-    (scripts/stress_test.py), so the hosted service sets a lower limit.
+    Render's servers have 512 MB of memory. On Linux an analysis peaks at about 336 MB with
+    25,000 rows and 468 MB with 50,000 (scripts/stress_test.py --api-only, 7 December 2026),
+    so the hosted service sets 25,000 (render.yaml).
     """
     value = os.environ.get("MAX_ROWS", "").strip()
     if not value.isdigit():
@@ -389,8 +390,8 @@ def parse_fsqca(value: str | None):
 def analysis_concurrency() -> int:
     """ANALYSIS_CONCURRENCY: analyses allowed to run at the same time (default 1).
 
-    A 50,000-row analysis peaks at about 420 MB in this process (scripts/stress_test.py,
-    measured 11 November 2026), and Render's free service has 512 MB, so two at once could
+    A 50,000-row analysis peaks at about 468 MB in this process (scripts/stress_test.py,
+    measured on Linux 7 December 2026), and Render's service has 512 MB, so two at once could
     run out of memory and stop the server for everyone. Further requests wait their turn; an
     analysis takes seconds.
     """

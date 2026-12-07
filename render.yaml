@@ -21,7 +21,8 @@ services:
       # The website's address; set in the dashboard once Vercel gives it.
       - key: ALLOWED_ORIGINS
         sync: false
-      # 512 MB of memory: a 50,000-row analysis peaks near 420 MB, so stay well below it.
+      # 512 MB of memory: an analysis peaks near 336 MB at 25,000 rows and 468 MB at 50,000
+      # (scripts/stress_test.py on Linux, 7 December 2026), so stay at 25,000.
       - key: MAX_ROWS
         value: "25000"
       - key: ANALYSIS_CONCURRENCY

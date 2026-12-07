@@ -4325,7 +4325,7 @@
     "n_same_answer": 5,
     "min_group_size": 5,
     "highlights_sentence": "The highest-rated question is O4 (mean 4.89 on a 1–6 scale); the lowest-rated is N1 (mean 2.93). Means are after reverse scoring, so higher always means more of what the scale measures.",
-    "shift_sentence": "Leaving out the 9 respondents flagged by two or more rules moves no scale mean by more than 0.00 points, so the averages do not depend on them.",
+    "shift_sentence": "Leaving out the 9 respondents flagged by two or more rules changes each scale mean by less than 0.01 points, so the averages do not depend on them.",
     "same_answer_sentence": "5 respondents (0.2%) gave the same answer to every question they answered; their ratings say nothing about individual questions."
   }
 }

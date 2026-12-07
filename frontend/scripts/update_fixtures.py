@@ -5,6 +5,7 @@ running API. Run after any change to the API's responses:
 
     cd backend && uvicorn api.main:app          (in one terminal)
     python frontend/scripts/update_fixtures.py  (from the repository root, in another)
+    cd frontend && npx prettier --write src/test/fixtures   (the repository's JSON layout)
 
 Standard library only. Set SURVEYDOCTOR_API to use another address.
 """

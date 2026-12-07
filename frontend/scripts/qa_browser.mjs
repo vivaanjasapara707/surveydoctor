@@ -5,7 +5,8 @@
 // npx vite preview --port 5173 --strictPort), and axe-core somewhere outside the project:
 //   npm install --prefix <some folder> axe-core@4
 //   AXE_CORE=<some folder>/node_modules/axe-core/axe.min.js node scripts/qa_browser.mjs
-// Optional: BROWSER (path to msedge.exe or chrome), QA_WORK (folder for downloads and results).
+// Optional: QA_SITE (another address, e.g. the live site), BROWSER (path to msedge.exe or
+// chrome), QA_WORK (folder for downloads and results).
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -15,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const WORK = process.env.QA_WORK || path.join(os.tmpdir(), 'surveydoctor-qa')
 const EDGE = process.env.BROWSER || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
-const SITE = 'http://localhost:5173/'
+const SITE = process.env.QA_SITE || 'http://localhost:5173/'
 const PORT = 9333
 const DL = path.join(WORK, 'downloads')
 const FIXTURES = path.join(REPO, 'backend', 'tests', 'fixtures')
@@ -300,7 +301,7 @@ await step('Messy Excel flow', async () => {
   check(
     'Upload: states the limits from the server',
     await waitFor(
-      '/CSV or Excel \\(\\.xlsx\\) · up to 10 MB and 50,000 responses/.test(__qa.body())',
+      '/CSV or Excel \\(\\.xlsx\\) · up to 10 MB and [0-9,]+ responses/.test(__qa.body())',
       8000,
     ),
   )

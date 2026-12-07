@@ -4,6 +4,7 @@ in the comments."""
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 import numpy as np
 import pandas as pd
@@ -160,6 +161,21 @@ class TestSentences:
         # The shift here is large (a sixth of the data), so the sentence says to report both.
         assert "report the means with and without them" in text.flagged_shift_sentence(one)
 
+    def test_shift_sentence_for_small_changes(self):
+        """A largest change that rounds to 0.00 never reads "by more than 0.00 points"."""
+        _, schema, prepared = small_survey()
+        one = describe(prepared, schema, pd.Series([False] * 5 + [True]))
+        with_shift = lambda shift: replace(  # noqa: E731
+            one, scales=[replace(s, shift=shift) for s in one.scales]
+        )
+        assert text.flagged_shift_sentence(with_shift(0.004)).endswith(
+            "changes each scale mean by less than 0.01 points, so the averages do not depend "
+            "on them."
+        )
+        assert "moves no scale mean by more than 0.03 points" in text.flagged_shift_sentence(
+            with_shift(-0.03)
+        )
+
 
 def test_bfi_insights():
     if not BFI_CSV.exists():
@@ -174,7 +190,7 @@ def test_bfi_insights():
     assert sum(g.n for g in d.breakdowns[0].groups) == 2800
     assert d.breakdowns[1].n_missing == 223
     assert all(abs(s.shift) < 0.1 for s in d.scales)
-    assert "moves no scale mean by more than" in text.flagged_shift_sentence(d)
+    assert "changes each scale mean by less than 0.01 points" in text.flagged_shift_sentence(d)
 
 
 class TestSameAnswer:

@@ -14,16 +14,19 @@ This module turns an uploaded CSV into clean numeric item answers:
 from __future__ import annotations
 
 import csv
+import datetime
 import io
 import math
 import re
 import warnings
+import zipfile
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import BinaryIO, Literal
 
 import numpy as np
+import openpyxl
 import pandas as pd
 
 from surveydoctor.schema import SurveySchema
@@ -398,6 +401,113 @@ def _read_bytes(source: str | Path | bytes | BinaryIO) -> bytes:
     if isinstance(source, (str, Path)):
         return Path(source).read_bytes()
     return source.read()
+
+
+def too_many_rows_message(n_rows: int, limit: int) -> str:
+    """The plain-English refusal for a file with more responses than the limit."""
+    return (
+        f"The file has {n_rows:,} responses; the limit is {limit:,}. Split the responses into "
+        "smaller files and check each one."
+    )
+
+
+# An .xlsx file is a zip archive. Refuse one that would unpack to more than this, so that a
+# small upload cannot expand into gigabytes in memory (a "zip bomb").
+XLSX_MAX_UNPACKED_BYTES = 100 * 1024 * 1024
+XLSX_MAGIC = b"PK\x03\x04"
+XLS_MAGIC = b"\xd0\xcf\x11\xe0"
+
+
+def _cell_text(value: object) -> str:
+    """An Excel cell as the text a CSV export would hold: blank for empty cells, whole
+    numbers without ".0", dates and times as YYYY-MM-DD HH:MM:SS."""
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "TRUE" if value else "FALSE"
+    if isinstance(value, float):
+        return str(int(value)) if value.is_integer() else f"{value:.15g}"
+    if isinstance(value, datetime.datetime):
+        return value.strftime("%Y-%m-%d %H:%M:%S")
+    if isinstance(value, datetime.date | datetime.time):
+        return value.isoformat()
+    return str(value)
+
+
+def load_xlsx(source: str | Path | bytes | BinaryIO, max_rows: int | None = None) -> pd.DataFrame:
+    """Read the first worksheet of an Excel workbook (.xlsx) into the same table as
+    :func:`load_csv`.
+
+    Microsoft Forms and Excel save responses as .xlsx. Each cell becomes the text a CSV
+    export would hold (see :func:`_cell_text`); formulas give their last saved value. The
+    rows then go through :func:`load_csv`, so headers, blank cells and NA values follow
+    exactly the same rules as for a CSV file. Rows that are empty in every cell are skipped.
+
+    Args:
+        source: The workbook as bytes, a path or a binary file.
+        max_rows: If given, a workbook with more responses than this is refused (counted
+            without keeping the extra rows in memory).
+
+    Raises:
+        DataError: for a file that is not a readable .xlsx workbook, one that would unpack
+            to more than :data:`XLSX_MAX_UNPACKED_BYTES`, or one with too many responses.
+    """
+    raw = _read_bytes(source)
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            names = set(archive.namelist())
+            unpacked = sum(info.file_size for info in archive.infolist())
+    except zipfile.BadZipFile as exc:
+        raise DataError(
+            "The Excel file could not be opened. Save it again as 'Excel Workbook (.xlsx)' or "
+            "'CSV UTF-8' and upload that file."
+        ) from exc
+    if "xl/workbook.xml" not in names:
+        raise DataError(
+            "This is a zip file, not an Excel workbook. Upload the responses as .xlsx or .csv."
+        )
+    if unpacked > XLSX_MAX_UNPACKED_BYTES:
+        raise DataError(
+            "The Excel file is too large once unpacked. Save it as 'CSV UTF-8' (File > Save "
+            "As) and upload that file instead."
+        )
+
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\n")
+    n_data_rows = 0
+    try:
+        with warnings.catch_warnings():
+            # openpyxl warns about missing default styles in files from other programs.
+            warnings.simplefilter("ignore")
+            workbook = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+            try:
+                if not workbook.worksheets:
+                    raise DataError("The Excel file has no worksheet.")
+                header_written = False
+                for row in workbook.worksheets[0].iter_rows(values_only=True):
+                    cells = [_cell_text(value) for value in row]
+                    if not any(cell.strip() for cell in cells):
+                        continue
+                    if header_written:
+                        n_data_rows += 1
+                        if max_rows is not None and n_data_rows > max_rows:
+                            continue  # count only; the file is refused below
+                    writer.writerow(cells)
+                    header_written = True
+            finally:
+                workbook.close()
+    except DataError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - any parser failure means an unreadable file
+        raise DataError(
+            "The Excel file could not be read. Save it again as 'CSV UTF-8' (File > Save As) "
+            "and upload that file."
+        ) from exc
+    if max_rows is not None and n_data_rows > max_rows:
+        raise DataError(too_many_rows_message(n_data_rows, max_rows))
+    if not out.getvalue().strip():
+        raise DataError("The Excel file's first worksheet is empty.")
+    return load_csv(out.getvalue().encode("utf-8"))
 
 
 def _decode(raw: bytes) -> str:

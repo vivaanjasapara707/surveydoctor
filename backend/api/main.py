@@ -3,10 +3,11 @@
 Run locally from ``backend/``: ``uvicorn api.main:app --reload``, then open
 http://localhost:8000/docs.
 
-Stateless by design: each request carries the CSV (and the schema and settings), is
+Stateless by design: each request carries the survey file (and the schema and settings), is
 processed in memory, and is discarded. Nothing is written to disk: uploads are kept in
 memory up to the size limit (Starlette would otherwise spool files over 1 MB to a temporary
-file). Limits: 10 MB and 50,000 rows per file.
+file). Limits: 10 MB per file, and 50,000 responses unless MAX_ROWS sets fewer. Files may be
+CSV or Excel workbooks (.xlsx, first worksheet).
 
 Settings that are structured (schema, rules, analysis, fsQCA) are sent as JSON text in
 multipart form fields next to the file, because a file upload cannot carry a JSON body.
@@ -49,13 +50,36 @@ from api.errors import (
 )
 from surveydoctor import __version__
 from surveydoctor.flagging import merge_rules
-from surveydoctor.io import DataError, load_csv
+from surveydoctor.io import (
+    XLS_MAGIC,
+    XLSX_MAGIC,
+    DataError,
+    load_csv,
+    load_xlsx,
+    too_many_rows_message,
+)
 from surveydoctor.pipeline import Results, run_pipeline
 from surveydoctor.report import build_report, respondent_table
 from surveydoctor.schema import SchemaError, SurveySchema
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
-MAX_ROWS = 50_000
+ROW_LIMIT_CEILING = 50_000
+
+
+def max_rows_from_env() -> int:
+    """MAX_ROWS: the most responses one file may have (default and ceiling 50,000; at least
+    100).
+
+    Render's servers have 512 MB of memory and a 50,000-row analysis peaks at about 420 MB
+    (scripts/stress_test.py), so the hosted service sets a lower limit.
+    """
+    value = os.environ.get("MAX_ROWS", "").strip()
+    if not value.isdigit():
+        return ROW_LIMIT_CEILING
+    return max(100, min(int(value), ROW_LIMIT_CEILING))
+
+
+MAX_ROWS = max_rows_from_env()
 # Room in a request for the multipart framing and the JSON settings fields.
 REQUEST_OVERHEAD_BYTES = 1024 * 1024
 MAX_REQUEST_BYTES = MAX_UPLOAD_BYTES + REQUEST_OVERHEAD_BYTES
@@ -187,21 +211,31 @@ RATE_LIMIT_MESSAGE = (
 class RateLimit:
     """At most ``per_minute`` POST requests (the analyses) per client in any 60 seconds.
 
-    The free server has one small worker; without a limit, one script could keep it busy for
-    everyone. Behind a proxy (Render) the client is the last address in X-Forwarded-For,
-    the one the proxy itself added; earlier entries can be set by the client. The counts
-    live in memory only and hold no request data.
+    The server has one small worker; without a limit, one script could keep it busy for
+    everyone. The limit is generous (60 by default) because a whole class on one college
+    network can share one public address.
+
+    Which address is the client's: if ``client_header`` is set (CLIENT_IP_HEADER, e.g.
+    ``cf-connecting-ip``) and the request has it, its value; otherwise the last address in
+    X-Forwarded-For, the one the nearest proxy added (earlier entries can be set by the
+    client); otherwise the connection's address. The counts live in memory only and hold no
+    request data.
     """
 
     WINDOW_SECONDS = 60.0
 
-    def __init__(self, app: ASGIApp, per_minute: int) -> None:
+    def __init__(self, app: ASGIApp, per_minute: int, client_header: str | None = None) -> None:
         self.app = app
         self.per_minute = per_minute
+        self.client_header = client_header.lower().encode("latin-1") if client_header else None
         self.hits: dict[str, deque[float]] = defaultdict(deque)
+        self.last_sweep = time.monotonic()
 
     def _client(self, scope: Scope) -> str:
-        forwarded = dict(scope["headers"]).get(b"x-forwarded-for")
+        headers = dict(scope["headers"])
+        if self.client_header and headers.get(self.client_header):
+            return headers[self.client_header].decode("latin-1").strip()
+        forwarded = headers.get(b"x-forwarded-for")
         if forwarded:
             return forwarded.decode("latin-1").split(",")[-1].strip()
         client = scope.get("client")
@@ -222,33 +256,55 @@ class RateLimit:
             await response(scope, receive, send)
             return
         hits.append(now)
-        # Forget clients that have been quiet for a whole window, so memory stays small.
-        if len(self.hits) > 1000:
-            for key in [k for k, v in self.hits.items() if not v or now - v[-1] > 60]:
-                del self.hits[key]
+        self._forget_quiet_clients(now)
         await self.app(scope, receive, send)
+
+    def _forget_quiet_clients(self, now: float) -> None:
+        """Once a window, drop the addresses not seen for a whole window. Memory stays small,
+        and no address is kept for more than two windows (the privacy page says so)."""
+        if now - self.last_sweep < self.WINDOW_SECONDS:
+            return
+        self.last_sweep = now
+        for key in [k for k, v in self.hits.items() if not v or now - v[-1] > self.WINDOW_SECONDS]:
+            del self.hits[key]
+
+
+DEFAULT_RATE_LIMIT = 60
 
 
 def rate_limit_from_env() -> int | None:
-    """RATE_LIMIT_PER_MINUTE (default 20; 0 switches the limit off)."""
-    value = os.environ.get("RATE_LIMIT_PER_MINUTE", "20").strip()
-    limit = int(value) if value.isdigit() else 20
+    """RATE_LIMIT_PER_MINUTE (default 60; 0 switches the limit off)."""
+    value = os.environ.get("RATE_LIMIT_PER_MINUTE", str(DEFAULT_RATE_LIMIT)).strip()
+    limit = int(value) if value.isdigit() else DEFAULT_RATE_LIMIT
     return limit or None
+
+
+def client_header_from_env() -> str | None:
+    """CLIENT_IP_HEADER: a header set by the hosting proxy that holds the visitor's address
+    (unset: use X-Forwarded-For)."""
+    return os.environ.get("CLIENT_IP_HEADER", "").strip() or None
 
 
 # --- Request parsing ------------------------------------------------------------------------
 
 
 def read_csv(file: UploadFile) -> pd.DataFrame:
-    """Read the uploaded CSV within the limits; refuse spreadsheets and binary files."""
+    """Read the uploaded survey within the limits: a CSV file, or an Excel workbook (.xlsx,
+    first worksheet). Older .xls workbooks and other binary files are refused."""
     raw = file.file.read(MAX_UPLOAD_BYTES + 1)
     if len(raw) > MAX_UPLOAD_BYTES:
         raise ApiError("file_too_large", TOO_LARGE_MESSAGE)
-    if raw.startswith((b"PK\x03\x04", b"\xd0\xcf\x11\xe0")):
+    if raw.startswith(XLSX_MAGIC):
+        try:
+            return load_xlsx(raw, max_rows=MAX_ROWS)
+        except DataError as exc:
+            code = "too_many_rows" if "the limit is" in str(exc) else "invalid_csv"
+            raise ApiError(code, str(exc)) from exc
+    if raw.startswith(XLS_MAGIC):
         raise ApiError(
             "not_csv",
-            "This looks like an Excel workbook, not a CSV file. In Excel choose File > Save As > "
-            "'CSV UTF-8'; in Google Forms or Microsoft Forms, download the responses as .csv.",
+            "This is an older Excel file (.xls). In Excel choose File > Save As > 'Excel "
+            "Workbook (.xlsx)' or 'CSV UTF-8', and upload that file.",
         )
     if b"\x00" in raw:
         raise ApiError(
@@ -261,11 +317,7 @@ def read_csv(file: UploadFile) -> pd.DataFrame:
     except DataError as exc:
         raise ApiError("invalid_csv", str(exc)) from exc
     if len(df) > MAX_ROWS:
-        raise ApiError(
-            "too_many_rows",
-            f"The file has {len(df):,} responses; the limit is {MAX_ROWS:,}. Split the "
-            "responses into smaller files and check each one.",
-        )
+        raise ApiError("too_many_rows", too_many_rows_message(len(df), MAX_ROWS))
     return df
 
 
@@ -367,13 +419,34 @@ def download_name(upload_name: str | None, prefix: str, extension: str) -> str:
     return f"{prefix}_{stem or 'survey'}.{extension}"
 
 
+# A spreadsheet treats a cell that starts with one of these as a formula. Text cells in a
+# CSV download that start with one get a leading apostrophe, so that opening the file in
+# Excel or Google Sheets cannot run a formula hidden in an uploaded value (OWASP "CSV
+# injection"). Numbers are left alone: -0.5 is a number, not a formula.
+FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
+
+
+def spreadsheet_safe(table: pd.DataFrame) -> pd.DataFrame:
+    """A copy of ``table`` in which text cells cannot be read as spreadsheet formulas."""
+    safe = table.copy()
+    for column in safe.columns:
+        if not pd.api.types.is_numeric_dtype(safe[column]):
+            safe[column] = safe[column].map(
+                lambda v: f"'{v}" if isinstance(v, str) and v.startswith(FORMULA_STARTS) else v
+            )
+    return safe
+
+
 def _attachment(name: str) -> dict[str, str]:
     return {"Content-Disposition": f'attachment; filename="{name}"'}
 
 
 # --- Form fields ----------------------------------------------------------------------------
 
-FileField = Annotated[UploadFile, File(description="The survey responses as a CSV file.")]
+FileField = Annotated[
+    UploadFile,
+    File(description="The survey responses as a CSV file or an Excel workbook (.xlsx)."),
+]
 SchemaField = Annotated[
     str,
     Form(
@@ -425,10 +498,13 @@ def allowed_origins() -> list[str]:
 
 
 def create_app(
-    origins: list[str] | None = None, rate_limit_per_minute: int | None = None
+    origins: list[str] | None = None,
+    rate_limit_per_minute: int | None = None,
+    client_header: str | None = None,
 ) -> FastAPI:
     """The API. ``rate_limit_per_minute`` caps POST requests per client (None: no cap; the
-    deployed app uses :func:`rate_limit_from_env`)."""
+    deployed app uses :func:`rate_limit_from_env`), with the client found as described in
+    :class:`RateLimit`."""
     app = FastAPI(
         title="SurveyDoctor API",
         version=__version__,
@@ -444,7 +520,7 @@ def create_app(
     app.add_middleware(CatchUnexpected)
     app.add_middleware(RequestSizeLimit, max_bytes=MAX_REQUEST_BYTES)
     if rate_limit_per_minute:
-        app.add_middleware(RateLimit, per_minute=rate_limit_per_minute)
+        app.add_middleware(RateLimit, per_minute=rate_limit_per_minute, client_header=client_header)
     app.add_middleware(SecurityHeaders)
     app.add_middleware(
         CORSMiddleware,
@@ -457,7 +533,9 @@ def create_app(
     @app.get("/api/health", response_model=m.HealthResponse)
     def health() -> m.HealthResponse:
         """Used by the website to check that the server is awake."""
-        return m.HealthResponse(status="ok", version=__version__)
+        return m.HealthResponse(
+            status="ok", version=__version__, max_rows=MAX_ROWS, max_upload_bytes=MAX_UPLOAD_BYTES
+        )
 
     @app.get("/api/sample", response_model=m.SampleResponse, responses=ERROR_RESPONSES)
     def sample(name: SampleName = "bfi") -> m.SampleResponse:
@@ -555,7 +633,8 @@ def create_app(
         included."""
         survey_schema, rule_settings = parse_schema(schema_text), parse_rules(rules)
         results = analyse(read_csv(file), survey_schema, rules=rule_settings)
-        body = respondent_table(results).to_csv(index=False, lineterminator="\n")
+        table = spreadsheet_safe(respondent_table(results))
+        body = table.to_csv(index=False, lineterminator="\n")
         name = download_name(file.filename, "surveydoctor_flags", "csv")
         return Response(
             body.encode("utf-8-sig"), media_type="text/csv; charset=utf-8",
@@ -565,4 +644,6 @@ def create_app(
     return app
 
 
-app = create_app(rate_limit_per_minute=rate_limit_from_env())
+app = create_app(
+    rate_limit_per_minute=rate_limit_from_env(), client_header=client_header_from_env()
+)

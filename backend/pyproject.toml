@@ -8,6 +8,9 @@ requires-python = ">=3.11,<3.12"
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra"
+# FastAPI's TestClient (tests only) still uses httpx, which Starlette 1.x marks deprecated.
+# It does not affect the API itself; revisit when FastAPI's TestClient moves on.
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient` is deprecated"]
 
 [tool.ruff]
 line-length = 100

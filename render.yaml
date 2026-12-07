@@ -1,0 +1,30 @@
+# Render Blueprint for the SurveyDoctor API (BLUEPRINT §3.3, Stage 15).
+# In Render: New > Blueprint > connect this GitHub repository. Render reads this file.
+# After the website is on Vercel, set ALLOWED_ORIGINS to its address (e.g.
+# https://surveydoctor.vercel.app) in the Render dashboard; see docs/deploy.md.
+services:
+  - type: web
+    name: surveydoctor-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    # Closest Render region to India. The website's Privacy page names it: change both together.
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    # One worker: analyses run one at a time to stay inside 512 MB (ANALYSIS_CONCURRENCY).
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11"
+      # The website's address; set in the dashboard once Vercel gives it.
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # 512 MB of memory: a 50,000-row analysis peaks near 420 MB, so stay well below it.
+      - key: MAX_ROWS
+        value: "25000"
+      - key: ANALYSIS_CONCURRENCY
+        value: "1"
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "60"

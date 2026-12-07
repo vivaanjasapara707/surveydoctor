@@ -33,6 +33,8 @@ class ErrorResponse(BaseModel):
 class HealthResponse(BaseModel):
     status: Literal["ok"]
     version: str
+    max_rows: int = Field(description="The most responses one file may have on this server.")
+    max_upload_bytes: int = Field(description="The largest file this server accepts, in bytes.")
 
 
 # --- Inputs ---------------------------------------------------------------------------------

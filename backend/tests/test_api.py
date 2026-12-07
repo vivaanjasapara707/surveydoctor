@@ -11,6 +11,7 @@ import logging
 import math
 import time
 
+import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
@@ -98,7 +99,10 @@ def forms_schema(forms_inspect) -> str:
 def test_health(client) -> None:
     response = client.get("/api/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "version": __version__}
+    assert response.json() == {
+        "status": "ok", "version": __version__, "max_rows": MAX_ROWS,
+        "max_upload_bytes": MAX_UPLOAD_BYTES,
+    }  # fmt: skip
 
 
 def test_sample_returns_csv_and_a_valid_schema(client, bfi) -> None:
@@ -417,8 +421,12 @@ def test_invalid_csv_files(client, bfi) -> None:
     assert_error(post(client, "/api/inspect", b""), 400, "invalid_csv", "The file is empty")
     assert_error(post(client, "/api/inspect", b"a,b\n1,2,3\n"), 400, "invalid_csv", "Line 2")
     assert_error(
-        post(client, "/api/analyze", b"PK\x03\x04rest-of-a-zip", schema=schema), 400, "not_csv",
-        "Excel workbook",
+        post(client, "/api/analyze", b"PK\x03\x04rest-of-a-zip", schema=schema), 400,
+        "invalid_csv", "Excel file could not be opened",
+    )  # fmt: skip
+    assert_error(
+        post(client, "/api/inspect", b"\xd0\xcf\x11\xe0old-excel"), 400, "not_csv",
+        "older Excel file (.xls)",
     )  # fmt: skip
     assert_error(post(client, "/api/inspect", "q\n1\n".encode("utf-16")), 400, "not_csv")
 
@@ -677,7 +685,90 @@ def test_rate_limit_setting_from_environment(monkeypatch) -> None:
     monkeypatch.setenv("RATE_LIMIT_PER_MINUTE", "45")
     assert api.main.rate_limit_from_env() == 45
     monkeypatch.delenv("RATE_LIMIT_PER_MINUTE")
-    assert api.main.rate_limit_from_env() == 20
+    assert api.main.rate_limit_from_env() == 60
+
+
+def test_rate_limit_can_use_a_proxy_header() -> None:
+    """With CLIENT_IP_HEADER set, the proxy's header names the client; X-Forwarded-For is
+    ignored while the header is present."""
+    limited = TestClient(create_app(rate_limit_per_minute=1, client_header="CF-Connecting-IP"))
+    send = lambda ip, forwarded="5.5.5.5": limited.post(  # noqa: E731
+        "/api/inspect",
+        files={"file": ("a.csv", b"q1\n1\n")},
+        headers={"CF-Connecting-IP": ip, "X-Forwarded-For": forwarded},
+    )
+    assert send("1.1.1.1").status_code == 200
+    assert send("1.1.1.1", forwarded="6.6.6.6").status_code == 429
+    assert send("2.2.2.2").status_code == 200
+
+
+def test_rate_limit_forgets_quiet_addresses(monkeypatch) -> None:
+    """No address is kept for more than two windows, however few clients there are."""
+    clock = {"now": 1000.0}
+    monkeypatch.setattr(api.main.time, "monotonic", lambda: clock["now"])
+    limit = api.main.RateLimit(app=None, per_minute=5)  # type: ignore[arg-type]
+    limit.hits["1.1.1.1"].append(1000.0)
+    clock["now"] += 30
+    limit._forget_quiet_clients(clock["now"])  # within the first window: nothing to do yet
+    assert "1.1.1.1" in limit.hits
+    clock["now"] += 61
+    limit.hits["2.2.2.2"].append(clock["now"])
+    limit._forget_quiet_clients(clock["now"])
+    assert list(limit.hits) == ["2.2.2.2"]
+
+
+def test_client_header_and_row_limit_from_environment(monkeypatch) -> None:
+    monkeypatch.delenv("CLIENT_IP_HEADER", raising=False)
+    assert api.main.client_header_from_env() is None
+    monkeypatch.setenv("CLIENT_IP_HEADER", " cf-connecting-ip ")
+    assert api.main.client_header_from_env() == "cf-connecting-ip"
+    for value, expected in (("", 50_000), ("abc", 50_000), ("20000", 20_000), ("90000", 50_000),
+                            ("5", 100)):  # fmt: skip
+        monkeypatch.setenv("MAX_ROWS", value)
+        assert api.main.max_rows_from_env() == expected
+
+
+def test_spreadsheet_safe_neutralises_formulas() -> None:
+    table = pd.DataFrame(
+        {"respondent": ["=HYPERLINK(1)", "+1", "-2", "@x", "ok", None], "score": [-0.5] * 6}
+    )
+    safe = api.main.spreadsheet_safe(table)
+    assert safe["respondent"].tolist()[:5] == ["'=HYPERLINK(1)", "'+1", "'-2", "'@x", "ok"]
+    assert pd.isna(safe["respondent"].iloc[5])
+    assert safe["score"].tolist() == [-0.5] * 6
+    assert table["respondent"].iloc[0] == "=HYPERLINK(1)"  # the input is not changed
+
+
+def test_export_flags_neutralises_formulas_in_ids(client, bfi) -> None:
+    csv_bytes, schema_text = bfi
+    lines = csv_bytes.decode("utf-8").splitlines()
+    header = lines[0].split(",")
+    id_col = header.index(json.loads(schema_text)["id_column"])
+    first = lines[1].split(",")
+    first[id_col] = "=1+1"
+    lines[1] = ",".join(first)
+    response = post(client, "/api/export/flags", "\n".join(lines).encode(), schema=schema_text)
+    assert response.status_code == 200
+    rows = list(csv.DictReader(io.StringIO(response.content.decode("utf-8-sig"))))
+    assert rows[0]["respondent"] == "'=1+1"
+
+
+def test_excel_upload_is_read_like_the_csv(client) -> None:
+    """The Google Forms fixture saved as .xlsx gives the same inspect result as the CSV."""
+    import openpyxl
+
+    rows = list(csv.reader(io.StringIO(GOOGLE_FORMS_CSV.read_text(encoding="utf-8-sig"))))
+    workbook = openpyxl.Workbook()
+    for row in rows:
+        workbook.active.append([int(v) if v.isdigit() else (v or None) for v in row])
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+    from_csv = post(client, "/api/inspect", GOOGLE_FORMS_CSV.read_bytes(), "responses.csv")
+    from_xlsx = post(client, "/api/inspect", buffer.getvalue(), "responses.xlsx")
+    assert from_xlsx.status_code == 200, from_xlsx.text
+    a, b = from_csv.json(), from_xlsx.json()
+    assert a["n_rows"] == b["n_rows"] and a["columns"] == b["columns"]
+    assert a["preview"] == b["preview"]
 
 
 def test_security_headers_on_every_response(client) -> None:

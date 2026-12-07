@@ -45,8 +45,33 @@ describe('Upload', () => {
   it('passes a dropped file on', () => {
     const { onFile } = setup({ kind: 'idle' }, null)
     const file = new File(['A1\n1\n'], 'survey.csv', { type: 'text/csv' })
-    fireEvent.drop(screen.getByText('Drag a CSV file here'), { dataTransfer: { files: [file] } })
+    fireEvent.drop(screen.getByText('Drag a CSV or Excel file here'), {
+      dataTransfer: { files: [file] },
+    })
     expect(onFile).toHaveBeenCalledWith(file)
+  })
+
+  it("states the server's response limit once it is known", () => {
+    const handlers = {
+      onFile: vi.fn(),
+      onSample: vi.fn(),
+      onCheckLabels: vi.fn(),
+      onContinue: vi.fn(),
+    }
+    const { rerender } = render(
+      <Upload status={{ kind: 'idle' }} upload={null} labelsNeeded={false} {...handlers} />,
+    )
+    expect(screen.getByText(/up to 10 MB$/)).toBeInTheDocument()
+    rerender(
+      <Upload
+        status={{ kind: 'idle' }}
+        upload={null}
+        labelsNeeded={false}
+        maxRows={25000}
+        {...handlers}
+      />,
+    )
+    expect(screen.getByText(/up to 10 MB and 25,000 responses/)).toBeInTheDocument()
   })
 
   it('shows the wake-up message while the server starts', () => {

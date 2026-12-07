@@ -4,8 +4,8 @@
     "n_respondents": 5820,
     "n_items": 28,
     "n_scales": 2,
-    "n_flagged": 5557,
-    "n_flagged_two_rules": 1408
+    "n_flagged": 5127,
+    "n_flagged_two_rules": 356
   },
   "verdict": {
     "status": "review",
@@ -16,7 +16,7 @@
         "check": "careless",
         "label": "Careless responding",
         "status": "review",
-        "reason": "1,408 respondents were flagged by two or more rules."
+        "reason": "356 respondents were flagged by two or more rules."
       },
       {
         "check": "reliability",
@@ -41,13 +41,15 @@
   "summary_sentence": "5,820 respondents, 28 questions in 2 scales.",
   "issues": [],
   "careless": {
-    "sentence": "5,557 of 5,820 respondents (95.5%) were flagged by at least one rule; 1,408 (24.2%) by two or more.",
+    "sentence": "5,127 of 5,820 respondents (88.1%) were flagged by at least one rule; 356 (6.1%) by two or more.",
     "rules": [
       {
         "name": "longstring",
         "label": "Longstring",
         "enabled": true,
-        "settings": { "share_of_items": 0.5 },
+        "settings": {
+          "share_of_items": 0.5
+        },
         "description": "14 or more identical answers in a row (50% of 28 questions)",
         "status": "applied",
         "count": 4098
@@ -56,7 +58,9 @@
         "name": "mahalanobis",
         "label": "Mahalanobis distance",
         "enabled": true,
-        "settings": { "p_below": 0.001 },
+        "settings": {
+          "p_below": 0.001
+        },
         "description": "answer pattern unusual at p < 0.001",
         "status": "applied",
         "count": 1078
@@ -65,8 +69,11 @@
         "name": "even_odd",
         "label": "Even-odd consistency",
         "enabled": true,
-        "settings": { "r_below": 0.3 },
-        "description": "correlation below 0.30",
+        "settings": {
+          "r_below": 0.3,
+          "certainty": 0.9
+        },
+        "description": "correlation clearly below 0.30 (90% sure, allowing for how many answers it rests on)",
         "status": "not applied (it needs at least 3 scales with 4 or more items, and this survey has 2)",
         "count": null
       },
@@ -74,25 +81,33 @@
         "name": "psychsyn",
         "label": "Psychometric synonyms",
         "enabled": true,
-        "settings": { "r_below": 0.0 },
-        "description": "correlation below 0.00",
+        "settings": {
+          "r_below": 0.0,
+          "certainty": 0.9
+        },
+        "description": "correlation clearly below 0.00 (90% sure, allowing for how many answers it rests on)",
         "status": "applied",
-        "count": 1410
+        "count": 13
       },
       {
         "name": "person_total",
         "label": "Person-total correlation",
         "enabled": true,
-        "settings": { "r_below": 0.0 },
-        "description": "correlation below 0.00",
+        "settings": {
+          "r_below": 0.0,
+          "certainty": 0.9
+        },
+        "description": "correlation clearly below 0.00 (90% sure, allowing for how many answers it rests on)",
         "status": "applied",
-        "count": 726
+        "count": 316
       },
       {
         "name": "seconds_per_item",
         "label": "Seconds per item",
         "enabled": true,
-        "settings": { "seconds_below": 2.0 },
+        "settings": {
+          "seconds_below": 2.0
+        },
         "description": "fewer than 2 seconds per question",
         "status": "not applied (no completion-time column)",
         "count": null
@@ -101,150 +116,24 @@
         "name": "attention_check",
         "label": "Attention checks",
         "enabled": true,
-        "settings": { "failures_at_least": 1.0 },
+        "settings": {
+          "failures_at_least": 1.0
+        },
         "description": "1 or more attention checks answered other than instructed",
         "status": "not applied (no attention checks declared)",
         "count": null
       }
     ],
-    "n_flagged": 5557,
+    "n_flagged": 5127,
     "n_shown": 200,
     "flagged": [
-      {
-        "respondent": "row 5355",
-        "csv_row": 5355,
-        "n_rules": 4,
-        "composite": 0.7844546746656067,
-        "rules": ["longstring", "mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Longstring 17 (threshold 14); Mahalanobis D² 103.5, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.15 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4365",
-        "csv_row": 4365,
-        "n_rules": 4,
-        "composite": 0.7690911381713721,
-        "rules": ["longstring", "mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 157.8, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.05 (threshold < 0.00); Person-total r = -0.02 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2034",
-        "csv_row": 2034,
-        "n_rules": 4,
-        "composite": 0.7656800458903371,
-        "rules": ["longstring", "mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Longstring 14 (threshold 14); Mahalanobis D² 135.8, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.19 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4949",
-        "csv_row": 4949,
-        "n_rules": 4,
-        "composite": 0.7464692634039856,
-        "rules": ["longstring", "mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 109.9, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.10 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2290",
-        "csv_row": 2290,
-        "n_rules": 4,
-        "composite": 0.7366273648471158,
-        "rules": ["longstring", "mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Longstring 21 (threshold 14); Mahalanobis D² 88.2, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.22 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4424",
-        "csv_row": 4424,
-        "n_rules": 4,
-        "composite": 0.7223053980187887,
-        "rules": ["longstring", "mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 69.3, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.20 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4601",
-        "csv_row": 4601,
-        "n_rules": 4,
-        "composite": 0.7107490465170688,
-        "rules": ["longstring", "mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 96.5, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.19 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3461",
-        "csv_row": 3461,
-        "n_rules": 4,
-        "composite": 0.7070455920645067,
-        "rules": ["longstring", "mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 90.8, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.12 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4201",
-        "csv_row": 4201,
-        "n_rules": 4,
-        "composite": 0.6997895177702377,
-        "rules": ["longstring", "mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Longstring 17 (threshold 14); Mahalanobis D² 91.4, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.03 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3593",
-        "csv_row": 3593,
-        "n_rules": 4,
-        "composite": 0.6891683195093754,
-        "rules": ["longstring", "mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Longstring 14 (threshold 14); Mahalanobis D² 99.5, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.09 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5372",
-        "csv_row": 5372,
-        "n_rules": 4,
-        "composite": 0.6784555136060234,
-        "rules": ["longstring", "mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Longstring 17 (threshold 14); Mahalanobis D² 70.1, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.02 (threshold < 0.00); Person-total r = -0.18 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4038",
-        "csv_row": 4038,
-        "n_rules": 4,
-        "composite": 0.6725992079815816,
-        "rules": ["longstring", "mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 73.3, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.02 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4150",
-        "csv_row": 4150,
-        "n_rules": 4,
-        "composite": 0.6668638318536981,
-        "rules": ["longstring", "mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 63.8, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.13 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1943",
-        "csv_row": 1943,
-        "n_rules": 4,
-        "composite": 0.6618027547763551,
-        "rules": ["longstring", "mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Longstring 18 (threshold 14); Mahalanobis D² 83.3, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.01 (threshold < 0.00); Person-total r = -0.10 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 818",
-        "csv_row": 818,
-        "n_rules": 4,
-        "composite": 0.650108058217834,
-        "rules": ["longstring", "mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Longstring 17 (threshold 14); Mahalanobis D² 89.6, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.01 (threshold < 0.00); Person-total r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3388",
-        "csv_row": 3388,
-        "n_rules": 4,
-        "composite": 0.6310055367405475,
-        "rules": ["longstring", "mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Longstring 14 (threshold 14); Mahalanobis D² 88.5, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.01 (threshold < 0.00); Person-total r = -0.01 (threshold < 0.00)"
-      },
       {
         "respondent": "row 2916",
         "csv_row": 2916,
         "n_rules": 3,
         "composite": 0.7883471525197998,
         "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 22 (threshold 14); Psychometric synonyms r = -0.10 (threshold < 0.00); Person-total r = -0.31 (threshold < 0.00)"
+        "reasons": "Longstring 22 (threshold 14); Psychometric synonyms r = -0.10 across 378 synonym pairs (90% upper bound -0.03, threshold < 0.00); Person-total r = -0.31 across 28 questions (90% upper bound -0.06, threshold < 0.00)"
       },
       {
         "respondent": "row 1482",
@@ -252,15 +141,7 @@
         "n_rules": 3,
         "composite": 0.7817538727976873,
         "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 26 (threshold 14); Psychometric synonyms r = -0.18 (threshold < 0.00); Person-total r = -0.37 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5670",
-        "csv_row": 5670,
-        "n_rules": 3,
-        "composite": 0.7591076888238751,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 150.4, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.20 (threshold < 0.00)"
+        "reasons": "Longstring 26 (threshold 14); Psychometric synonyms r = -0.18 across 378 synonym pairs (90% upper bound -0.11, threshold < 0.00); Person-total r = -0.37 across 28 questions (90% upper bound -0.13, threshold < 0.00)"
       },
       {
         "respondent": "row 4300",
@@ -268,1295 +149,7 @@
         "n_rules": 3,
         "composite": 0.7569620244978839,
         "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 26 (threshold 14); Psychometric synonyms r = -0.17 (threshold < 0.00); Person-total r = -0.32 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3821",
-        "csv_row": 3821,
-        "n_rules": 3,
-        "composite": 0.7513271147873206,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 106.6, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.08 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5691",
-        "csv_row": 5691,
-        "n_rules": 3,
-        "composite": 0.751032832691383,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 217.3, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.01 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4670",
-        "csv_row": 4670,
-        "n_rules": 3,
-        "composite": 0.745778902408974,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 22 (threshold 14); Psychometric synonyms r = -0.07 (threshold < 0.00); Person-total r = -0.23 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3589",
-        "csv_row": 3589,
-        "n_rules": 3,
-        "composite": 0.7449644557826717,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 118.8, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.28 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5354",
-        "csv_row": 5354,
-        "n_rules": 3,
-        "composite": 0.744728693711056,
-        "rules": ["longstring", "mahalanobis", "psychsyn"],
-        "reasons": "Longstring 20 (threshold 14); Mahalanobis D² 74.0, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.05 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3599",
-        "csv_row": 3599,
-        "n_rules": 3,
-        "composite": 0.744427559406153,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 21 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.28 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3986",
-        "csv_row": 3986,
-        "n_rules": 3,
-        "composite": 0.7440384909308748,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 162.6, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.22 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1590",
-        "csv_row": 1590,
-        "n_rules": 3,
-        "composite": 0.7356596902967296,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 25 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.26 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2312",
-        "csv_row": 2312,
-        "n_rules": 3,
-        "composite": 0.7343457952374624,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 169.6, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.08 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 90",
-        "csv_row": 90,
-        "n_rules": 3,
-        "composite": 0.7295871658992493,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 76.1, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.07 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2406",
-        "csv_row": 2406,
-        "n_rules": 3,
-        "composite": 0.7295218721455408,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 19 (threshold 14); Psychometric synonyms r = -0.05 (threshold < 0.00); Person-total r = -0.10 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2118",
-        "csv_row": 2118,
-        "n_rules": 3,
-        "composite": 0.7288038266943879,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 94.2, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.001 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2864",
-        "csv_row": 2864,
-        "n_rules": 3,
-        "composite": 0.7273653512685665,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 19 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.11 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1173",
-        "csv_row": 1173,
-        "n_rules": 3,
-        "composite": 0.7268309882128444,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 26 (threshold 14); Psychometric synonyms r = -0.14 (threshold < 0.00); Person-total r = -0.18 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2254",
-        "csv_row": 2254,
-        "n_rules": 3,
-        "composite": 0.725417521403453,
-        "rules": ["longstring", "mahalanobis", "psychsyn"],
-        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 75.5, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.07 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3743",
-        "csv_row": 3743,
-        "n_rules": 3,
-        "composite": 0.7248302649952751,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 26 (threshold 14); Psychometric synonyms r = -0.09 (threshold < 0.00); Person-total r = -0.03 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3535",
-        "csv_row": 3535,
-        "n_rules": 3,
-        "composite": 0.7211692347193857,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 25 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.44 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3850",
-        "csv_row": 3850,
-        "n_rules": 3,
-        "composite": 0.7190377299928807,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 23 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.14 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4677",
-        "csv_row": 4677,
-        "n_rules": 3,
-        "composite": 0.7146956350989405,
-        "rules": ["longstring", "mahalanobis", "psychsyn"],
-        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 126.5, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1275",
-        "csv_row": 1275,
-        "n_rules": 3,
-        "composite": 0.713830866111177,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 125.4, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.21 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1596",
-        "csv_row": 1596,
-        "n_rules": 3,
-        "composite": 0.7129986328731843,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.19 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5435",
-        "csv_row": 5435,
-        "n_rules": 3,
-        "composite": 0.7126317910702344,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 222.7, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.03 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5243",
-        "csv_row": 5243,
-        "n_rules": 3,
-        "composite": 0.7125169974210481,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 73.8, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.06 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 168",
-        "csv_row": 168,
-        "n_rules": 3,
-        "composite": 0.7110387943768741,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 20 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.26 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1339",
-        "csv_row": 1339,
-        "n_rules": 3,
-        "composite": 0.7085498239596321,
-        "rules": ["longstring", "mahalanobis", "psychsyn"],
-        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 122.2, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5636",
-        "csv_row": 5636,
-        "n_rules": 3,
-        "composite": 0.7085375974691253,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 60.7, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.15 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3922",
-        "csv_row": 3922,
-        "n_rules": 3,
-        "composite": 0.7077210808654582,
-        "rules": ["longstring", "mahalanobis", "psychsyn"],
-        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 66.3, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3491",
-        "csv_row": 3491,
-        "n_rules": 3,
-        "composite": 0.7064416144833974,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 24 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.29 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3859",
-        "csv_row": 3859,
-        "n_rules": 3,
-        "composite": 0.7047944273271065,
-        "rules": ["longstring", "mahalanobis", "psychsyn"],
-        "reasons": "Longstring 14 (threshold 14); Mahalanobis D² 135.5, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3952",
-        "csv_row": 3952,
-        "n_rules": 3,
-        "composite": 0.7042536716388313,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 23 (threshold 14); Psychometric synonyms r = -0.06 (threshold < 0.00); Person-total r = -0.09 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4951",
-        "csv_row": 4951,
-        "n_rules": 3,
-        "composite": 0.7042391240363084,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.37 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 269",
-        "csv_row": 269,
-        "n_rules": 3,
-        "composite": 0.7040753785930212,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 94.4, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.09 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2173",
-        "csv_row": 2173,
-        "n_rules": 3,
-        "composite": 0.7026816528507449,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 23 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.15 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4107",
-        "csv_row": 4107,
-        "n_rules": 3,
-        "composite": 0.7020425804577661,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 19 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.16 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3105",
-        "csv_row": 3105,
-        "n_rules": 3,
-        "composite": 0.7014514182779215,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 76.5, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.07 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1785",
-        "csv_row": 1785,
-        "n_rules": 3,
-        "composite": 0.7002470631309319,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 57.1, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.18 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2637",
-        "csv_row": 2637,
-        "n_rules": 3,
-        "composite": 0.6994736745087982,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.40 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2513",
-        "csv_row": 2513,
-        "n_rules": 3,
-        "composite": 0.6993488448911025,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 104.3, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.33 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 312",
-        "csv_row": 312,
-        "n_rules": 3,
-        "composite": 0.6991790766110364,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 23 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.06 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 352",
-        "csv_row": 352,
-        "n_rules": 3,
-        "composite": 0.6991146643399543,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 84.3, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.03 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5530",
-        "csv_row": 5530,
-        "n_rules": 3,
-        "composite": 0.6989834427175421,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 188.0, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.31 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1277",
-        "csv_row": 1277,
-        "n_rules": 3,
-        "composite": 0.6986693680718856,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 221.9, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.11 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2323",
-        "csv_row": 2323,
-        "n_rules": 3,
-        "composite": 0.6972862000303571,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 64.2, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.10 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2762",
-        "csv_row": 2762,
-        "n_rules": 3,
-        "composite": 0.6970127564599617,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 23 (threshold 14); Psychometric synonyms r = -0.05 (threshold < 0.00); Person-total r = -0.03 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5327",
-        "csv_row": 5327,
-        "n_rules": 3,
-        "composite": 0.6966126154579004,
-        "rules": ["longstring", "mahalanobis", "psychsyn"],
-        "reasons": "Longstring 20 (threshold 14); Mahalanobis D² 62.8, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.05 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2760",
-        "csv_row": 2760,
-        "n_rules": 3,
-        "composite": 0.6965846578928256,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 19 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3002",
-        "csv_row": 3002,
-        "n_rules": 3,
-        "composite": 0.6965846578928256,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 19 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5107",
-        "csv_row": 5107,
-        "n_rules": 3,
-        "composite": 0.6955792723353382,
-        "rules": ["longstring", "mahalanobis", "psychsyn"],
-        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 99.6, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5345",
-        "csv_row": 5345,
-        "n_rules": 3,
-        "composite": 0.6955123763425533,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 134.5, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.31 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3738",
-        "csv_row": 3738,
-        "n_rules": 3,
-        "composite": 0.6944138248520642,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 77.3, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.10 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1929",
-        "csv_row": 1929,
-        "n_rules": 3,
-        "composite": 0.6936444675689232,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 22 (threshold 14); Psychometric synonyms r = -0.06 (threshold < 0.00); Person-total r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4868",
-        "csv_row": 4868,
-        "n_rules": 3,
-        "composite": 0.6933690563585335,
-        "rules": ["longstring", "mahalanobis", "psychsyn"],
-        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 76.3, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4224",
-        "csv_row": 4224,
-        "n_rules": 3,
-        "composite": 0.6907171974950022,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 19 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.16 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4689",
-        "csv_row": 4689,
-        "n_rules": 3,
-        "composite": 0.6901526097561392,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 22 (threshold 14); Psychometric synonyms r = -0.05 (threshold < 0.00); Person-total r = -0.03 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4925",
-        "csv_row": 4925,
-        "n_rules": 3,
-        "composite": 0.6898584915255617,
-        "rules": ["longstring", "mahalanobis", "psychsyn"],
-        "reasons": "Longstring 23 (threshold 14); Mahalanobis D² 92.2, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1629",
-        "csv_row": 1629,
-        "n_rules": 3,
-        "composite": 0.6897756842690962,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.19 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5457",
-        "csv_row": 5457,
-        "n_rules": 3,
-        "composite": 0.6876437714487827,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 157.5, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.20 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 996",
-        "csv_row": 996,
-        "n_rules": 3,
-        "composite": 0.6865451207601063,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.27 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3439",
-        "csv_row": 3439,
-        "n_rules": 3,
-        "composite": 0.686191251317578,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 15 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.06 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 258",
-        "csv_row": 258,
-        "n_rules": 3,
-        "composite": 0.6858035584323532,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 187.9, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.18 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3176",
-        "csv_row": 3176,
-        "n_rules": 3,
-        "composite": 0.6857422326061378,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 95.1, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.12 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5095",
-        "csv_row": 5095,
-        "n_rules": 3,
-        "composite": 0.6856391361811802,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 62.2, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.22 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4295",
-        "csv_row": 4295,
-        "n_rules": 3,
-        "composite": 0.6855859383279596,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 115.9, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.11 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2281",
-        "csv_row": 2281,
-        "n_rules": 3,
-        "composite": 0.6851331111595298,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 17 (threshold 14); Psychometric synonyms r = -0.02 (threshold < 0.00); Person-total r = -0.45 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5333",
-        "csv_row": 5333,
-        "n_rules": 3,
-        "composite": 0.6850900522400256,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 19 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.14 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 446",
-        "csv_row": 446,
-        "n_rules": 3,
-        "composite": 0.6829745799496707,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.14 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2720",
-        "csv_row": 2720,
-        "n_rules": 3,
-        "composite": 0.6823333220573875,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 14 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.19 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 810",
-        "csv_row": 810,
-        "n_rules": 3,
-        "composite": 0.68223281231934,
-        "rules": ["longstring", "mahalanobis", "psychsyn"],
-        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 64.6, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1480",
-        "csv_row": 1480,
-        "n_rules": 3,
-        "composite": 0.6818027473678828,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 67.8, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.12 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3381",
-        "csv_row": 3381,
-        "n_rules": 3,
-        "composite": 0.6816671534911886,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 59.3, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.03 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4268",
-        "csv_row": 4268,
-        "n_rules": 3,
-        "composite": 0.6813202775208671,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 86.5, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2979",
-        "csv_row": 2979,
-        "n_rules": 3,
-        "composite": 0.6805854330450408,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 103.4, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.09 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2561",
-        "csv_row": 2561,
-        "n_rules": 3,
-        "composite": 0.6804494725117554,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 18 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.01 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 213",
-        "csv_row": 213,
-        "n_rules": 3,
-        "composite": 0.6795289083106383,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 20 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.26 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4526",
-        "csv_row": 4526,
-        "n_rules": 3,
-        "composite": 0.6793063100896158,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 17 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.01 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2392",
-        "csv_row": 2392,
-        "n_rules": 3,
-        "composite": 0.6781669893998072,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 65.7, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.11 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4137",
-        "csv_row": 4137,
-        "n_rules": 3,
-        "composite": 0.6773378444901911,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 73.2, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.06 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3947",
-        "csv_row": 3947,
-        "n_rules": 3,
-        "composite": 0.6772347694116789,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 20 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.11 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 345",
-        "csv_row": 345,
-        "n_rules": 3,
-        "composite": 0.6769009179122192,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 184.2, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5745",
-        "csv_row": 5745,
-        "n_rules": 3,
-        "composite": 0.6763173820639029,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.24 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1258",
-        "csv_row": 1258,
-        "n_rules": 3,
-        "composite": 0.6748620586421511,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 58.7, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.23 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5564",
-        "csv_row": 5564,
-        "n_rules": 3,
-        "composite": 0.6738835626996331,
-        "rules": ["longstring", "mahalanobis", "psychsyn"],
-        "reasons": "Longstring 14 (threshold 14); Mahalanobis D² 151.0, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2340",
-        "csv_row": 2340,
-        "n_rules": 3,
-        "composite": 0.6738413149450532,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 120.7, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.03 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4640",
-        "csv_row": 4640,
-        "n_rules": 3,
-        "composite": 0.6735776373734168,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 17 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.07 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2305",
-        "csv_row": 2305,
-        "n_rules": 3,
-        "composite": 0.673349811784624,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 168.6, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.14 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5678",
-        "csv_row": 5678,
-        "n_rules": 3,
-        "composite": 0.6731769231565135,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.27 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5689",
-        "csv_row": 5689,
-        "n_rules": 3,
-        "composite": 0.6729030237767256,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 165.7, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.15 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2960",
-        "csv_row": 2960,
-        "n_rules": 3,
-        "composite": 0.6728260924432679,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 220.1, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.02 (threshold < 0.00); Person-total r = -0.19 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3034",
-        "csv_row": 3034,
-        "n_rules": 3,
-        "composite": 0.6727209090893567,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 95.3, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.01 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 385",
-        "csv_row": 385,
-        "n_rules": 3,
-        "composite": 0.6726303687691358,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 20 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2970",
-        "csv_row": 2970,
-        "n_rules": 3,
-        "composite": 0.6718440737094266,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Psychometric synonyms r = -0.02 (threshold < 0.00); Person-total r = -0.31 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3982",
-        "csv_row": 3982,
-        "n_rules": 3,
-        "composite": 0.6714892863697471,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 19 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1124",
-        "csv_row": 1124,
-        "n_rules": 3,
-        "composite": 0.6710481652152591,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 18 (threshold 14); Psychometric synonyms r = -0.02 (threshold < 0.00); Person-total r = -0.20 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3251",
-        "csv_row": 3251,
-        "n_rules": 3,
-        "composite": 0.6707218797750114,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 133.5, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.01 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 654",
-        "csv_row": 654,
-        "n_rules": 3,
-        "composite": 0.6696840507597376,
-        "rules": ["longstring", "mahalanobis", "psychsyn"],
-        "reasons": "Longstring 18 (threshold 14); Mahalanobis D² 84.3, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3483",
-        "csv_row": 3483,
-        "n_rules": 3,
-        "composite": 0.6696162098728264,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 58.0, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.17 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3040",
-        "csv_row": 3040,
-        "n_rules": 3,
-        "composite": 0.6693002071408832,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 58.9, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 474",
-        "csv_row": 474,
-        "n_rules": 3,
-        "composite": 0.6687931687909143,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 19 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1192",
-        "csv_row": 1192,
-        "n_rules": 3,
-        "composite": 0.6682932419464382,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.27 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5008",
-        "csv_row": 5008,
-        "n_rules": 3,
-        "composite": 0.6675836132731293,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 117.2, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.01 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3435",
-        "csv_row": 3435,
-        "n_rules": 3,
-        "composite": 0.6673912409909211,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 160.2, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.02 (threshold < 0.00); Person-total r = -0.16 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3770",
-        "csv_row": 3770,
-        "n_rules": 3,
-        "composite": 0.6667446860410018,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 14 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.14 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 517",
-        "csv_row": 517,
-        "n_rules": 3,
-        "composite": 0.6666171856062877,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.27 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1297",
-        "csv_row": 1297,
-        "n_rules": 3,
-        "composite": 0.6663391538058101,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 14 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.19 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 843",
-        "csv_row": 843,
-        "n_rules": 3,
-        "composite": 0.6662279771234414,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.27 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 95",
-        "csv_row": 95,
-        "n_rules": 3,
-        "composite": 0.6654705324124929,
-        "rules": ["longstring", "mahalanobis", "person_total"],
-        "reasons": "Longstring 21 (threshold 14); Mahalanobis D² 80.8, p < 0.001 (threshold p < 0.001); Person-total r = -0.24 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4381",
-        "csv_row": 4381,
-        "n_rules": 3,
-        "composite": 0.665005866756593,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.21 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4608",
-        "csv_row": 4608,
-        "n_rules": 3,
-        "composite": 0.6614558568317516,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 132.4, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.18 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3468",
-        "csv_row": 3468,
-        "n_rules": 3,
-        "composite": 0.6611584374361804,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 18 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.17 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3537",
-        "csv_row": 3537,
-        "n_rules": 3,
-        "composite": 0.6606556664917764,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 114.2, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.003 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4147",
-        "csv_row": 4147,
-        "n_rules": 3,
-        "composite": 0.6600494908546303,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 102.0, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.10 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4576",
-        "csv_row": 4576,
-        "n_rules": 3,
-        "composite": 0.6589997367104314,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 85.3, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.05 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3476",
-        "csv_row": 3476,
-        "n_rules": 3,
-        "composite": 0.6588795323651792,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 18 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.17 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2391",
-        "csv_row": 2391,
-        "n_rules": 3,
-        "composite": 0.65869317915273,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 173.6, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.18 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2867",
-        "csv_row": 2867,
-        "n_rules": 3,
-        "composite": 0.6585422767355187,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 24 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.43 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4923",
-        "csv_row": 4923,
-        "n_rules": 3,
-        "composite": 0.6584393196902927,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 22 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.14 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2828",
-        "csv_row": 2828,
-        "n_rules": 3,
-        "composite": 0.6580455229773641,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 17 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.005 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5028",
-        "csv_row": 5028,
-        "n_rules": 3,
-        "composite": 0.6578476903999962,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.40 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4864",
-        "csv_row": 4864,
-        "n_rules": 3,
-        "composite": 0.6566285986716585,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 20 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.26 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3125",
-        "csv_row": 3125,
-        "n_rules": 3,
-        "composite": 0.656554091415424,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 15 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.43 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 458",
-        "csv_row": 458,
-        "n_rules": 3,
-        "composite": 0.6564121036505033,
-        "rules": ["longstring", "mahalanobis", "psychsyn"],
-        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 67.1, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5493",
-        "csv_row": 5493,
-        "n_rules": 3,
-        "composite": 0.6564121036505033,
-        "rules": ["longstring", "mahalanobis", "psychsyn"],
-        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 67.1, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4313",
-        "csv_row": 4313,
-        "n_rules": 3,
-        "composite": 0.656057309404621,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 66.9, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.12 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3862",
-        "csv_row": 3862,
-        "n_rules": 3,
-        "composite": 0.6557939645863978,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 14 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.11 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3128",
-        "csv_row": 3128,
-        "n_rules": 3,
-        "composite": 0.6545495892491867,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 20 (threshold 14); Psychometric synonyms r = -0.02 (threshold < 0.00); Person-total r = -0.31 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 318",
-        "csv_row": 318,
-        "n_rules": 3,
-        "composite": 0.6544704096327617,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 15 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.10 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3438",
-        "csv_row": 3438,
-        "n_rules": 3,
-        "composite": 0.6543506165205013,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 18 (threshold 14); Psychometric synonyms r = -0.02 (threshold < 0.00); Person-total r = -0.23 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2544",
-        "csv_row": 2544,
-        "n_rules": 3,
-        "composite": 0.6543268215122746,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 21 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.22 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4354",
-        "csv_row": 4354,
-        "n_rules": 3,
-        "composite": 0.6543268215122746,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 21 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.22 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5655",
-        "csv_row": 5655,
-        "n_rules": 3,
-        "composite": 0.6543268215122746,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 21 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.22 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5665",
-        "csv_row": 5665,
-        "n_rules": 3,
-        "composite": 0.6538254010444591,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 22 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.14 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2763",
-        "csv_row": 2763,
-        "n_rules": 3,
-        "composite": 0.6533453358117309,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 18 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.14 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3084",
-        "csv_row": 3084,
-        "n_rules": 3,
-        "composite": 0.6528546601399785,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 21 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.06 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 402",
-        "csv_row": 402,
-        "n_rules": 3,
-        "composite": 0.6528385234829482,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 18 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.14 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 545",
-        "csv_row": 545,
-        "n_rules": 3,
-        "composite": 0.6521072827893706,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 97.1, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.002 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2377",
-        "csv_row": 2377,
-        "n_rules": 3,
-        "composite": 0.6519682383225652,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 58.0, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.11 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4085",
-        "csv_row": 4085,
-        "n_rules": 3,
-        "composite": 0.6518708213077505,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 17 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.07 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1290",
-        "csv_row": 1290,
-        "n_rules": 3,
-        "composite": 0.6517537159640974,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 18 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.14 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2783",
-        "csv_row": 2783,
-        "n_rules": 3,
-        "composite": 0.651569459725988,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 100.6, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.02 (threshold < 0.00); Person-total r = -0.34 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5596",
-        "csv_row": 5596,
-        "n_rules": 3,
-        "composite": 0.6512315574246,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 15 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.19 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3787",
-        "csv_row": 3787,
-        "n_rules": 3,
-        "composite": 0.6508363104090591,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 98.7, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.13 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3220",
-        "csv_row": 3220,
-        "n_rules": 3,
-        "composite": 0.6506185754105624,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 14 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.29 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5126",
-        "csv_row": 5126,
-        "n_rules": 3,
-        "composite": 0.6501771497553095,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 15 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.10 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 239",
-        "csv_row": 239,
-        "n_rules": 3,
-        "composite": 0.6501200750109069,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 19 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2941",
-        "csv_row": 2941,
-        "n_rules": 3,
-        "composite": 0.6501200750109069,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 19 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5316",
-        "csv_row": 5316,
-        "n_rules": 3,
-        "composite": 0.6498450141333559,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 152.0, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.02 (threshold < 0.00); Person-total r = -0.14 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3299",
-        "csv_row": 3299,
-        "n_rules": 3,
-        "composite": 0.6490138657970577,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.30 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2748",
-        "csv_row": 2748,
-        "n_rules": 3,
-        "composite": 0.6480882770194014,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 21 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.22 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3806",
-        "csv_row": 3806,
-        "n_rules": 3,
-        "composite": 0.6480882770194014,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 21 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.22 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1146",
-        "csv_row": 1146,
-        "n_rules": 3,
-        "composite": 0.6475177198098729,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 17 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.07 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2792",
-        "csv_row": 2792,
-        "n_rules": 3,
-        "composite": 0.646699295838528,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 17 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.07 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5760",
-        "csv_row": 5760,
-        "n_rules": 3,
-        "composite": 0.6464774522771333,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 21 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.22 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5770",
-        "csv_row": 5770,
-        "n_rules": 3,
-        "composite": 0.646285042952564,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 17 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.15 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4242",
-        "csv_row": 4242,
-        "n_rules": 3,
-        "composite": 0.6460929883556898,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 72.7, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.01 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3022",
-        "csv_row": 3022,
-        "n_rules": 3,
-        "composite": 0.6459886940184447,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 83.1, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.12 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3744",
-        "csv_row": 3744,
-        "n_rules": 3,
-        "composite": 0.6454989682635114,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 19 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4584",
-        "csv_row": 4584,
-        "n_rules": 3,
-        "composite": 0.6447101719026734,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 15 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.05 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5241",
-        "csv_row": 5241,
-        "n_rules": 3,
-        "composite": 0.6440461122397102,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 20 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.003 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1621",
-        "csv_row": 1621,
-        "n_rules": 3,
-        "composite": 0.6437946103038137,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 95.2, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 3601",
-        "csv_row": 3601,
-        "n_rules": 3,
-        "composite": 0.6435851351240037,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 24 (threshold 14); Psychometric synonyms r = -0.02 (threshold < 0.00); Person-total r = -0.19 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1981",
-        "csv_row": 1981,
-        "n_rules": 3,
-        "composite": 0.6432904436785842,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 66.6, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.08 (threshold < 0.00)"
+        "reasons": "Longstring 26 (threshold 14); Psychometric synonyms r = -0.17 across 378 synonym pairs (90% upper bound -0.10, threshold < 0.00); Person-total r = -0.32 across 28 questions (90% upper bound -0.07, threshold < 0.00)"
       },
       {
         "respondent": "row 873",
@@ -1564,151 +157,1575 @@
         "n_rules": 3,
         "composite": 0.6429072906800214,
         "rules": ["longstring", "mahalanobis", "person_total"],
-        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 105.3, p < 0.001 (threshold p < 0.001); Person-total r = -0.30 (threshold < 0.00)"
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 105.3, p < 0.001 (threshold p < 0.001); Person-total r = -0.30 across 28 questions (90% upper bound -0.05, threshold < 0.00)"
       },
       {
-        "respondent": "row 418",
-        "csv_row": 418,
+        "respondent": "row 1742",
+        "csv_row": 1742,
         "n_rules": 3,
-        "composite": 0.6425639952619933,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 15 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.14 (threshold < 0.00)"
+        "composite": 0.6228964905087677,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 26 (threshold 14); Mahalanobis D² 77.3, p < 0.001 (threshold p < 0.001); Person-total r = -0.48 across 28 questions (90% upper bound -0.26, threshold < 0.00)"
       },
       {
-        "respondent": "row 1165",
-        "csv_row": 1165,
+        "respondent": "row 5805",
+        "csv_row": 5805,
         "n_rules": 3,
-        "composite": 0.6422634806318427,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 17 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.15 (threshold < 0.00)"
+        "composite": 0.6149908784127567,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 113.3, p < 0.001 (threshold p < 0.001); Person-total r = -0.45 across 28 questions (90% upper bound -0.23, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5341",
+        "csv_row": 5341,
+        "n_rules": 3,
+        "composite": 0.6130574335404793,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 25 (threshold 14); Mahalanobis D² 100.7, p < 0.001 (threshold p < 0.001); Person-total r = -0.41 across 28 questions (90% upper bound -0.17, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5681",
+        "csv_row": 5681,
+        "n_rules": 3,
+        "composite": 0.6106991856155295,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 23 (threshold 14); Mahalanobis D² 117.5, p < 0.001 (threshold p < 0.001); Person-total r = -0.49 across 28 questions (90% upper bound -0.27, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2904",
+        "csv_row": 2904,
+        "n_rules": 3,
+        "composite": 0.6088930076227402,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 67.6, p < 0.001 (threshold p < 0.001); Person-total r = -0.51 across 28 questions (90% upper bound -0.30, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4521",
+        "csv_row": 4521,
+        "n_rules": 3,
+        "composite": 0.6069175529459652,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 100.0, p < 0.001 (threshold p < 0.001); Person-total r = -0.69 across 28 questions (90% upper bound -0.54, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1955",
+        "csv_row": 1955,
+        "n_rules": 3,
+        "composite": 0.6062546610591313,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 126.4, p < 0.001 (threshold p < 0.001); Person-total r = -0.26 across 28 questions (90% upper bound -0.01, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3317",
+        "csv_row": 3317,
+        "n_rules": 3,
+        "composite": 0.6052786061454256,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 19 (threshold 14); Mahalanobis D² 68.0, p < 0.001 (threshold p < 0.001); Person-total r = -0.33 across 28 questions (90% upper bound -0.08, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5516",
+        "csv_row": 5516,
+        "n_rules": 3,
+        "composite": 0.6018086246721311,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 19 (threshold 14); Mahalanobis D² 61.4, p < 0.001 (threshold p < 0.001); Person-total r = -0.37 across 28 questions (90% upper bound -0.13, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2180",
+        "csv_row": 2180,
+        "n_rules": 3,
+        "composite": 0.5952511222203035,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 56.9, p < 0.001 (threshold p < 0.001); Person-total r = -0.54 across 28 questions (90% upper bound -0.33, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4679",
+        "csv_row": 4679,
+        "n_rules": 3,
+        "composite": 0.5931618909896805,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 96.0, p < 0.001 (threshold p < 0.001); Person-total r = -0.63 across 28 questions (90% upper bound -0.45, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4591",
+        "csv_row": 4591,
+        "n_rules": 3,
+        "composite": 0.5894608794494405,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 22 (threshold 14); Mahalanobis D² 75.3, p < 0.001 (threshold p < 0.001); Person-total r = -0.52 across 28 questions (90% upper bound -0.31, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 354",
+        "csv_row": 354,
+        "n_rules": 3,
+        "composite": 0.5860816793856323,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 61.6, p < 0.001 (threshold p < 0.001); Person-total r = -0.44 across 28 questions (90% upper bound -0.21, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 607",
+        "csv_row": 607,
+        "n_rules": 3,
+        "composite": 0.5810239505610297,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 17 (threshold 14); Mahalanobis D² 59.8, p < 0.001 (threshold p < 0.001); Person-total r = -0.41 across 28 questions (90% upper bound -0.18, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3540",
+        "csv_row": 3540,
+        "n_rules": 3,
+        "composite": 0.577172470438689,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 61.2, p < 0.001 (threshold p < 0.001); Person-total r = -0.52 across 28 questions (90% upper bound -0.31, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 131",
+        "csv_row": 131,
+        "n_rules": 3,
+        "composite": 0.5753849680742563,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 18 (threshold 14); Mahalanobis D² 62.0, p < 0.001 (threshold p < 0.001); Person-total r = -0.55 across 28 questions (90% upper bound -0.35, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 475",
+        "csv_row": 475,
+        "n_rules": 3,
+        "composite": 0.5677186477473875,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 75.7, p < 0.001 (threshold p < 0.001); Person-total r = -0.79 across 28 questions (90% upper bound -0.67, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2091",
+        "csv_row": 2091,
+        "n_rules": 3,
+        "composite": 0.5677186477473875,
+        "rules": ["longstring", "mahalanobis", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 75.7, p < 0.001 (threshold p < 0.001); Person-total r = -0.79 across 28 questions (90% upper bound -0.67, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5355",
+        "csv_row": 5355,
+        "n_rules": 2,
+        "composite": 0.7844546746656067,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 17 (threshold 14); Mahalanobis D² 103.5, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 4365",
+        "csv_row": 4365,
+        "n_rules": 2,
+        "composite": 0.7690911381713721,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 157.8, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 2034",
+        "csv_row": 2034,
+        "n_rules": 2,
+        "composite": 0.7656800458903371,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 14 (threshold 14); Mahalanobis D² 135.8, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 4949",
+        "csv_row": 4949,
+        "n_rules": 2,
+        "composite": 0.7464692634039856,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 109.9, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 4670",
+        "csv_row": 4670,
+        "n_rules": 2,
+        "composite": 0.745778902408974,
+        "rules": ["longstring", "psychsyn"],
+        "reasons": "Longstring 22 (threshold 14); Psychometric synonyms r = -0.07 across 378 synonym pairs (90% upper bound -0.01, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3589",
+        "csv_row": 3589,
+        "n_rules": 2,
+        "composite": 0.7449644557826717,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 118.8, p < 0.001 (threshold p < 0.001); Person-total r = -0.28 across 28 questions (90% upper bound -0.03, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5354",
+        "csv_row": 5354,
+        "n_rules": 2,
+        "composite": 0.744728693711056,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 20 (threshold 14); Mahalanobis D² 74.0, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 3599",
+        "csv_row": 3599,
+        "n_rules": 2,
+        "composite": 0.744427559406153,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 21 (threshold 14); Person-total r = -0.28 across 28 questions (90% upper bound -0.03, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2290",
+        "csv_row": 2290,
+        "n_rules": 2,
+        "composite": 0.7366273648471158,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 21 (threshold 14); Mahalanobis D² 88.2, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 128",
+        "csv_row": 128,
+        "n_rules": 2,
+        "composite": 0.7360909592295618,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 397",
+        "csv_row": 397,
+        "n_rules": 2,
+        "composite": 0.7360909592295618,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1590",
+        "csv_row": 1590,
+        "n_rules": 2,
+        "composite": 0.7356596902967296,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 25 (threshold 14); Person-total r = -0.26 across 28 questions (90% upper bound -0.01, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1173",
+        "csv_row": 1173,
+        "n_rules": 2,
+        "composite": 0.7268309882128444,
+        "rules": ["longstring", "psychsyn"],
+        "reasons": "Longstring 26 (threshold 14); Psychometric synonyms r = -0.14 across 378 synonym pairs (90% upper bound -0.07, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2254",
+        "csv_row": 2254,
+        "n_rules": 2,
+        "composite": 0.725417521403453,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 75.5, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 3743",
+        "csv_row": 3743,
+        "n_rules": 2,
+        "composite": 0.7248302649952751,
+        "rules": ["longstring", "psychsyn"],
+        "reasons": "Longstring 26 (threshold 14); Psychometric synonyms r = -0.09 across 378 synonym pairs (90% upper bound -0.03, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4424",
+        "csv_row": 4424,
+        "n_rules": 2,
+        "composite": 0.7223053980187887,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 69.3, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 3535",
+        "csv_row": 3535,
+        "n_rules": 2,
+        "composite": 0.7211692347193857,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 25 (threshold 14); Person-total r = -0.44 across 28 questions (90% upper bound -0.22, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1337",
+        "csv_row": 1337,
+        "n_rules": 2,
+        "composite": 0.7178908206417415,
+        "rules": ["longstring", "psychsyn"],
+        "reasons": "Longstring 26 (threshold 14); Psychometric synonyms r = -0.09 across 378 synonym pairs (90% upper bound -0.03, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4677",
+        "csv_row": 4677,
+        "n_rules": 2,
+        "composite": 0.7146956350989405,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 126.5, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 168",
+        "csv_row": 168,
+        "n_rules": 2,
+        "composite": 0.7110387943768741,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 20 (threshold 14); Person-total r = -0.26 across 28 questions (90% upper bound -0.01, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4601",
+        "csv_row": 4601,
+        "n_rules": 2,
+        "composite": 0.7107490465170688,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 96.5, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 1339",
+        "csv_row": 1339,
+        "n_rules": 2,
+        "composite": 0.7085498239596321,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 122.2, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 3922",
+        "csv_row": 3922,
+        "n_rules": 2,
+        "composite": 0.7077210808654582,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 66.3, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 3461",
+        "csv_row": 3461,
+        "n_rules": 2,
+        "composite": 0.7070455920645067,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 90.8, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 3491",
+        "csv_row": 3491,
+        "n_rules": 2,
+        "composite": 0.7064416144833974,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 24 (threshold 14); Person-total r = -0.29 across 28 questions (90% upper bound -0.04, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3859",
+        "csv_row": 3859,
+        "n_rules": 2,
+        "composite": 0.7047944273271065,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 14 (threshold 14); Mahalanobis D² 135.5, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 401",
+        "csv_row": 401,
+        "n_rules": 2,
+        "composite": 0.704460687164009,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5733",
+        "csv_row": 5733,
+        "n_rules": 2,
+        "composite": 0.704460687164009,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4951",
+        "csv_row": 4951,
+        "n_rules": 2,
+        "composite": 0.7042391240363084,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Person-total r = -0.37 across 28 questions (90% upper bound -0.13, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3411",
+        "csv_row": 3411,
+        "n_rules": 2,
+        "composite": 0.7020612495984776,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4398",
+        "csv_row": 4398,
+        "n_rules": 2,
+        "composite": 0.7020612495984776,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4201",
+        "csv_row": 4201,
+        "n_rules": 2,
+        "composite": 0.6997895177702377,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 17 (threshold 14); Mahalanobis D² 91.4, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 2637",
+        "csv_row": 2637,
+        "n_rules": 2,
+        "composite": 0.6994736745087982,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Person-total r = -0.40 across 28 questions (90% upper bound -0.17, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2513",
+        "csv_row": 2513,
+        "n_rules": 2,
+        "composite": 0.6993488448911025,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 104.3, p < 0.001 (threshold p < 0.001); Person-total r = -0.33 across 28 questions (90% upper bound -0.09, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5530",
+        "csv_row": 5530,
+        "n_rules": 2,
+        "composite": 0.6989834427175421,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 188.0, p < 0.001 (threshold p < 0.001); Person-total r = -0.31 across 28 questions (90% upper bound -0.06, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5327",
+        "csv_row": 5327,
+        "n_rules": 2,
+        "composite": 0.6966126154579004,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 20 (threshold 14); Mahalanobis D² 62.8, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 5107",
+        "csv_row": 5107,
+        "n_rules": 2,
+        "composite": 0.6955792723353382,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 99.6, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 5345",
+        "csv_row": 5345,
+        "n_rules": 2,
+        "composite": 0.6955123763425533,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 134.5, p < 0.001 (threshold p < 0.001); Person-total r = -0.31 across 28 questions (90% upper bound -0.07, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4868",
+        "csv_row": 4868,
+        "n_rules": 2,
+        "composite": 0.6933690563585335,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 76.3, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 4925",
+        "csv_row": 4925,
+        "n_rules": 2,
+        "composite": 0.6898584915255617,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 23 (threshold 14); Mahalanobis D² 92.2, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 3593",
+        "csv_row": 3593,
+        "n_rules": 2,
+        "composite": 0.6891683195093754,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 14 (threshold 14); Mahalanobis D² 99.5, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 996",
+        "csv_row": 996,
+        "n_rules": 2,
+        "composite": 0.6865451207601063,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Person-total r = -0.27 across 28 questions (90% upper bound -0.02, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1162",
+        "csv_row": 1162,
+        "n_rules": 2,
+        "composite": 0.6858542104080446,
+        "rules": ["longstring", "psychsyn"],
+        "reasons": "Longstring 22 (threshold 14); Psychometric synonyms r = -0.08 across 378 synonym pairs (90% upper bound -0.01, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4301",
+        "csv_row": 4301,
+        "n_rules": 2,
+        "composite": 0.6851918798071567,
+        "rules": ["longstring", "psychsyn"],
+        "reasons": "Longstring 23 (threshold 14); Psychometric synonyms r = -0.09 across 378 synonym pairs (90% upper bound -0.02, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2281",
+        "csv_row": 2281,
+        "n_rules": 2,
+        "composite": 0.6851331111595298,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 17 (threshold 14); Person-total r = -0.45 across 28 questions (90% upper bound -0.23, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 810",
+        "csv_row": 810,
+        "n_rules": 2,
+        "composite": 0.68223281231934,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 64.6, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 5201",
+        "csv_row": 5201,
+        "n_rules": 2,
+        "composite": 0.6801644878391729,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5377",
+        "csv_row": 5377,
+        "n_rules": 2,
+        "composite": 0.6801644878391729,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 213",
+        "csv_row": 213,
+        "n_rules": 2,
+        "composite": 0.6795289083106383,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 20 (threshold 14); Person-total r = -0.26 across 28 questions (90% upper bound -0.01, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5372",
+        "csv_row": 5372,
+        "n_rules": 2,
+        "composite": 0.6784555136060234,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 17 (threshold 14); Mahalanobis D² 70.1, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 3404",
+        "csv_row": 3404,
+        "n_rules": 2,
+        "composite": 0.6760769892785929,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3016",
+        "csv_row": 3016,
+        "n_rules": 2,
+        "composite": 0.6748712097795718,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5564",
+        "csv_row": 5564,
+        "n_rules": 2,
+        "composite": 0.6738835626996331,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 14 (threshold 14); Mahalanobis D² 151.0, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 5678",
+        "csv_row": 5678,
+        "n_rules": 2,
+        "composite": 0.6731769231565135,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Person-total r = -0.27 across 28 questions (90% upper bound -0.02, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4038",
+        "csv_row": 4038,
+        "n_rules": 2,
+        "composite": 0.6725992079815816,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 73.3, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 2970",
+        "csv_row": 2970,
+        "n_rules": 2,
+        "composite": 0.6718440737094266,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Person-total r = -0.31 across 28 questions (90% upper bound -0.06, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1309",
+        "csv_row": 1309,
+        "n_rules": 2,
+        "composite": 0.6699321146622556,
+        "rules": ["longstring", "psychsyn"],
+        "reasons": "Longstring 24 (threshold 14); Psychometric synonyms r = -0.07 across 378 synonym pairs (90% upper bound -0.001, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 654",
+        "csv_row": 654,
+        "n_rules": 2,
+        "composite": 0.6696840507597376,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 18 (threshold 14); Mahalanobis D² 84.3, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 1192",
+        "csv_row": 1192,
+        "n_rules": 2,
+        "composite": 0.6682932419464382,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Person-total r = -0.27 across 28 questions (90% upper bound -0.02, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4150",
+        "csv_row": 4150,
+        "n_rules": 2,
+        "composite": 0.6668638318536981,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 63.8, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 517",
+        "csv_row": 517,
+        "n_rules": 2,
+        "composite": 0.6666171856062877,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Person-total r = -0.27 across 28 questions (90% upper bound -0.02, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 843",
+        "csv_row": 843,
+        "n_rules": 2,
+        "composite": 0.6662279771234414,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Person-total r = -0.27 across 28 questions (90% upper bound -0.02, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 95",
+        "csv_row": 95,
+        "n_rules": 2,
+        "composite": 0.6654705324124929,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 21 (threshold 14); Mahalanobis D² 80.8, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 5619",
+        "csv_row": 5619,
+        "n_rules": 2,
+        "composite": 0.6644276047359575,
+        "rules": ["longstring", "psychsyn"],
+        "reasons": "Longstring 24 (threshold 14); Psychometric synonyms r = -0.08 across 378 synonym pairs (90% upper bound -0.01, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1943",
+        "csv_row": 1943,
+        "n_rules": 2,
+        "composite": 0.6618027547763551,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 18 (threshold 14); Mahalanobis D² 83.3, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 1500",
+        "csv_row": 1500,
+        "n_rules": 2,
+        "composite": 0.6594854754934939,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2925",
+        "csv_row": 2925,
+        "n_rules": 2,
+        "composite": 0.6594854754934939,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3753",
+        "csv_row": 3753,
+        "n_rules": 2,
+        "composite": 0.6594854754934939,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4967",
+        "csv_row": 4967,
+        "n_rules": 2,
+        "composite": 0.6594854754934939,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5796",
+        "csv_row": 5796,
+        "n_rules": 2,
+        "composite": 0.6594854754934939,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2867",
+        "csv_row": 2867,
+        "n_rules": 2,
+        "composite": 0.6585422767355187,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 24 (threshold 14); Person-total r = -0.43 across 28 questions (90% upper bound -0.20, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5028",
+        "csv_row": 5028,
+        "n_rules": 2,
+        "composite": 0.6578476903999962,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Person-total r = -0.40 across 28 questions (90% upper bound -0.17, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4864",
+        "csv_row": 4864,
+        "n_rules": 2,
+        "composite": 0.6566285986716585,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 20 (threshold 14); Person-total r = -0.26 across 28 questions (90% upper bound -0.01, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3125",
+        "csv_row": 3125,
+        "n_rules": 2,
+        "composite": 0.656554091415424,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 15 (threshold 14); Person-total r = -0.43 across 28 questions (90% upper bound -0.20, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 458",
+        "csv_row": 458,
+        "n_rules": 2,
+        "composite": 0.6564121036505033,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 67.1, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 5493",
+        "csv_row": 5493,
+        "n_rules": 2,
+        "composite": 0.6564121036505033,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 67.1, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 3128",
+        "csv_row": 3128,
+        "n_rules": 2,
+        "composite": 0.6545495892491867,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 20 (threshold 14); Person-total r = -0.31 across 28 questions (90% upper bound -0.07, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2374",
+        "csv_row": 2374,
+        "n_rules": 2,
+        "composite": 0.6524017103341273,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2693",
+        "csv_row": 2693,
+        "n_rules": 2,
+        "composite": 0.6524017103341273,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3432",
+        "csv_row": 3432,
+        "n_rules": 2,
+        "composite": 0.6524017103341273,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3538",
+        "csv_row": 3538,
+        "n_rules": 2,
+        "composite": 0.6524017103341273,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3576",
+        "csv_row": 3576,
+        "n_rules": 2,
+        "composite": 0.6524017103341273,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3582",
+        "csv_row": 3582,
+        "n_rules": 2,
+        "composite": 0.6524017103341273,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4488",
+        "csv_row": 4488,
+        "n_rules": 2,
+        "composite": 0.6524017103341273,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2783",
+        "csv_row": 2783,
+        "n_rules": 2,
+        "composite": 0.651569459725988,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 100.6, p < 0.001 (threshold p < 0.001); Person-total r = -0.34 across 28 questions (90% upper bound -0.09, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3422",
+        "csv_row": 3422,
+        "n_rules": 2,
+        "composite": 0.6510269883694856,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5306",
+        "csv_row": 5306,
+        "n_rules": 2,
+        "composite": 0.6510269883694856,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3220",
+        "csv_row": 3220,
+        "n_rules": 2,
+        "composite": 0.6506185754105624,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 14 (threshold 14); Person-total r = -0.29 across 28 questions (90% upper bound -0.04, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 818",
+        "csv_row": 818,
+        "n_rules": 2,
+        "composite": 0.650108058217834,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 17 (threshold 14); Mahalanobis D² 89.6, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 3299",
+        "csv_row": 3299,
+        "n_rules": 2,
+        "composite": 0.6490138657970577,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Person-total r = -0.30 across 28 questions (90% upper bound -0.05, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3298",
+        "csv_row": 3298,
+        "n_rules": 2,
+        "composite": 0.6454451124375038,
+        "rules": ["longstring", "psychsyn"],
+        "reasons": "Longstring 23 (threshold 14); Psychometric synonyms r = -0.07 across 378 synonym pairs (90% upper bound -0.002, threshold < 0.00)"
       },
       {
         "respondent": "row 661",
         "csv_row": 661,
-        "n_rules": 3,
+        "n_rules": 2,
         "composite": 0.63993579704965,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 19 (threshold 14); Psychometric synonyms r = -0.02 (threshold < 0.00); Person-total r = -0.30 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 163",
-        "csv_row": 163,
-        "n_rules": 3,
-        "composite": 0.6399076592954629,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 17 (threshold 14); Psychometric synonyms r = -0.04 (threshold < 0.00); Person-total r = -0.004 (threshold < 0.00)"
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 19 (threshold 14); Person-total r = -0.30 across 28 questions (90% upper bound -0.05, threshold < 0.00)"
       },
       {
         "respondent": "row 3735",
         "csv_row": 3735,
-        "n_rules": 3,
+        "n_rules": 2,
         "composite": 0.6389246774602331,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 87.8, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.000 (threshold < 0.00); Person-total r = -0.28 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5265",
-        "csv_row": 5265,
-        "n_rules": 3,
-        "composite": 0.6388563386988754,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 160.9, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.02 (threshold < 0.00)"
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 87.8, p < 0.001 (threshold p < 0.001); Person-total r = -0.28 across 28 questions (90% upper bound -0.03, threshold < 0.00)"
       },
       {
         "respondent": "row 2079",
         "csv_row": 2079,
-        "n_rules": 3,
+        "n_rules": 2,
         "composite": 0.6383986589811427,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 17 (threshold 14); Psychometric synonyms r = -0.02 (threshold < 0.00); Person-total r = -0.35 (threshold < 0.00)"
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 17 (threshold 14); Person-total r = -0.35 across 28 questions (90% upper bound -0.10, threshold < 0.00)"
       },
       {
         "respondent": "row 2039",
         "csv_row": 2039,
-        "n_rules": 3,
+        "n_rules": 2,
         "composite": 0.6382173931288957,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 78.2, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.02 (threshold < 0.00); Person-total r = -0.28 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4090",
-        "csv_row": 4090,
-        "n_rules": 3,
-        "composite": 0.6377894904467876,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 81.0, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.15 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5421",
-        "csv_row": 5421,
-        "n_rules": 3,
-        "composite": 0.6377759046899798,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 22 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.14 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 5549",
-        "csv_row": 5549,
-        "n_rules": 3,
-        "composite": 0.6377759046899798,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 22 (threshold 14); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.14 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 2712",
-        "csv_row": 2712,
-        "n_rules": 3,
-        "composite": 0.6372266010060053,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 62.2, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00); Person-total r = -0.13 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1884",
-        "csv_row": 1884,
-        "n_rules": 3,
-        "composite": 0.637075480729484,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 26 (threshold 14); Psychometric synonyms r = -0.01 (threshold < 0.00); Person-total r = -0.20 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 4335",
-        "csv_row": 4335,
-        "n_rules": 3,
-        "composite": 0.637075480729484,
-        "rules": ["longstring", "psychsyn", "person_total"],
-        "reasons": "Longstring 26 (threshold 14); Psychometric synonyms r = -0.01 (threshold < 0.00); Person-total r = -0.20 (threshold < 0.00)"
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 78.2, p < 0.001 (threshold p < 0.001); Person-total r = -0.28 across 28 questions (90% upper bound -0.03, threshold < 0.00)"
       },
       {
         "respondent": "row 2158",
         "csv_row": 2158,
-        "n_rules": 3,
+        "n_rules": 2,
         "composite": 0.6359214366428962,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 68.3, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.02 (threshold < 0.00); Person-total r = -0.57 (threshold < 0.00)"
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 68.3, p < 0.001 (threshold p < 0.001); Person-total r = -0.57 across 28 questions (90% upper bound -0.37, threshold < 0.00)"
       },
       {
         "respondent": "row 4009",
         "csv_row": 4009,
-        "n_rules": 3,
+        "n_rules": 2,
         "composite": 0.6357886749372339,
-        "rules": ["longstring", "mahalanobis", "psychsyn"],
-        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 74.2, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.03 (threshold < 0.00)"
-      },
-      {
-        "respondent": "row 1954",
-        "csv_row": 1954,
-        "n_rules": 3,
-        "composite": 0.6353508524363929,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 72.9, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.01 (threshold < 0.00); Person-total r = -0.25 (threshold < 0.00)"
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 74.2, p < 0.001 (threshold p < 0.001)"
       },
       {
         "respondent": "row 510",
         "csv_row": 510,
-        "n_rules": 3,
+        "n_rules": 2,
         "composite": 0.6352517427740273,
-        "rules": ["mahalanobis", "psychsyn", "person_total"],
-        "reasons": "Mahalanobis D² 96.5, p < 0.001 (threshold p < 0.001); Psychometric synonyms r = -0.01 (threshold < 0.00); Person-total r = -0.26 (threshold < 0.00)"
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 96.5, p < 0.001 (threshold p < 0.001); Person-total r = -0.26 across 28 questions (90% upper bound -0.01, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3688",
+        "csv_row": 3688,
+        "n_rules": 2,
+        "composite": 0.6339995106892451,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 17 (threshold 14); Person-total r = -0.28 across 28 questions (90% upper bound -0.03, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3752",
+        "csv_row": 3752,
+        "n_rules": 2,
+        "composite": 0.633467760061735,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 100.7, p < 0.001 (threshold p < 0.001); Person-total r = -0.69 across 28 questions (90% upper bound -0.54, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1544",
+        "csv_row": 1544,
+        "n_rules": 2,
+        "composite": 0.6311075834226618,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 69.8, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 3388",
+        "csv_row": 3388,
+        "n_rules": 2,
+        "composite": 0.6310055367405475,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 14 (threshold 14); Mahalanobis D² 88.5, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 4320",
+        "csv_row": 4320,
+        "n_rules": 2,
+        "composite": 0.6297935477279898,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 68.7, p < 0.001 (threshold p < 0.001); Person-total r = -0.31 across 28 questions (90% upper bound -0.06, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5511",
+        "csv_row": 5511,
+        "n_rules": 2,
+        "composite": 0.6291836527866554,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 26 (threshold 14); Mahalanobis D² 75.8, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 1365",
+        "csv_row": 1365,
+        "n_rules": 2,
+        "composite": 0.6266758177622316,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Person-total r = -0.31 across 28 questions (90% upper bound -0.06, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1701",
+        "csv_row": 1701,
+        "n_rules": 2,
+        "composite": 0.6261171228979653,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 105.4, p < 0.001 (threshold p < 0.001); Person-total r = -0.36 across 28 questions (90% upper bound -0.12, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3177",
+        "csv_row": 3177,
+        "n_rules": 2,
+        "composite": 0.6258101402948661,
+        "rules": ["longstring", "psychsyn"],
+        "reasons": "Longstring 25 (threshold 14); Psychometric synonyms r = -0.10 across 378 synonym pairs (90% upper bound -0.03, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5171",
+        "csv_row": 5171,
+        "n_rules": 2,
+        "composite": 0.6243721690218577,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 24 (threshold 14); Person-total r = -0.27 across 28 questions (90% upper bound -0.02, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2675",
+        "csv_row": 2675,
+        "n_rules": 2,
+        "composite": 0.6243396772206506,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 14 (threshold 14); Person-total r = -0.45 across 28 questions (90% upper bound -0.23, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3200",
+        "csv_row": 3200,
+        "n_rules": 2,
+        "composite": 0.624282110252331,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Person-total r = -0.37 across 28 questions (90% upper bound -0.14, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5371",
+        "csv_row": 5371,
+        "n_rules": 2,
+        "composite": 0.6241446134028152,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 229.3, p < 0.001 (threshold p < 0.001); Person-total r = -0.27 across 28 questions (90% upper bound -0.02, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2403",
+        "csv_row": 2403,
+        "n_rules": 2,
+        "composite": 0.6219520032207516,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 153.1, p < 0.001 (threshold p < 0.001); Person-total r = -0.47 across 28 questions (90% upper bound -0.25, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1821",
+        "csv_row": 1821,
+        "n_rules": 2,
+        "composite": 0.6215615032779602,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 18 (threshold 14); Person-total r = -0.36 across 28 questions (90% upper bound -0.12, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1979",
+        "csv_row": 1979,
+        "n_rules": 2,
+        "composite": 0.6199190462428297,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 81.5, p < 0.001 (threshold p < 0.001); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 942",
+        "csv_row": 942,
+        "n_rules": 2,
+        "composite": 0.6182095475568166,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 75.2, p < 0.001 (threshold p < 0.001); Person-total r = -0.61 across 28 questions (90% upper bound -0.43, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1067",
+        "csv_row": 1067,
+        "n_rules": 2,
+        "composite": 0.6180762628632425,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Person-total r = -0.33 across 28 questions (90% upper bound -0.09, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 967",
+        "csv_row": 967,
+        "n_rules": 2,
+        "composite": 0.6162903030934064,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 24 (threshold 14); Person-total r = -0.34 across 28 questions (90% upper bound -0.09, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1058",
+        "csv_row": 1058,
+        "n_rules": 2,
+        "composite": 0.6151343660793832,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1327",
+        "csv_row": 1327,
+        "n_rules": 2,
+        "composite": 0.6151343660793832,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3751",
+        "csv_row": 3751,
+        "n_rules": 2,
+        "composite": 0.6151343660793832,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5680",
+        "csv_row": 5680,
+        "n_rules": 2,
+        "composite": 0.6151343660793832,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5768",
+        "csv_row": 5768,
+        "n_rules": 2,
+        "composite": 0.6151343660793832,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 27 (threshold 14); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3110",
+        "csv_row": 3110,
+        "n_rules": 2,
+        "composite": 0.6144558008789511,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 103.5, p < 0.001 (threshold p < 0.001); Person-total r = -0.38 across 28 questions (90% upper bound -0.14, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3074",
+        "csv_row": 3074,
+        "n_rules": 2,
+        "composite": 0.613980728830931,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 86.7, p < 0.001 (threshold p < 0.001); Person-total r = -0.33 across 28 questions (90% upper bound -0.09, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 224",
+        "csv_row": 224,
+        "n_rules": 2,
+        "composite": 0.611676911202504,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 17 (threshold 14); Mahalanobis D² 93.6, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 552",
+        "csv_row": 552,
+        "n_rules": 2,
+        "composite": 0.606736779317635,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 93.0, p < 0.001 (threshold p < 0.001); Person-total r = -0.29 across 28 questions (90% upper bound -0.04, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5124",
+        "csv_row": 5124,
+        "n_rules": 2,
+        "composite": 0.6029550053848292,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 26 (threshold 14); Mahalanobis D² 111.6, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 4853",
+        "csv_row": 4853,
+        "n_rules": 2,
+        "composite": 0.6025304716740706,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 148.7, p < 0.001 (threshold p < 0.001); Person-total r = -0.49 across 28 questions (90% upper bound -0.27, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4668",
+        "csv_row": 4668,
+        "n_rules": 2,
+        "composite": 0.601413354426635,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 17 (threshold 14); Mahalanobis D² 90.2, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 3591",
+        "csv_row": 3591,
+        "n_rules": 2,
+        "composite": 0.6013143119427888,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 57.2, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 3684",
+        "csv_row": 3684,
+        "n_rules": 2,
+        "composite": 0.600578457277827,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 18 (threshold 14); Person-total r = -0.33 across 28 questions (90% upper bound -0.08, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4310",
+        "csv_row": 4310,
+        "n_rules": 2,
+        "composite": 0.5989845765904935,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 23 (threshold 14); Person-total r = -0.27 across 28 questions (90% upper bound -0.02, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4776",
+        "csv_row": 4776,
+        "n_rules": 2,
+        "composite": 0.5986395226020684,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 23 (threshold 14); Mahalanobis D² 193.7, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 3506",
+        "csv_row": 3506,
+        "n_rules": 2,
+        "composite": 0.5975351209298733,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 25 (threshold 14); Mahalanobis D² 129.9, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 1589",
+        "csv_row": 1589,
+        "n_rules": 2,
+        "composite": 0.5963503002917482,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 70.7, p < 0.001 (threshold p < 0.001); Person-total r = -0.25 across 28 questions (90% upper bound -0.003, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3315",
+        "csv_row": 3315,
+        "n_rules": 2,
+        "composite": 0.5958807845978917,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 14 (threshold 14); Mahalanobis D² 154.5, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 2851",
+        "csv_row": 2851,
+        "n_rules": 2,
+        "composite": 0.5922068453730802,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 24 (threshold 14); Person-total r = -0.47 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4801",
+        "csv_row": 4801,
+        "n_rules": 2,
+        "composite": 0.5911850801857874,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 77.6, p < 0.001 (threshold p < 0.001); Person-total r = -0.28 across 28 questions (90% upper bound -0.03, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3151",
+        "csv_row": 3151,
+        "n_rules": 2,
+        "composite": 0.5909184988697433,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 73.5, p < 0.001 (threshold p < 0.001); Person-total r = -0.42 across 28 questions (90% upper bound -0.19, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2252",
+        "csv_row": 2252,
+        "n_rules": 2,
+        "composite": 0.5907531825792111,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 19 (threshold 14); Person-total r = -0.47 across 28 questions (90% upper bound -0.25, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 386",
+        "csv_row": 386,
+        "n_rules": 2,
+        "composite": 0.5899350222992502,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 68.7, p < 0.001 (threshold p < 0.001); Person-total r = -0.50 across 28 questions (90% upper bound -0.28, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 44",
+        "csv_row": 44,
+        "n_rules": 2,
+        "composite": 0.5890255004887582,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 91.5, p < 0.001 (threshold p < 0.001); Person-total r = -0.34 across 28 questions (90% upper bound -0.09, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3706",
+        "csv_row": 3706,
+        "n_rules": 2,
+        "composite": 0.5885167060797389,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 104.9, p < 0.001 (threshold p < 0.001); Person-total r = -0.43 across 28 questions (90% upper bound -0.21, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 569",
+        "csv_row": 569,
+        "n_rules": 2,
+        "composite": 0.5875580208942022,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 20 (threshold 14); Person-total r = -0.28 across 28 questions (90% upper bound -0.03, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4993",
+        "csv_row": 4993,
+        "n_rules": 2,
+        "composite": 0.5863454128347286,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 68.9, p < 0.001 (threshold p < 0.001); Person-total r = -0.30 across 28 questions (90% upper bound -0.05, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5765",
+        "csv_row": 5765,
+        "n_rules": 2,
+        "composite": 0.5836576084406959,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 25 (threshold 14); Person-total r = -0.35 across 28 questions (90% upper bound -0.11, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 724",
+        "csv_row": 724,
+        "n_rules": 2,
+        "composite": 0.5822127472885243,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 14 (threshold 14); Person-total r = -0.55 across 28 questions (90% upper bound -0.35, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 47",
+        "csv_row": 47,
+        "n_rules": 2,
+        "composite": 0.5792587257236922,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 123.9, p < 0.001 (threshold p < 0.001); Person-total r = -0.27 across 28 questions (90% upper bound -0.02, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 663",
+        "csv_row": 663,
+        "n_rules": 2,
+        "composite": 0.5777815818399109,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 83.3, p < 0.001 (threshold p < 0.001); Person-total r = -0.38 across 28 questions (90% upper bound -0.14, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5018",
+        "csv_row": 5018,
+        "n_rules": 2,
+        "composite": 0.5728983652289408,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 74.2, p < 0.001 (threshold p < 0.001); Person-total r = -0.42 across 28 questions (90% upper bound -0.18, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4619",
+        "csv_row": 4619,
+        "n_rules": 2,
+        "composite": 0.5728031487815097,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 57.8, p < 0.001 (threshold p < 0.001); Person-total r = -0.53 across 28 questions (90% upper bound -0.32, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5297",
+        "csv_row": 5297,
+        "n_rules": 2,
+        "composite": 0.5718459842162875,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 57.3, p < 0.001 (threshold p < 0.001); Person-total r = -0.26 across 28 questions (90% upper bound -0.01, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4517",
+        "csv_row": 4517,
+        "n_rules": 2,
+        "composite": 0.5709374663165648,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 95.8, p < 0.001 (threshold p < 0.001); Person-total r = -0.31 across 28 questions (90% upper bound -0.06, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4882",
+        "csv_row": 4882,
+        "n_rules": 2,
+        "composite": 0.5704278977849824,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 20 (threshold 14); Person-total r = -0.68 across 28 questions (90% upper bound -0.52, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2436",
+        "csv_row": 2436,
+        "n_rules": 2,
+        "composite": 0.5692880961723161,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 14 (threshold 14); Person-total r = -0.52 across 28 questions (90% upper bound -0.30, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3715",
+        "csv_row": 3715,
+        "n_rules": 2,
+        "composite": 0.566474665435906,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 92.8, p < 0.001 (threshold p < 0.001); Person-total r = -0.35 across 28 questions (90% upper bound -0.11, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 4030",
+        "csv_row": 4030,
+        "n_rules": 2,
+        "composite": 0.5651913705060836,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 77.1, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 5590",
+        "csv_row": 5590,
+        "n_rules": 2,
+        "composite": 0.5645593273719994,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 14 (threshold 14); Mahalanobis D² 140.0, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 5509",
+        "csv_row": 5509,
+        "n_rules": 2,
+        "composite": 0.564236355653478,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 15 (threshold 14); Person-total r = -0.48 across 28 questions (90% upper bound -0.26, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3546",
+        "csv_row": 3546,
+        "n_rules": 2,
+        "composite": 0.563689921810733,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 96.2, p < 0.001 (threshold p < 0.001); Person-total r = -0.46 across 28 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1027",
+        "csv_row": 1027,
+        "n_rules": 2,
+        "composite": 0.5635750660057205,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 18 (threshold 14); Person-total r = -0.27 across 28 questions (90% upper bound -0.02, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5307",
+        "csv_row": 5307,
+        "n_rules": 2,
+        "composite": 0.5632614754221046,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Person-total r = -0.42 across 28 questions (90% upper bound -0.19, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1819",
+        "csv_row": 1819,
+        "n_rules": 2,
+        "composite": 0.5616936436764948,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 15 (threshold 14); Person-total r = -0.38 across 28 questions (90% upper bound -0.15, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 24",
+        "csv_row": 24,
+        "n_rules": 2,
+        "composite": 0.559934007212989,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 19 (threshold 14); Person-total r = -0.44 across 28 questions (90% upper bound -0.21, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5216",
+        "csv_row": 5216,
+        "n_rules": 2,
+        "composite": 0.5586050698159354,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 165.8, p < 0.001 (threshold p < 0.001); Person-total r = -0.33 across 28 questions (90% upper bound -0.09, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2380",
+        "csv_row": 2380,
+        "n_rules": 2,
+        "composite": 0.5582865287405026,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 66.4, p < 0.001 (threshold p < 0.001); Person-total r = -0.65 across 28 questions (90% upper bound -0.47, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1756",
+        "csv_row": 1756,
+        "n_rules": 2,
+        "composite": 0.5576089580332902,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 25 (threshold 14); Mahalanobis D² 57.4, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 4848",
+        "csv_row": 4848,
+        "n_rules": 2,
+        "composite": 0.5569171800110078,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 20 (threshold 14); Person-total r = -0.61 across 28 questions (90% upper bound -0.43, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 1496",
+        "csv_row": 1496,
+        "n_rules": 2,
+        "composite": 0.5561948056263002,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 68.3, p < 0.001 (threshold p < 0.001); Person-total r = -0.36 across 28 questions (90% upper bound -0.12, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3805",
+        "csv_row": 3805,
+        "n_rules": 2,
+        "composite": 0.556023715122294,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 69.0, p < 0.001 (threshold p < 0.001); Person-total r = -0.34 across 28 questions (90% upper bound -0.10, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 149",
+        "csv_row": 149,
+        "n_rules": 2,
+        "composite": 0.5560144752506299,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 16 (threshold 14); Mahalanobis D² 109.3, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 2514",
+        "csv_row": 2514,
+        "n_rules": 2,
+        "composite": 0.5550685025011505,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 21 (threshold 14); Person-total r = -0.34 across 28 questions (90% upper bound -0.09, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 3660",
+        "csv_row": 3660,
+        "n_rules": 2,
+        "composite": 0.5542222860857642,
+        "rules": ["mahalanobis", "person_total"],
+        "reasons": "Mahalanobis D² 83.0, p < 0.001 (threshold p < 0.001); Person-total r = -0.57 across 28 questions (90% upper bound -0.37, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 2803",
+        "csv_row": 2803,
+        "n_rules": 2,
+        "composite": 0.5530020466720691,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 15 (threshold 14); Mahalanobis D² 61.6, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "row 4157",
+        "csv_row": 4157,
+        "n_rules": 2,
+        "composite": 0.5520933755802089,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 16 (threshold 14); Person-total r = -0.35 across 28 questions (90% upper bound -0.11, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5764",
+        "csv_row": 5764,
+        "n_rules": 2,
+        "composite": 0.5515995192880956,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 21 (threshold 14); Person-total r = -0.30 across 28 questions (90% upper bound -0.05, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5082",
+        "csv_row": 5082,
+        "n_rules": 2,
+        "composite": 0.5513929082989857,
+        "rules": ["longstring", "person_total"],
+        "reasons": "Longstring 25 (threshold 14); Person-total r = -0.41 across 28 questions (90% upper bound -0.17, threshold < 0.00)"
+      },
+      {
+        "respondent": "row 5067",
+        "csv_row": 5067,
+        "n_rules": 2,
+        "composite": 0.5509242295113552,
+        "rules": ["longstring", "mahalanobis"],
+        "reasons": "Longstring 21 (threshold 14); Mahalanobis D² 76.5, p < 0.001 (threshold p < 0.001)"
       }
     ],
     "composite_scores": [
@@ -3186,84 +3203,84 @@
       "n_items": 12,
       "n_used": 5820,
       "n_excluded": 0,
-      "alpha": 0.9828199419878378,
+      "alpha": 0.982819941987838,
       "alpha_ci_low": 0.982,
       "alpha_ci_high": 0.983,
-      "omega_total": 0.9829537518584905,
+      "omega_total": 0.9829537518876075,
       "loadings": {
-        "Q1": 0.8609015814913534,
-        "Q2": 0.9199589235567076,
-        "Q3": 0.8927256073896338,
-        "Q4": 0.9087688884761896,
-        "Q5": 0.9366404869701054,
-        "Q6": 0.9187592689617201,
-        "Q7": 0.9355950797381454,
-        "Q8": 0.9268396185759956,
-        "Q9": 0.8867001417708403,
-        "Q10": 0.9482398902107927,
-        "Q11": 0.8840395828540031,
-        "Q12": 0.8951044715464274
+        "Q1": 0.8609015818848599,
+        "Q2": 0.9199589234663708,
+        "Q3": 0.8927256075164549,
+        "Q4": 0.9087688885524985,
+        "Q5": 0.9366404869287127,
+        "Q6": 0.918759268888707,
+        "Q7": 0.93559507991592,
+        "Q8": 0.9268396190149254,
+        "Q9": 0.8867001418720362,
+        "Q10": 0.9482398902498828,
+        "Q11": 0.8840395832468134,
+        "Q12": 0.8951044716603295
       },
       "item_stats": [
         {
           "item": "Q1",
-          "corrected_item_total": 0.8531657784812229,
-          "alpha_if_deleted": 0.9823724557371446
+          "corrected_item_total": 0.8531657784812233,
+          "alpha_if_deleted": 0.9823724557371448
         },
         {
           "item": "Q2",
-          "corrected_item_total": 0.912051370316206,
-          "alpha_if_deleted": 0.9810407448241699
+          "corrected_item_total": 0.9120513703162066,
+          "alpha_if_deleted": 0.98104074482417
         },
         {
           "item": "Q3",
-          "corrected_item_total": 0.8846349409955353,
-          "alpha_if_deleted": 0.9816309071267654
+          "corrected_item_total": 0.8846349409955366,
+          "alpha_if_deleted": 0.9816309071267656
         },
         {
           "item": "Q4",
-          "corrected_item_total": 0.900828504499593,
+          "corrected_item_total": 0.900828504499595,
           "alpha_if_deleted": 0.9812831387725229
         },
         {
           "item": "Q5",
-          "corrected_item_total": 0.9273112695478678,
-          "alpha_if_deleted": 0.9807135951441538
+          "corrected_item_total": 0.927311269547868,
+          "alpha_if_deleted": 0.9807135951441539
         },
         {
           "item": "Q6",
-          "corrected_item_total": 0.9095394087422113,
+          "corrected_item_total": 0.909539408742213,
           "alpha_if_deleted": 0.9810958999570272
         },
         {
           "item": "Q7",
-          "corrected_item_total": 0.9262022306516695,
-          "alpha_if_deleted": 0.9807374569625846
+          "corrected_item_total": 0.9262022306516687,
+          "alpha_if_deleted": 0.9807374569625847
         },
         {
           "item": "Q8",
-          "corrected_item_total": 0.9177338241101738,
+          "corrected_item_total": 0.9177338241101726,
           "alpha_if_deleted": 0.9809183958727552
         },
         {
           "item": "Q9",
-          "corrected_item_total": 0.8784816508219948,
+          "corrected_item_total": 0.8784816508219944,
           "alpha_if_deleted": 0.9817603491817903
         },
         {
           "item": "Q10",
-          "corrected_item_total": 0.9389249129239722,
+          "corrected_item_total": 0.9389249129239731,
           "alpha_if_deleted": 0.9804656970574995
         },
         {
           "item": "Q11",
-          "corrected_item_total": 0.8759219698315558,
+          "corrected_item_total": 0.8759219698315548,
           "alpha_if_deleted": 0.9818241469741595
         },
         {
           "item": "Q12",
-          "corrected_item_total": 0.8870892573418051,
-          "alpha_if_deleted": 0.9815865449477821
+          "corrected_item_total": 0.8870892573418031,
+          "alpha_if_deleted": 0.9815865449477822
         }
       ],
       "reverse_warnings": [],
@@ -3292,107 +3309,107 @@
       "n_items": 16,
       "n_used": 5820,
       "n_excluded": 0,
-      "alpha": 0.9909086984316017,
+      "alpha": 0.9909086984316018,
       "alpha_ci_low": 0.991,
       "alpha_ci_high": 0.991,
-      "omega_total": 0.9909429417793849,
+      "omega_total": 0.9909429417737838,
       "loadings": {
-        "Q13": 0.9361368589259449,
-        "Q14": 0.9477630982048822,
-        "Q15": 0.9444609187104263,
-        "Q16": 0.9278057467485874,
-        "Q17": 0.9004647921849585,
-        "Q18": 0.9362947948331327,
-        "Q19": 0.9445909898314991,
-        "Q20": 0.9484502717349526,
-        "Q21": 0.9473351656531774,
-        "Q22": 0.9481610965183889,
-        "Q23": 0.9442007983606868,
-        "Q24": 0.9243758717391207,
-        "Q25": 0.9446348616464497,
-        "Q26": 0.9267474274673617,
-        "Q27": 0.895426211223865,
-        "Q28": 0.9257863523952476
+        "Q13": 0.936136858932603,
+        "Q14": 0.9477630982784907,
+        "Q15": 0.9444609187367047,
+        "Q16": 0.9278057465428046,
+        "Q17": 0.9004647919800557,
+        "Q18": 0.9362947950415336,
+        "Q19": 0.9445909898729055,
+        "Q20": 0.9484502716423787,
+        "Q21": 0.947335165462966,
+        "Q22": 0.9481610964220023,
+        "Q23": 0.944200798175853,
+        "Q24": 0.9243758718113868,
+        "Q25": 0.9446348617215357,
+        "Q26": 0.9267474274101332,
+        "Q27": 0.895426211329711,
+        "Q28": 0.9257863522217817
       },
       "item_stats": [
         {
           "item": "Q13",
-          "corrected_item_total": 0.9314806230837541,
-          "alpha_if_deleted": 0.9902848937953288
+          "corrected_item_total": 0.9314806230837529,
+          "alpha_if_deleted": 0.9902848937953289
         },
         {
           "item": "Q14",
           "corrected_item_total": 0.9429928790463098,
-          "alpha_if_deleted": 0.9901627233313225
+          "alpha_if_deleted": 0.9901627233313226
         },
         {
           "item": "Q15",
-          "corrected_item_total": 0.9397524463824946,
+          "corrected_item_total": 0.9397524463824948,
           "alpha_if_deleted": 0.9901978479294005
         },
         {
           "item": "Q16",
-          "corrected_item_total": 0.9233635065688343,
+          "corrected_item_total": 0.9233635065688339,
           "alpha_if_deleted": 0.9903741777732715
         },
         {
           "item": "Q17",
-          "corrected_item_total": 0.8958181977272438,
+          "corrected_item_total": 0.8958181977272436,
           "alpha_if_deleted": 0.9906684174860307
         },
         {
           "item": "Q18",
-          "corrected_item_total": 0.9317883699864332,
+          "corrected_item_total": 0.9317883699864349,
           "alpha_if_deleted": 0.990281336512979
         },
         {
           "item": "Q19",
-          "corrected_item_total": 0.9399850386136344,
+          "corrected_item_total": 0.9399850386136341,
           "alpha_if_deleted": 0.9901928366651708
         },
         {
           "item": "Q20",
-          "corrected_item_total": 0.9436678606493346,
+          "corrected_item_total": 0.9436678606493345,
           "alpha_if_deleted": 0.9901520918504558
         },
         {
           "item": "Q21",
-          "corrected_item_total": 0.9425588369782764,
+          "corrected_item_total": 0.9425588369782726,
           "alpha_if_deleted": 0.990164829672636
         },
         {
           "item": "Q22",
-          "corrected_item_total": 0.943398193357478,
-          "alpha_if_deleted": 0.9901559649520518
+          "corrected_item_total": 0.9433981933574795,
+          "alpha_if_deleted": 0.9901559649520519
         },
         {
           "item": "Q23",
-          "corrected_item_total": 0.9397393030032127,
+          "corrected_item_total": 0.9397393030032126,
           "alpha_if_deleted": 0.9901951010542104
         },
         {
           "item": "Q24",
-          "corrected_item_total": 0.9201224077847727,
+          "corrected_item_total": 0.9201224077847713,
           "alpha_if_deleted": 0.9904077878687275
         },
         {
           "item": "Q25",
-          "corrected_item_total": 0.9400843226449302,
+          "corrected_item_total": 0.9400843226449292,
           "alpha_if_deleted": 0.9901934510701004
         },
         {
           "item": "Q26",
-          "corrected_item_total": 0.9225744745284412,
-          "alpha_if_deleted": 0.9903808301268372
+          "corrected_item_total": 0.9225744745284448,
+          "alpha_if_deleted": 0.9903808301268373
         },
         {
           "item": "Q27",
-          "corrected_item_total": 0.8914007079806409,
+          "corrected_item_total": 0.8914007079806419,
           "alpha_if_deleted": 0.990725090268555
         },
         {
           "item": "Q28",
-          "corrected_item_total": 0.921408817464224,
+          "corrected_item_total": 0.9214088174642253,
           "alpha_if_deleted": 0.9903941503221857
         }
       ],
@@ -3435,69 +3452,185 @@
     "n_excluded": 0,
     "skipped_reason": null,
     "kmo": {
-      "overall": 0.9885348690285427,
+      "overall": 0.9885348690285428,
       "per_item": {
-        "Q1": 0.9813973865996477,
-        "Q2": 0.9850544577409514,
-        "Q3": 0.9921609377350561,
+        "Q1": 0.9813973865996476,
+        "Q2": 0.9850544577409518,
+        "Q3": 0.9921609377350559,
         "Q4": 0.9878426743689159,
         "Q5": 0.9911979317007598,
-        "Q6": 0.9895177190502753,
-        "Q7": 0.9871878612864464,
-        "Q8": 0.9893410765872301,
-        "Q9": 0.9913261779081648,
-        "Q10": 0.9890271350742154,
-        "Q11": 0.9845995942862074,
-        "Q12": 0.9857573573062273,
+        "Q6": 0.9895177190502755,
+        "Q7": 0.9871878612864465,
+        "Q8": 0.9893410765872304,
+        "Q9": 0.9913261779081644,
+        "Q10": 0.9890271350742156,
+        "Q11": 0.9845995942862077,
+        "Q12": 0.9857573573062277,
         "Q13": 0.9868623112040402,
-        "Q14": 0.9843352087794035,
-        "Q15": 0.9895273787527709,
+        "Q14": 0.9843352087794036,
+        "Q15": 0.9895273787527706,
         "Q16": 0.9880928780486311,
-        "Q17": 0.9869097602836455,
-        "Q18": 0.9890920050681115,
+        "Q17": 0.9869097602836463,
+        "Q18": 0.9890920050681109,
         "Q19": 0.9928089703248849,
-        "Q20": 0.9904654270046107,
-        "Q21": 0.9846453183255813,
-        "Q22": 0.9849468212746262,
-        "Q23": 0.9889363946718084,
-        "Q24": 0.9887392950006071,
+        "Q20": 0.9904654270046113,
+        "Q21": 0.9846453183255822,
+        "Q22": 0.9849468212746267,
+        "Q23": 0.9889363946718079,
+        "Q24": 0.9887392950006061,
         "Q25": 0.9911659458809688,
-        "Q26": 0.9925098278499099,
-        "Q27": 0.9918633955404,
+        "Q26": 0.9925098278499097,
+        "Q27": 0.9918633955403998,
         "Q28": 0.9921785003924286
       }
     },
-    "bartlett": { "chi_square": 297891.38850319776, "df": 378, "p_value": 0.0 },
+    "bartlett": {
+      "chi_square": 297891.3885031976,
+      "df": 378,
+      "p_value": 0.0
+    },
     "parallel": {
       "scree": [
-        { "position": 1, "observed": 23.04090297991925, "threshold": 1.140092283422652 },
-        { "position": 2, "observed": 1.2529174725141385, "threshold": 1.1238568812920806 },
-        { "position": 3, "observed": 0.3949376386772835, "threshold": 1.109910085094196 },
-        { "position": 4, "observed": 0.36086149374607407, "threshold": 1.0963059342697103 },
-        { "position": 5, "observed": 0.2898807135975704, "threshold": 1.0869307425992603 },
-        { "position": 6, "observed": 0.25623310993785264, "threshold": 1.0747274203252928 },
-        { "position": 7, "observed": 0.20415776054722137, "threshold": 1.0670681367835226 },
-        { "position": 8, "observed": 0.1832600377652694, "threshold": 1.060312886346699 },
-        { "position": 9, "observed": 0.1724711453055987, "threshold": 1.0491465921260383 },
-        { "position": 10, "observed": 0.14267452423353047, "threshold": 1.0415174183283218 },
-        { "position": 11, "observed": 0.13814680340056268, "threshold": 1.03177635343366 },
-        { "position": 12, "observed": 0.13693952609826987, "threshold": 1.0240253420006358 },
-        { "position": 13, "observed": 0.1190625425847045, "threshold": 1.0172902978988467 },
-        { "position": 14, "observed": 0.11637583466536035, "threshold": 1.0080781699479733 },
-        { "position": 15, "observed": 0.11420618565201529, "threshold": 1.0013069120098244 },
-        { "position": 16, "observed": 0.10969318285290046, "threshold": 0.9920340957282833 },
-        { "position": 17, "observed": 0.10575177401612644, "threshold": 0.9869858853723604 },
-        { "position": 18, "observed": 0.10059034289425307, "threshold": 0.9793830463538444 },
-        { "position": 19, "observed": 0.09527979541627762, "threshold": 0.970317701709298 },
-        { "position": 20, "observed": 0.0927642604891373, "threshold": 0.9633228153112728 },
-        { "position": 21, "observed": 0.08460563230652143, "threshold": 0.9556935449902928 },
-        { "position": 22, "observed": 0.0843055922193559, "threshold": 0.9487975771086077 },
-        { "position": 23, "observed": 0.08045548574471657, "threshold": 0.9412705203320996 },
-        { "position": 24, "observed": 0.0773675944582766, "threshold": 0.9322287287379011 },
-        { "position": 25, "observed": 0.07077776100288162, "threshold": 0.9216157212422775 },
-        { "position": 26, "observed": 0.06772164333762015, "threshold": 0.9131174216692618 },
-        { "position": 27, "observed": 0.0557961291017315, "threshold": 0.9048381401833009 },
-        { "position": 28, "observed": 0.05186303751550154, "threshold": 0.8911038595646649 }
+        {
+          "position": 1,
+          "observed": 23.040902979919252,
+          "threshold": 1.1400922834226521
+        },
+        {
+          "position": 2,
+          "observed": 1.252917472514139,
+          "threshold": 1.1238568812920802
+        },
+        {
+          "position": 3,
+          "observed": 0.3949376386772832,
+          "threshold": 1.1099100850941959
+        },
+        {
+          "position": 4,
+          "observed": 0.360861493746076,
+          "threshold": 1.0963059342697106
+        },
+        {
+          "position": 5,
+          "observed": 0.28988071359757006,
+          "threshold": 1.0869307425992603
+        },
+        {
+          "position": 6,
+          "observed": 0.25623310993785087,
+          "threshold": 1.0747274203252934
+        },
+        {
+          "position": 7,
+          "observed": 0.2041577605472226,
+          "threshold": 1.0670681367835226
+        },
+        {
+          "position": 8,
+          "observed": 0.18326003776527014,
+          "threshold": 1.0603128863466993
+        },
+        {
+          "position": 9,
+          "observed": 0.17247114530559846,
+          "threshold": 1.049146592126038
+        },
+        {
+          "position": 10,
+          "observed": 0.14267452423352822,
+          "threshold": 1.0415174183283216
+        },
+        {
+          "position": 11,
+          "observed": 0.13814680340056137,
+          "threshold": 1.031776353433659
+        },
+        {
+          "position": 12,
+          "observed": 0.13693952609826812,
+          "threshold": 1.0240253420006358
+        },
+        {
+          "position": 13,
+          "observed": 0.11906254258470231,
+          "threshold": 1.0172902978988472
+        },
+        {
+          "position": 14,
+          "observed": 0.11637583466535967,
+          "threshold": 1.0080781699479728
+        },
+        {
+          "position": 15,
+          "observed": 0.11420618565201487,
+          "threshold": 1.0013069120098244
+        },
+        {
+          "position": 16,
+          "observed": 0.10969318285290051,
+          "threshold": 0.9920340957282835
+        },
+        {
+          "position": 17,
+          "observed": 0.10575177401612586,
+          "threshold": 0.9869858853723602
+        },
+        {
+          "position": 18,
+          "observed": 0.10059034289425213,
+          "threshold": 0.9793830463538449
+        },
+        {
+          "position": 19,
+          "observed": 0.09527979541627765,
+          "threshold": 0.9703177017092987
+        },
+        {
+          "position": 20,
+          "observed": 0.0927642604891382,
+          "threshold": 0.9633228153112725
+        },
+        {
+          "position": 21,
+          "observed": 0.08460563230652365,
+          "threshold": 0.955693544990293
+        },
+        {
+          "position": 22,
+          "observed": 0.08430559221935548,
+          "threshold": 0.9487975771086078
+        },
+        {
+          "position": 23,
+          "observed": 0.08045548574471686,
+          "threshold": 0.9412705203321009
+        },
+        {
+          "position": 24,
+          "observed": 0.07736759445827598,
+          "threshold": 0.9322287287379009
+        },
+        {
+          "position": 25,
+          "observed": 0.0707777610028803,
+          "threshold": 0.9216157212422783
+        },
+        {
+          "position": 26,
+          "observed": 0.0677216433376183,
+          "threshold": 0.9131174216692626
+        },
+        {
+          "position": 27,
+          "observed": 0.05579612910172958,
+          "threshold": 0.9048381401833016
+        },
+        {
+          "position": 28,
+          "observed": 0.051863037515504314,
+          "threshold": 0.8911038595646645
+        }
       ],
       "n_suggested": 2,
       "n_kaiser": 2,
@@ -3513,288 +3646,372 @@
       "items": [
         {
           "item": "Q1",
-          "loadings": { "F1": 0.7087665148614155, "F2": 0.38136389881140115 },
-          "communality": 0.762187746303575,
+          "loadings": {
+            "F1": 0.7087665121034381,
+            "F2": 0.38136390168138184
+          },
+          "communality": 0.762187747521675,
           "primary_factor": "F1",
-          "primary_loading": 0.7087665148614155,
+          "primary_loading": 0.7087665121034381,
           "weak": false,
           "cross_loading": true,
           "second_factor": "F2"
         },
         {
           "item": "Q2",
-          "loadings": { "F1": 0.8087261816529516, "F2": 0.3009920928493697 },
-          "communality": 0.8476580325498051,
+          "loadings": {
+            "F1": 0.8087261794679195,
+            "F2": 0.3009920958467958
+          },
+          "communality": 0.8476580338396109,
           "primary_factor": "F1",
-          "primary_loading": 0.8087261816529516,
+          "primary_loading": 0.8087261794679195,
           "weak": false,
           "cross_loading": true,
           "second_factor": "F2"
         },
         {
           "item": "Q3",
-          "loadings": { "F1": 0.8395463241340412, "F2": 0.17863275493269767 },
-          "communality": 0.8002203295191088,
+          "loadings": {
+            "F1": 0.839546322886991,
+            "F2": 0.17863275626559172
+          },
+          "communality": 0.8002203296804815,
           "primary_factor": "F1",
-          "primary_loading": 0.8395463241340412,
+          "primary_loading": 0.839546322886991,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q4",
-          "loadings": { "F1": 0.7925694999907792, "F2": 0.3107382852264285 },
-          "communality": 0.828959535269013,
+          "loadings": {
+            "F1": 0.7925694978808913,
+            "F2": 0.31073828671963616
+          },
+          "communality": 0.8289595353746311,
           "primary_factor": "F1",
-          "primary_loading": 0.7925694999907792,
+          "primary_loading": 0.7925694978808913,
           "weak": false,
           "cross_loading": true,
           "second_factor": "F2"
         },
         {
           "item": "Q5",
-          "loadings": { "F1": 0.8332468567557527, "F2": 0.28985240084302094 },
-          "communality": 0.8805336788094278,
+          "loadings": {
+            "F1": 0.8332468547922448,
+            "F2": 0.2898524020817989
+          },
+          "communality": 0.8805336787056015,
           "primary_factor": "F1",
-          "primary_loading": 0.8332468567557527,
+          "primary_loading": 0.8332468547922448,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q6",
-          "loadings": { "F1": 0.8195096075636835, "F2": 0.2750696278932473 },
-          "communality": 0.8426656901853071,
+          "loadings": {
+            "F1": 0.8195096056867632,
+            "F2": 0.27506962920085365
+          },
+          "communality": 0.8426656901673848,
           "primary_factor": "F1",
-          "primary_loading": 0.8195096075636835,
+          "primary_loading": 0.8195096056867632,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q7",
-          "loadings": { "F1": 0.810981064257188, "F2": 0.3296387117264572 },
-          "communality": 0.8794954931646114,
+          "loadings": {
+            "F1": 0.8109810618204794,
+            "F2": 0.3296387150252637
+          },
+          "communality": 0.8794954946746506,
           "primary_factor": "F1",
-          "primary_loading": 0.810981064257188,
+          "primary_loading": 0.8109810618204794,
           "weak": false,
           "cross_loading": true,
           "second_factor": "F2"
         },
         {
           "item": "Q8",
-          "loadings": { "F1": 0.8018538135473147, "F2": 0.3311070009382718 },
-          "communality": 0.8649698241147098,
+          "loadings": {
+            "F1": 0.8018538110009267,
+            "F2": 0.3311070050360706
+          },
+          "communality": 0.8649698262565625,
           "primary_factor": "F1",
-          "primary_loading": 0.8018538135473147,
+          "primary_loading": 0.8018538110009267,
           "weak": false,
           "cross_loading": true,
           "second_factor": "F2"
         },
         {
           "item": "Q9",
-          "loadings": { "F1": 0.8257829845195427, "F2": 0.19069001532165208 },
-          "communality": 0.7849263088986794,
+          "loadings": {
+            "F1": 0.8257829831750736,
+            "F2": 0.19069001723146908
+          },
+          "communality": 0.7849263094352826,
           "primary_factor": "F1",
-          "primary_loading": 0.8257829845195427,
+          "primary_loading": 0.8257829831750736,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q10",
-          "loadings": { "F1": 0.8507600378504269, "F2": 0.27539335136762 },
-          "communality": 0.8987952366356404,
+          "loadings": {
+            "F1": 0.8507600357823121,
+            "F2": 0.2753933553696971
+          },
+          "communality": 0.8987952387077682,
           "primary_factor": "F1",
-          "primary_loading": 0.8507600378504269,
+          "primary_loading": 0.8507600357823121,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q11",
-          "loadings": { "F1": 0.8338462350194543, "F2": 0.16803535725114593 },
-          "communality": 0.7828371645994018,
+          "loadings": {
+            "F1": 0.8338462338399641,
+            "F2": 0.16803535867104316
+          },
+          "communality": 0.7828371648345556,
           "primary_factor": "F1",
-          "primary_loading": 0.8338462350194543,
+          "primary_loading": 0.8338462338399641,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q12",
-          "loadings": { "F1": 0.7976956758262901, "F2": 0.26991487875467046 },
-          "communality": 0.8002989667735636,
+          "loadings": {
+            "F1": 0.7976956739329133,
+            "F2": 0.2699148805898802
+          },
+          "communality": 0.8002989671564924,
           "primary_factor": "F1",
-          "primary_loading": 0.7976956758262901,
+          "primary_loading": 0.7976956739329133,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q13",
-          "loadings": { "F1": 0.9476300824716115, "F2": -0.058233731559187416 },
-          "communality": 0.87803816761375,
+          "loadings": {
+            "F1": 0.9476300830401262,
+            "F2": -0.05823373111420104
+          },
+          "communality": 0.8780381682888015,
           "primary_factor": "F1",
-          "primary_loading": 0.9476300824716115,
+          "primary_loading": 0.9476300830401262,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q14",
-          "loadings": { "F1": 0.9660030965739852, "F2": -0.11838805380591681 },
-          "communality": 0.8987752813918759,
+          "loadings": {
+            "F1": 0.9660030961350025,
+            "F2": -0.11838805104816663
+          },
+          "communality": 0.8987752799728621,
           "primary_factor": "F1",
-          "primary_loading": 0.9660030965739852,
+          "primary_loading": 0.9660030961350025,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q15",
-          "loadings": { "F1": 0.9624615517105133, "F2": -0.11716076621998074 },
-          "communality": 0.892333834910907,
+          "loadings": {
+            "F1": 0.9624615526450766,
+            "F2": -0.11716076601488863
+          },
+          "communality": 0.8923338356465357,
           "primary_factor": "F1",
-          "primary_loading": 0.9624615517105133,
+          "primary_loading": 0.9624615526450766,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q16",
-          "loadings": { "F1": 0.9308248400136448, "F2": 0.009045971934173704 },
-          "communality": 0.8700804357920464,
+          "loadings": {
+            "F1": 0.9308248402261133,
+            "F2": 0.009045972687329856
+          },
+          "communality": 0.8700804365773297,
           "primary_factor": "F1",
-          "primary_loading": 0.9308248400136448,
+          "primary_loading": 0.9308248402261133,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q17",
-          "loadings": { "F1": 0.9337724916849738, "F2": -0.22605081861800064 },
-          "communality": 0.8336937416241965,
+          "loadings": {
+            "F1": 0.9337724926909244,
+            "F2": -0.22605081733693233
+          },
+          "communality": 0.8336937413635941,
           "primary_factor": "F1",
-          "primary_loading": 0.9337724916849738,
+          "primary_loading": 0.9337724926909244,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q18",
-          "loadings": { "F1": 0.9482086658548213, "F2": -0.0806742478957176 },
-          "communality": 0.8732322735144711,
+          "loadings": {
+            "F1": 0.9482086655098557,
+            "F2": -0.0806742458451487
+          },
+          "communality": 0.8732322726501369,
           "primary_factor": "F1",
-          "primary_loading": 0.9482086658548213,
+          "primary_loading": 0.9482086655098557,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q19",
-          "loadings": { "F1": 0.961784518009427, "F2": -0.11245316558492505 },
-          "communality": 0.8918999730167378,
+          "loadings": {
+            "F1": 0.9617845183921713,
+            "F2": -0.11245316442437783
+          },
+          "communality": 0.8918999729366762,
           "primary_factor": "F1",
-          "primary_loading": 0.961784518009427,
+          "primary_loading": 0.9617845183921713,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q20",
-          "loadings": { "F1": 0.9718788155287157, "F2": -0.16268340018236913 },
-          "communality": 0.9040973697615552,
+          "loadings": {
+            "F1": 0.9718788170535686,
+            "F2": -0.16268340078590782
+          },
+          "communality": 0.9040973710929084,
           "primary_factor": "F1",
-          "primary_loading": 0.9718788155287157,
+          "primary_loading": 0.9718788170535686,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q21",
-          "loadings": { "F1": 0.9749733637868192, "F2": -0.19236577650120362 },
-          "communality": 0.9081994333443739,
+          "loadings": {
+            "F1": 0.9749733652160276,
+            "F2": -0.1923657766322007
+          },
+          "communality": 0.9081994342607134,
           "primary_factor": "F1",
-          "primary_loading": 0.9749733637868192,
+          "primary_loading": 0.9749733652160276,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q22",
-          "loadings": { "F1": 0.9762634997599525, "F2": -0.1967698420732783 },
-          "communality": 0.9105058279321329,
+          "loadings": {
+            "F1": 0.9762635016217263,
+            "F2": -0.19676984310143816
+          },
+          "communality": 0.910505829599076,
           "primary_factor": "F1",
-          "primary_loading": 0.9762634997599525,
+          "primary_loading": 0.9762635016217263,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q23",
-          "loadings": { "F1": 0.952854209843837, "F2": -0.05370427770695881 },
-          "communality": 0.889157405585508,
+          "loadings": {
+            "F1": 0.9528542101674367,
+            "F2": -0.05370427703363363
+          },
+          "communality": 0.8891574059164372,
           "primary_factor": "F1",
-          "primary_loading": 0.952854209843837,
+          "primary_loading": 0.9528542101674367,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q24",
-          "loadings": { "F1": 0.9282442023189187, "F2": -0.006482193302404428 },
-          "communality": 0.85913269289247,
+          "loadings": {
+            "F1": 0.9282442019826603,
+            "F2": -0.0064821921701815
+          },
+          "communality": 0.8591326926431042,
           "primary_factor": "F1",
-          "primary_loading": 0.9282442023189187,
+          "primary_loading": 0.9282442019826603,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q25",
-          "loadings": { "F1": 0.9693706093795156, "F2": -0.1780584183757052 },
-          "communality": 0.8983320042367712,
+          "loadings": {
+            "F1": 0.9693706107658626,
+            "F2": -0.17805841854809967
+          },
+          "communality": 0.8983320051997113,
           "primary_factor": "F1",
-          "primary_loading": 0.9693706093795156,
+          "primary_loading": 0.9693706107658626,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q26",
-          "loadings": { "F1": 0.9383643715328704, "F2": -0.07026707004884576 },
-          "communality": 0.85755873382545,
+          "loadings": {
+            "F1": 0.9383643723648759,
+            "F2": -0.07026707003474243
+          },
+          "communality": 0.8575587347503554,
           "primary_factor": "F1",
-          "primary_loading": 0.9383643715328704,
+          "primary_loading": 0.9383643723648759,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q27",
-          "loadings": { "F1": 0.9007014583932835, "F2": -0.014579573112278992 },
-          "communality": 0.8059178357033877,
+          "loadings": {
+            "F1": 0.9007014581664702,
+            "F2": -0.014579572051776376
+          },
+          "communality": 0.8059178355469867,
           "primary_factor": "F1",
-          "primary_loading": 0.9007014583932835,
+          "primary_loading": 0.9007014581664702,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         },
         {
           "item": "Q28",
-          "loadings": { "F1": 0.9503825382068343, "F2": -0.1745313948628693 },
-          "communality": 0.8634856415311069,
+          "loadings": {
+            "F1": 0.9503825391576678,
+            "F2": -0.1745313941740705
+          },
+          "communality": 0.8634856417566332,
           "primary_factor": "F1",
-          "primary_loading": 0.9503825382068343,
+          "primary_loading": 0.9503825391576678,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
         }
       ],
       "factor_correlations": [
-        [1.0000000000000002, 0.21161711650088513],
-        [0.21161711650088513, 1.0000000000000002]
+        [1.0000000000000004, 0.21161712116766884],
+        [0.21161712116766884, 1.0000000000000007]
       ]
     },
     "alignment": [
@@ -3870,12 +4087,15 @@
     {
       "test": "two_groups",
       "effect_measure": "d",
-      "min_effect": 0.07345874547647624,
+      "min_effect": 0.07345874547647623,
       "label": "below small",
       "n_total": 5820,
       "alpha": 0.05,
       "power": 0.8,
-      "details": { "n1": 2910, "n2": 2910 },
+      "details": {
+        "n1": 2910,
+        "n2": 2910
+      },
       "caveat": "The small, medium and large labels are Cohen's rough conventions. What counts as a meaningful effect depends on the field and the question.",
       "sentence": "For a comparison of two groups (t-test) with groups of 2,910 and 2,910, the smallest effect detected with 80% power at α = 0.05 is d = 0.07 (below small on Cohen's scale)."
     },
@@ -3894,12 +4114,14 @@
     {
       "test": "anova",
       "effect_measure": "f",
-      "min_effect": 0.0406976371190333,
+      "min_effect": 0.040697637119033285,
       "label": "below small",
       "n_total": 5820,
       "alpha": 0.05,
       "power": 0.8,
-      "details": { "k_groups": 3 },
+      "details": {
+        "k_groups": 3
+      },
       "caveat": "The small, medium and large labels are Cohen's rough conventions. What counts as a meaningful effect depends on the field and the question.",
       "sentence": "For a comparison of 3 groups (one-way ANOVA) with 5,820 respondents in equal groups, the smallest effect detected with 80% power at α = 0.05 is f = 0.04 (below small on Cohen's scale)."
     }
@@ -3910,8 +4132,10 @@
     "The data has no completion-time column, so response-time screening was not performed.",
     "No attention checks were declared. An instructed question such as “Select ‘Agree’ here” is the most direct sign of careless responding; adding one to the next survey makes this screening stronger.",
     "Many respondents gave the same answer to every question. Their answers make every question correlate with every other, so alpha and the factor results look stronger and more uniform than the questions really are; check them again without these respondents.",
+    "70.4% of respondents gave the same answer to 14 or more questions in a row. When every question is worded in the same direction, as in many feedback forms, this can be genuine all-round agreement rather than carelessness, and SurveyDoctor cannot tell the two apart. A reverse-worded question or an attention check in the next survey would.",
     "Factor analysis uses Pearson correlations, which treat ordinal answers (such as 1–5 ratings) as continuous. This can understate how strongly items are related.",
     "Flag thresholds are heuristics and conventions, not proven cut-offs. A flag is a reason to look at a respondent, not proof that they answered carelessly.",
+    "To keep false alarms down, the consistency rules (even-odd, synonyms, person-total) flag only correlations that are clearly low, allowing for how many answers they rest on. In SurveyDoctor's simulation study this means zigzag patterns (1-2-3-4-5-4-3…) are rarely flagged, although the person-total index still ranks them as unusual.",
     "The composite score is a relative ranking within this file, not a probability. In SurveyDoctor's simulation study it separated straightlining and midpoint responding poorly; the longstring index is the one that catches those patterns.",
     "Longstring assumes every respondent saw the questions in the order given in the schema. If the survey shuffled the question order, treat longstring results with caution."
   ],
@@ -3972,7 +4196,13 @@
         "mean": 2.9298969072164947,
         "sd": 1.3410769397517022,
         "scored_mean": 2.9298969072164947,
-        "counts": { "1": 1243, "2": 886, "3": 1563, "4": 1292, "5": 836 },
+        "counts": {
+          "1": 1243,
+          "2": 886,
+          "3": 1563,
+          "4": 1292,
+          "5": 836
+        },
         "share_low": 0.365807560137457,
         "share_mid": 0.2685567010309278,
         "share_high": 0.3656357388316151
@@ -3986,7 +4216,13 @@
         "mean": 3.0738831615120277,
         "sd": 1.285250862052585,
         "scored_mean": 3.0738831615120277,
-        "counts": { "1": 986, "2": 800, "3": 1681, "4": 1504, "5": 849 },
+        "counts": {
+          "1": 986,
+          "2": 800,
+          "3": 1681,
+          "4": 1504,
+          "5": 849
+        },
         "share_low": 0.306872852233677,
         "share_mid": 0.2888316151202749,
         "share_high": 0.4042955326460481
@@ -4000,7 +4236,13 @@
         "mean": 3.178694158075601,
         "sd": 1.2535673842013246,
         "scored_mean": 3.178694158075601,
-        "counts": { "1": 855, "2": 683, "3": 1746, "4": 1639, "5": 897 },
+        "counts": {
+          "1": 855,
+          "2": 683,
+          "3": 1746,
+          "4": 1639,
+          "5": 897
+        },
         "share_low": 0.26426116838487973,
         "share_mid": 0.3,
         "share_high": 0.4357388316151203
@@ -4014,7 +4256,13 @@
         "mean": 3.082474226804124,
         "sd": 1.2845943209297024,
         "scored_mean": 3.082474226804124,
-        "counts": { "1": 970, "2": 809, "3": 1674, "4": 1505, "5": 862 },
+        "counts": {
+          "1": 970,
+          "2": 809,
+          "3": 1674,
+          "4": 1505,
+          "5": 862
+        },
         "share_low": 0.30567010309278353,
         "share_mid": 0.2876288659793814,
         "share_high": 0.40670103092783505
@@ -4028,7 +4276,13 @@
         "mean": 3.1058419243986255,
         "sd": 1.2789894252563578,
         "scored_mean": 3.1058419243986255,
-        "counts": { "1": 930, "2": 803, "3": 1699, "4": 1497, "5": 891 },
+        "counts": {
+          "1": 930,
+          "2": 803,
+          "3": 1699,
+          "4": 1497,
+          "5": 891
+        },
         "share_low": 0.297766323024055,
         "share_mid": 0.29192439862542957,
         "share_high": 0.41030927835051545
@@ -4042,7 +4296,13 @@
         "mean": 3.107388316151203,
         "sd": 1.2808074913652558,
         "scored_mean": 3.107388316151203,
-        "counts": { "1": 946, "2": 768, "3": 1709, "4": 1509, "5": 888 },
+        "counts": {
+          "1": 946,
+          "2": 768,
+          "3": 1709,
+          "4": 1509,
+          "5": 888
+        },
         "share_low": 0.2945017182130584,
         "share_mid": 0.2936426116838488,
         "share_high": 0.41185567010309276
@@ -4056,7 +4316,13 @@
         "mean": 3.066323024054983,
         "sd": 1.279096773868004,
         "scored_mean": 3.066323024054983,
-        "counts": { "1": 972, "2": 823, "3": 1713, "4": 1471, "5": 841 },
+        "counts": {
+          "1": 972,
+          "2": 823,
+          "3": 1713,
+          "4": 1471,
+          "5": 841
+        },
         "share_low": 0.3084192439862543,
         "share_mid": 0.2943298969072165,
         "share_high": 0.3972508591065292
@@ -4070,7 +4336,13 @@
         "mean": 3.0419243986254294,
         "sd": 1.283480674099258,
         "scored_mean": 3.0419243986254294,
-        "counts": { "1": 972, "2": 903, "3": 1711, "4": 1377, "5": 857 },
+        "counts": {
+          "1": 972,
+          "2": 903,
+          "3": 1711,
+          "4": 1377,
+          "5": 857
+        },
         "share_low": 0.32216494845360827,
         "share_mid": 0.29398625429553266,
         "share_high": 0.38384879725085913
@@ -4084,7 +4356,13 @@
         "mean": 3.165979381443299,
         "sd": 1.268930476275942,
         "scored_mean": 3.165979381443299,
-        "counts": { "1": 880, "2": 693, "3": 1777, "4": 1521, "5": 949 },
+        "counts": {
+          "1": 880,
+          "2": 693,
+          "3": 1777,
+          "4": 1521,
+          "5": 949
+        },
         "share_low": 0.27027491408934706,
         "share_mid": 0.3053264604810997,
         "share_high": 0.42439862542955326
@@ -4098,7 +4376,13 @@
         "mean": 3.090721649484536,
         "sd": 1.2753090981952324,
         "scored_mean": 3.090721649484536,
-        "counts": { "1": 942, "2": 787, "3": 1771, "4": 1441, "5": 879 },
+        "counts": {
+          "1": 942,
+          "2": 787,
+          "3": 1771,
+          "4": 1441,
+          "5": 879
+        },
         "share_low": 0.2970790378006873,
         "share_mid": 0.3042955326460481,
         "share_high": 0.39862542955326463
@@ -4112,7 +4396,13 @@
         "mean": 3.183848797250859,
         "sd": 1.2954427097402685,
         "scored_mean": 3.183848797250859,
-        "counts": { "1": 917, "2": 678, "3": 1660, "4": 1548, "5": 1017 },
+        "counts": {
+          "1": 917,
+          "2": 678,
+          "3": 1660,
+          "4": 1548,
+          "5": 1017
+        },
         "share_low": 0.27405498281786944,
         "share_mid": 0.2852233676975945,
         "share_high": 0.44072164948453607
@@ -4126,7 +4416,13 @@
         "mean": 3.0355670103092782,
         "sd": 1.3057724518356344,
         "scored_mean": 3.0355670103092782,
-        "counts": { "1": 1052, "2": 822, "3": 1696, "4": 1367, "5": 883 },
+        "counts": {
+          "1": 1052,
+          "2": 822,
+          "3": 1696,
+          "4": 1367,
+          "5": 883
+        },
         "share_low": 0.32199312714776634,
         "share_mid": 0.2914089347079038,
         "share_high": 0.3865979381443299
@@ -4140,7 +4436,13 @@
         "mean": 3.242783505154639,
         "sd": 1.2642007859880278,
         "scored_mean": 3.242783505154639,
-        "counts": { "1": 829, "2": 631, "3": 1655, "4": 1708, "5": 997 },
+        "counts": {
+          "1": 829,
+          "2": 631,
+          "3": 1655,
+          "4": 1708,
+          "5": 997
+        },
         "share_low": 0.2508591065292096,
         "share_mid": 0.28436426116838487,
         "share_high": 0.4647766323024055
@@ -4154,7 +4456,13 @@
         "mean": 3.290893470790378,
         "sd": 1.2553728731686566,
         "scored_mean": 3.290893470790378,
-        "counts": { "1": 787, "2": 590, "3": 1620, "4": 1789, "5": 1034 },
+        "counts": {
+          "1": 787,
+          "2": 590,
+          "3": 1620,
+          "4": 1789,
+          "5": 1034
+        },
         "share_low": 0.2365979381443299,
         "share_mid": 0.27835051546391754,
         "share_high": 0.4850515463917526
@@ -4168,7 +4476,13 @@
         "mean": 3.2872852233676975,
         "sd": 1.2531218350509905,
         "scored_mean": 3.2872852233676975,
-        "counts": { "1": 791, "2": 572, "3": 1659, "4": 1770, "5": 1028 },
+        "counts": {
+          "1": 791,
+          "2": 572,
+          "3": 1659,
+          "4": 1770,
+          "5": 1028
+        },
         "share_low": 0.23419243986254296,
         "share_mid": 0.28505154639175256,
         "share_high": 0.4807560137457045
@@ -4182,7 +4496,13 @@
         "mean": 3.1695876288659792,
         "sd": 1.288014801656012,
         "scored_mean": 3.1695876288659792,
-        "counts": { "1": 917, "2": 689, "3": 1681, "4": 1556, "5": 977 },
+        "counts": {
+          "1": 917,
+          "2": 689,
+          "3": 1681,
+          "4": 1556,
+          "5": 977
+        },
         "share_low": 0.2759450171821306,
         "share_mid": 0.2888316151202749,
         "share_high": 0.4352233676975945
@@ -4196,7 +4516,13 @@
         "mean": 3.3984536082474226,
         "sd": 1.267529506731023,
         "scored_mean": 3.3984536082474226,
-        "counts": { "1": 749, "2": 499, "3": 1487, "4": 1854, "5": 1231 },
+        "counts": {
+          "1": 749,
+          "2": 499,
+          "3": 1487,
+          "4": 1854,
+          "5": 1231
+        },
         "share_low": 0.21443298969072164,
         "share_mid": 0.25549828178694156,
         "share_high": 0.5300687285223368
@@ -4210,7 +4536,13 @@
         "mean": 3.222508591065292,
         "sd": 1.2797987156037391,
         "scored_mean": 3.222508591065292,
-        "counts": { "1": 868, "2": 640, "3": 1659, "4": 1635, "5": 1018 },
+        "counts": {
+          "1": 868,
+          "2": 640,
+          "3": 1659,
+          "4": 1635,
+          "5": 1018
+        },
         "share_low": 0.259106529209622,
         "share_mid": 0.28505154639175256,
         "share_high": 0.4558419243986254
@@ -4224,7 +4556,13 @@
         "mean": 3.261683848797251,
         "sd": 1.26844226544481,
         "scored_mean": 3.261683848797251,
-        "counts": { "1": 823, "2": 600, "3": 1678, "4": 1669, "5": 1050 },
+        "counts": {
+          "1": 823,
+          "2": 600,
+          "3": 1678,
+          "4": 1669,
+          "5": 1050
+        },
         "share_low": 0.2445017182130584,
         "share_mid": 0.2883161512027491,
         "share_high": 0.46718213058419245
@@ -4238,7 +4576,13 @@
         "mean": 3.2853951890034363,
         "sd": 1.2768483625834408,
         "scored_mean": 3.2853951890034363,
-        "counts": { "1": 817, "2": 591, "3": 1634, "4": 1670, "5": 1108 },
+        "counts": {
+          "1": 817,
+          "2": 591,
+          "3": 1634,
+          "4": 1670,
+          "5": 1108
+        },
         "share_low": 0.24192439862542955,
         "share_mid": 0.28075601374570447,
         "share_high": 0.477319587628866
@@ -4252,7 +4596,13 @@
         "mean": 3.3073883161512025,
         "sd": 1.2699741004895855,
         "scored_mean": 3.3073883161512025,
-        "counts": { "1": 790, "2": 581, "3": 1621, "4": 1706, "5": 1122 },
+        "counts": {
+          "1": 790,
+          "2": 581,
+          "3": 1621,
+          "4": 1706,
+          "5": 1122
+        },
         "share_low": 0.23556701030927835,
         "share_mid": 0.27852233676975946,
         "share_high": 0.4859106529209622
@@ -4266,7 +4616,13 @@
         "mean": 3.3175257731958765,
         "sd": 1.268358052101338,
         "scored_mean": 3.3175257731958765,
-        "counts": { "1": 784, "2": 566, "3": 1620, "4": 1718, "5": 1132 },
+        "counts": {
+          "1": 784,
+          "2": 566,
+          "3": 1620,
+          "4": 1718,
+          "5": 1132
+        },
         "share_low": 0.23195876288659795,
         "share_mid": 0.27835051546391754,
         "share_high": 0.4896907216494845
@@ -4280,7 +4636,13 @@
         "mean": 3.2018900343642613,
         "sd": 1.2725896085040342,
         "scored_mean": 3.2018900343642613,
-        "counts": { "1": 856, "2": 673, "3": 1733, "4": 1556, "5": 1002 },
+        "counts": {
+          "1": 856,
+          "2": 673,
+          "3": 1733,
+          "4": 1556,
+          "5": 1002
+        },
         "share_low": 0.2627147766323024,
         "share_mid": 0.297766323024055,
         "share_high": 0.4395189003436426
@@ -4294,7 +4656,13 @@
         "mean": 3.1668384879725084,
         "sd": 1.2759086628735032,
         "scored_mean": 3.1668384879725084,
-        "counts": { "1": 881, "2": 725, "3": 1720, "4": 1530, "5": 964 },
+        "counts": {
+          "1": 881,
+          "2": 725,
+          "3": 1720,
+          "4": 1530,
+          "5": 964
+        },
         "share_low": 0.2759450171821306,
         "share_mid": 0.29553264604810997,
         "share_high": 0.4285223367697594
@@ -4308,7 +4676,13 @@
         "mean": 3.3125429553264607,
         "sd": 1.2572856496115847,
         "scored_mean": 3.3125429553264607,
-        "counts": { "1": 770, "2": 571, "3": 1642, "4": 1744, "5": 1093 },
+        "counts": {
+          "1": 770,
+          "2": 571,
+          "3": 1642,
+          "4": 1744,
+          "5": 1093
+        },
         "share_low": 0.2304123711340206,
         "share_mid": 0.28213058419243986,
         "share_high": 0.4874570446735395
@@ -4322,7 +4696,13 @@
         "mean": 3.2221649484536083,
         "sd": 1.2706950358543758,
         "scored_mean": 3.2221649484536083,
-        "counts": { "1": 852, "2": 637, "3": 1699, "4": 1630, "5": 1002 },
+        "counts": {
+          "1": 852,
+          "2": 637,
+          "3": 1699,
+          "4": 1630,
+          "5": 1002
+        },
         "share_low": 0.2558419243986254,
         "share_mid": 0.29192439862542957,
         "share_high": 0.452233676975945
@@ -4336,7 +4716,13 @@
         "mean": 3.1548109965635738,
         "sd": 1.2918715095809343,
         "scored_mean": 3.1548109965635738,
-        "counts": { "1": 931, "2": 725, "3": 1633, "4": 1574, "5": 957 },
+        "counts": {
+          "1": 931,
+          "2": 725,
+          "3": 1633,
+          "4": 1574,
+          "5": 957
+        },
         "share_low": 0.2845360824742268,
         "share_mid": 0.28058419243986255,
         "share_high": 0.43487972508591066
@@ -4350,7 +4736,13 @@
         "mean": 3.3080756013745702,
         "sd": 1.27870851017127,
         "scored_mean": 3.3080756013745702,
-        "counts": { "1": 812, "2": 560, "3": 1612, "4": 1695, "5": 1141 },
+        "counts": {
+          "1": 812,
+          "2": 560,
+          "3": 1612,
+          "4": 1695,
+          "5": 1141
+        },
         "share_low": 0.23573883161512027,
         "share_mid": 0.27697594501718215,
         "share_high": 0.4872852233676976
@@ -4367,13 +4759,13 @@
           "ci_high": 3.118855901238014
         },
         "without_flagged": {
-          "n": 4412,
-          "mean": 3.1069620731338774,
-          "sd": 1.2237895937083347,
-          "ci_low": 3.070841363004161,
-          "ci_high": 3.1430827832635937
+          "n": 5464,
+          "mean": 3.087176671547096,
+          "sd": 1.1811791742353899,
+          "ci_low": 3.055850684931398,
+          "ci_high": 3.118502658162794
         },
-        "shift": 0.018416826856671786
+        "shift": -0.0013685747301095397
       },
       {
         "scale": "Instructor",
@@ -4385,13 +4777,13 @@
           "ci_high": 3.2900075565754907
         },
         "without_flagged": {
-          "n": 4412,
-          "mean": 3.32298277425204,
-          "sd": 1.2199088226268175,
-          "ci_low": 3.286976606857477,
-          "ci_high": 3.358988941646603
+          "n": 5464,
+          "mean": 3.2870150073206443,
+          "sd": 1.1798888378725763,
+          "ci_low": 3.255723241643237,
+          "ci_high": 3.3183067729980515
         },
-        "shift": 0.06361851308365507
+        "shift": 0.027650746152259487
       }
     ],
     "highest": ["Q17", "Q22", "Q25"],
@@ -5018,12 +5410,12 @@
         "n_missing": 0
       }
     ],
-    "n_flagged_two_rules": 1408,
+    "n_flagged_two_rules": 356,
     "n_respondents": 5820,
     "n_same_answer": 2985,
     "min_group_size": 5,
     "highlights_sentence": "The highest-rated question is Q17 (“The Instructor arrived on time for classes.”) (mean 3.40 on a 1–5 scale); the lowest-rated is Q1 (“The semester course content, teaching method and evaluation system were provided at the start.”) (mean 2.93). Means are after reverse scoring, so higher always means more of what the scale measures.",
-    "shift_sentence": "Leaving out the 1,408 respondents flagged by two or more rules moves no scale mean by more than 0.06 points, so the averages do not depend on them.",
+    "shift_sentence": "Leaving out the 356 respondents flagged by two or more rules moves no scale mean by more than 0.03 points, so the averages do not depend on them.",
     "same_answer_sentence": "2,985 respondents (51.3%) gave the same answer to every question they answered; their ratings say nothing about individual questions."
   }
 }

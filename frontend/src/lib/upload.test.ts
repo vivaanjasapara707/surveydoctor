@@ -20,7 +20,7 @@ describe('checkFile', () => {
 
   it('refuses an empty file', () => {
     expect(checkFile(fileOfSize(0))).toBe(
-      'The file is empty. Choose the CSV file with your responses.',
+      'The file is empty. Choose the CSV or Excel file with your responses.',
     )
   })
 })

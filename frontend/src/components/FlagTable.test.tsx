@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { analyzeBfi } from '../test/fixtures'
+import { analyzeBfi, analyzeFeedback } from '../test/fixtures'
 import { FlagTable } from './FlagTable'
 
-const { flagged, n_flagged } = analyzeBfi.careless
+// The course-feedback sample: 5,127 flagged, of which the API sends the 200 ranked highest.
+const { flagged, n_flagged } = analyzeFeedback.careless
 
 const bodyRows = () => within(screen.getByRole('table')).getAllByRole('row').slice(1)
 const firstCells = () => bodyRows().map((row) => within(row).getByRole('rowheader').textContent)
@@ -15,8 +16,14 @@ describe('FlagTable', () => {
     expect(bodyRows()).toHaveLength(25)
     expect(firstCells()[0]).toBe(flagged[0].respondent)
     expect(
-      screen.getByText(/The 200 ranked highest of 686 flagged respondents/),
+      screen.getByText(/The 200 ranked highest of 5,127 flagged respondents/),
     ).toBeInTheDocument()
+  })
+
+  it('says when every flagged respondent is listed', () => {
+    const bfi = analyzeBfi.careless
+    render(<FlagTable rows={bfi.flagged} nFlagged={bfi.n_flagged} />)
+    expect(screen.getByText(/All 166 flagged respondents/)).toBeInTheDocument()
   })
 
   it('shows each reason for a flag on its own line', () => {
@@ -30,10 +37,10 @@ describe('FlagTable', () => {
   })
 
   it('filters by rule, with the number of respondents per rule in the list', () => {
-    const labels = Object.fromEntries(analyzeBfi.careless.rules.map((r) => [r.name, r.label]))
+    const labels = Object.fromEntries(analyzeFeedback.careless.rules.map((r) => [r.name, r.label]))
     render(<FlagTable rows={flagged} nFlagged={n_flagged} ruleLabels={labels} />)
     const longstring = flagged.filter((r) => r.rules.includes('longstring')).length
-    const chip = screen.getByRole('button', { name: `Longstring, ${longstring} in the list` })
+    const chip = screen.getByRole('button', { name: `Longstring ${longstring} in the list` })
     fireEvent.click(chip)
     expect(chip).toHaveAttribute('aria-pressed', 'true')
     expect(bodyRows()).toHaveLength(Math.min(longstring, 25))

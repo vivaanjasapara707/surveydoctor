@@ -24,9 +24,9 @@ export type LoadStatus =
   | { kind: 'error'; title: string; message: string }
 
 /** Problems we can see before sending the file: an empty file, or one over the API's limit.
- *  Everything else (encoding, Excel files, row limit) is checked by the API. */
+ *  Everything else (encoding, old .xls files, row limit) is checked by the API. */
 export function checkFile(file: File): string | null {
-  if (file.size === 0) return 'The file is empty. Choose the CSV file with your responses.'
+  if (file.size === 0) return 'The file is empty. Choose the CSV or Excel file with your responses.'
   if (file.size > MAX_UPLOAD_BYTES) {
     return `${TOO_LARGE_MESSAGE} (This file is ${formatBytes(file.size)}.)`
   }

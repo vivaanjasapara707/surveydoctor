@@ -23,6 +23,8 @@ import { labelsNeeded, type LabelChoice } from './lib/labels'
 import { candidateColumns, draftFromSchema, emptyDraft, type ScaleDraft } from './lib/scales'
 import type { StepId, StepState } from './lib/steps'
 import { checkFile, type LoadStatus, type UploadState } from './lib/upload'
+import { INFO_PAGES, infoPageFromHash, REPOSITORY, type InfoPageId } from './lib/infoPages'
+import { InfoPage } from './screens/InfoPages'
 import { Landing } from './screens/Landing'
 import { LabelMapping } from './screens/LabelMapping'
 import { ScaleBuilder } from './screens/ScaleBuilder'
@@ -63,14 +65,47 @@ export default function App() {
   const [resultSchema, setResultSchema] = useState<SurveySchema | null>(null)
   const [robustness, setRobustness] = useState<RobustnessResult | null>(null)
   const [robustnessStatus, setRobustnessStatus] = useState<LoadStatus>({ kind: 'idle' })
+  // The server's response limit (it depends on the hosting plan), once it has answered.
+  const [maxRows, setMaxRows] = useState<number | undefined>(undefined)
+  // Help, Privacy, Terms or Credits, shown over the flow (which keeps its state underneath).
+  const [info, setInfo] = useState<InfoPageId | null>(() => infoPageFromHash(window.location.hash))
+  const shownInfo = useRef<InfoPageId | null>(info)
   // Each request gets a number; the result of an older one that finishes late is ignored.
   const requestId = useRef(0)
   const shownScreen = useRef<Screen>(screen)
 
   // Wake the server while the visitor reads the landing page (it sleeps on the free plan).
   useEffect(() => {
-    getHealth().catch(() => undefined)
+    getHealth()
+      .then((health) => setMaxRows(health.max_rows))
+      .catch(() => undefined)
   }, [])
+
+  // The footer links change the address (#help, …); Back and Forward in the browser too.
+  useEffect(() => {
+    const onHashChange = () => {
+      const page = infoPageFromHash(window.location.hash)
+      if (page) setInfo(page)
+      else if (window.location.hash === '' || window.location.hash === '#') setInfo(null)
+      // Any other hash (such as #main from "Skip to content") leaves the page as it is.
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  // Opening or closing a page: start at the top and move focus to the heading shown.
+  useEffect(() => {
+    if (shownInfo.current === info) return
+    shownInfo.current = info
+    window.scrollTo(0, 0)
+    document.querySelector<HTMLElement>('main h1')?.focus()
+  }, [info])
+
+  function closeInfo() {
+    // Drop the #page from the address without reloading, so a refresh shows the flow.
+    window.history.pushState(null, '', window.location.pathname + window.location.search)
+    setInfo(null)
+  }
 
   // On each new screen, start at the top and move focus to its heading.
   useEffect(() => {
@@ -302,86 +337,97 @@ export default function App() {
       <header className="sticky top-0 z-20 border-b border-rule bg-paper">
         <div className="mx-auto flex max-w-wide flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-3 sm:px-6">
           <Logo />
-          {screen !== 'landing' && <StepBar states={steps} onSelect={selectStep} />}
+          {screen !== 'landing' && info === null && (
+            <StepBar states={steps} onSelect={selectStep} />
+          )}
         </div>
       </header>
 
       <main id="main" tabIndex={-1} className="w-full flex-1 focus:outline-none">
-        <ErrorBoundary key={screen} onReset={startOver}>
-          {screen === 'landing' && (
-            <Landing onSample={handleSample} onUpload={() => setScreen('upload')} />
-          )}
-          {screen !== 'landing' && (
-            <div
-              className={`mx-auto w-full px-4 py-8 sm:px-6 sm:py-10 ${
-                screen === 'results' || screen === 'robustness' ? 'max-w-wide' : 'max-w-page'
-              }`}
-            >
-              {screen === 'upload' && (
-                <Upload
-                  status={status}
-                  upload={upload}
-                  labelsNeeded={needLabels}
-                  onFile={handleFile}
-                  onSample={handleSample}
-                  onCheckLabels={() => setScreen('labels')}
-                  onContinue={() => goToScales()}
-                />
-              )}
-              {screen === 'labels' && upload && (
-                <LabelMapping
-                  labels={upload.inspect.labels}
-                  confirmed={labelChoice}
-                  onConfirm={confirmLabels}
-                  onEdit={() => {
-                    setLabelChoice(null)
-                    clearResults()
-                  }}
-                  onBack={() => setScreen('upload')}
-                />
-              )}
-              {screen === 'scales' && upload && draft && (
-                <ScaleBuilder
-                  columns={columns}
-                  questionText={upload.inspect.question_text}
-                  draft={draft}
-                  onChange={editDraft}
-                  labelMap={labelChoice?.labelMap ?? null}
-                  status={runStatus}
-                  isSample={upload.source === 'sample'}
-                  onRun={(schema) => void runChecks(schema)}
-                  onBack={() => setScreen(needLabels ? 'labels' : 'upload')}
-                  backLabel={needLabels ? 'Back to answer labels' : 'Back to upload'}
-                />
-              )}
-              {screen === 'results' && results && upload && resultSchema && (
-                <Suspense fallback={<p role="status">Loading the results…</p>}>
-                  <Results
-                    results={results}
-                    robustness={robustness}
-                    file={upload.file}
-                    schema={resultSchema}
-                    onChangeScales={() => setScreen('scales')}
-                    onCheckRobustness={() => setScreen('robustness')}
+        {info !== null && (
+          <div className="mx-auto w-full max-w-page px-4 py-8 sm:px-6 sm:py-10">
+            <InfoPage page={info} onClose={closeInfo} />
+          </div>
+        )}
+        {/* Hidden, not removed, while a page is open: the flow keeps everything on screen. */}
+        <div hidden={info !== null}>
+          <ErrorBoundary key={screen} onReset={startOver}>
+            {screen === 'landing' && (
+              <Landing onSample={handleSample} onUpload={() => setScreen('upload')} />
+            )}
+            {screen !== 'landing' && (
+              <div
+                className={`mx-auto w-full px-4 py-8 sm:px-6 sm:py-10 ${
+                  screen === 'results' || screen === 'robustness' ? 'max-w-wide' : 'max-w-page'
+                }`}
+              >
+                {screen === 'upload' && (
+                  <Upload
+                    status={status}
+                    upload={upload}
+                    labelsNeeded={needLabels}
+                    onFile={handleFile}
+                    onSample={handleSample}
+                    onCheckLabels={() => setScreen('labels')}
+                    onContinue={() => goToScales()}
+                    maxRows={maxRows}
                   />
-                </Suspense>
-              )}
-              {screen === 'robustness' && results && upload && resultSchema && (
-                <Suspense fallback={<p role="status">Loading…</p>}>
-                  <Robustness
-                    file={upload.file}
-                    schema={resultSchema}
+                )}
+                {screen === 'labels' && upload && (
+                  <LabelMapping
+                    labels={upload.inspect.labels}
+                    confirmed={labelChoice}
+                    onConfirm={confirmLabels}
+                    onEdit={() => {
+                      setLabelChoice(null)
+                      clearResults()
+                    }}
+                    onBack={() => setScreen('upload')}
+                  />
+                )}
+                {screen === 'scales' && upload && draft && (
+                  <ScaleBuilder
                     columns={columns}
-                    result={robustness}
-                    status={robustnessStatus}
-                    onRun={(analysis) => void runRobustness(analysis)}
-                    onBack={() => setScreen('results')}
+                    questionText={upload.inspect.question_text}
+                    draft={draft}
+                    onChange={editDraft}
+                    labelMap={labelChoice?.labelMap ?? null}
+                    status={runStatus}
+                    isSample={upload.source === 'sample'}
+                    onRun={(schema) => void runChecks(schema)}
+                    onBack={() => setScreen(needLabels ? 'labels' : 'upload')}
+                    backLabel={needLabels ? 'Back to answer labels' : 'Back to upload'}
                   />
-                </Suspense>
-              )}
-            </div>
-          )}
-        </ErrorBoundary>
+                )}
+                {screen === 'results' && results && upload && resultSchema && (
+                  <Suspense fallback={<p role="status">Loading the results…</p>}>
+                    <Results
+                      results={results}
+                      robustness={robustness}
+                      file={upload.file}
+                      schema={resultSchema}
+                      onChangeScales={() => setScreen('scales')}
+                      onCheckRobustness={() => setScreen('robustness')}
+                    />
+                  </Suspense>
+                )}
+                {screen === 'robustness' && results && upload && resultSchema && (
+                  <Suspense fallback={<p role="status">Loading…</p>}>
+                    <Robustness
+                      file={upload.file}
+                      schema={resultSchema}
+                      columns={columns}
+                      result={robustness}
+                      status={robustnessStatus}
+                      onRun={(analysis) => void runRobustness(analysis)}
+                      onBack={() => setScreen('results')}
+                    />
+                  </Suspense>
+                )}
+              </div>
+            )}
+          </ErrorBoundary>
+        </div>
       </main>
 
       <footer className="border-t border-rule bg-paper">
@@ -389,11 +435,26 @@ export default function App() {
           <p>
             Your data stays in this browser tab and is not stored. Refreshing the page clears it.
           </p>
-          {screen !== 'landing' && (
-            <Button variant="text" onClick={startOver}>
-              Start over
-            </Button>
-          )}
+          <nav aria-label="About SurveyDoctor" className="flex flex-wrap items-center gap-x-4">
+            {screen !== 'landing' && info === null && (
+              <Button variant="text" onClick={startOver}>
+                Start over
+              </Button>
+            )}
+            {(Object.keys(INFO_PAGES) as InfoPageId[]).map((page) => (
+              <a
+                key={page}
+                href={`#${page}`}
+                aria-current={info === page ? 'page' : undefined}
+                className="underline-offset-2 hover:text-ink hover:underline"
+              >
+                {page === 'help' ? 'Help' : INFO_PAGES[page]}
+              </a>
+            ))}
+            <a href={REPOSITORY} className="underline-offset-2 hover:text-ink hover:underline">
+              Source code
+            </a>
+          </nav>
         </div>
       </footer>
     </div>

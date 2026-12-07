@@ -118,7 +118,6 @@ export function FlagTable({ rows, nFlagged, pageSize = 25, ruleLabels = {} }: Fl
                 <button
                   type="button"
                   aria-pressed={on}
-                  aria-label={`${ruleLabels[name] ?? name}, ${ruleCount(name)} in the list`}
                   onClick={() =>
                     setSelected(on ? selected.filter((n) => n !== name) : [...selected, name])
                   }
@@ -129,8 +128,9 @@ export function FlagTable({ rows, nFlagged, pageSize = 25, ruleLabels = {} }: Fl
                   }`}
                 >
                   {on && <span aria-hidden="true">✓</span>}
-                  {ruleLabels[name] ?? name}
-                  <span className="tabular-nums text-graphite">{ruleCount(name)}</span>
+                  {ruleLabels[name] ?? name}{' '}
+                  <span className="tabular-nums text-graphite">{ruleCount(name)}</span>{' '}
+                  <span className="sr-only">in the list</span>
                 </button>
               </li>
             )

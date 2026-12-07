@@ -53,8 +53,8 @@ const CHECKS: { name: string; what: string; how: string; icon: ReactNode }[] = [
 
 const STEPS: { title: string; text: string; icon: ReactNode }[] = [
   {
-    title: 'Upload your CSV',
-    text: 'Export from Google Forms, Microsoft Forms or Excel. Columns with names or emails are left out automatically.',
+    title: 'Upload your responses',
+    text: 'A CSV or Excel file from Google Forms, Microsoft Forms or Excel. Columns with names or emails are left out automatically.',
     icon: <IconUpload />,
   },
   {
@@ -125,7 +125,8 @@ export function Landing({ onSample, onUpload }: LandingProps) {
               </button>
             </div>
             <p className="mt-4 text-table text-haze">
-              CSV of rating answers (1–5, “Strongly agree”, …) · up to 10 MB · nothing is stored
+              CSV or Excel file of rating answers (1–5, “Strongly agree”, …) · up to 10 MB · nothing
+              is stored
             </p>
             <p className="mt-3 text-table text-haze">
               Working with course or teacher feedback?{' '}
@@ -243,7 +244,7 @@ export function Landing({ onSample, onUpload }: LandingProps) {
         <div className={`${container} grid gap-10 py-14 sm:py-20 lg:grid-cols-[1fr_1fr]`}>
           <div>
             <SectionTitle id="export-heading" eyebrow="Before you start">
-              Getting a CSV file from your form
+              Getting the responses file from your form
             </SectionTitle>
             <div className="mt-8 grid gap-6 sm:grid-cols-2">
               <div>
@@ -269,9 +270,8 @@ export function Landing({ onSample, onUpload }: LandingProps) {
                     arrow and choose <strong className="text-ink">Download a copy</strong>.
                   </li>
                   <li>
-                    In Excel, save it as{' '}
-                    <strong className="text-ink">CSV UTF-8 (Comma delimited)</strong> and upload
-                    that file. Excel workbooks (.xlsx) are not accepted.
+                    Upload the downloaded Excel file (.xlsx) as it is. SurveyDoctor reads its first
+                    sheet.
                   </li>
                 </ol>
               </div>

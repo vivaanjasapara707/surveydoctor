@@ -4,8 +4,8 @@
     "n_respondents": 2800,
     "n_items": 25,
     "n_scales": 5,
-    "n_flagged": 686,
-    "n_flagged_two_rules": 72
+    "n_flagged": 166,
+    "n_flagged_two_rules": 9
   },
   "verdict": {
     "status": "review",
@@ -16,7 +16,7 @@
         "check": "careless",
         "label": "Careless responding",
         "status": "review",
-        "reason": "72 respondents were flagged by two or more rules."
+        "reason": "9 respondents were flagged by two or more rules."
       },
       {
         "check": "reliability",
@@ -210,13 +210,15 @@
     }
   ],
   "careless": {
-    "sentence": "686 of 2,800 respondents (24.5%) were flagged by at least one rule; 72 (2.6%) by two or more.",
+    "sentence": "166 of 2,800 respondents (5.9%) were flagged by at least one rule; 9 (0.3%) by two or more.",
     "rules": [
       {
         "name": "longstring",
         "label": "Longstring",
         "enabled": true,
-        "settings": { "share_of_items": 0.5 },
+        "settings": {
+          "share_of_items": 0.5
+        },
         "description": "13 or more identical answers in a row (50% of 25 questions)",
         "status": "applied",
         "count": 4
@@ -225,7 +227,9 @@
         "name": "mahalanobis",
         "label": "Mahalanobis distance",
         "enabled": true,
-        "settings": { "p_below": 0.001 },
+        "settings": {
+          "p_below": 0.001
+        },
         "description": "answer pattern unusual at p < 0.001",
         "status": "applied",
         "count": 84
@@ -234,17 +238,23 @@
         "name": "even_odd",
         "label": "Even-odd consistency",
         "enabled": true,
-        "settings": { "r_below": 0.3 },
-        "description": "correlation below 0.30",
+        "settings": {
+          "r_below": 0.3,
+          "certainty": 0.9
+        },
+        "description": "correlation clearly below 0.30 (90% sure, allowing for how many answers it rests on)",
         "status": "applied",
-        "count": 490
+        "count": 46
       },
       {
         "name": "psychsyn",
         "label": "Psychometric synonyms",
         "enabled": true,
-        "settings": { "r_below": 0.0 },
-        "description": "correlation below 0.00",
+        "settings": {
+          "r_below": 0.0,
+          "certainty": 0.9
+        },
+        "description": "correlation clearly below 0.00 (90% sure, allowing for how many answers it rests on)",
         "status": "not applied (the data has 1 item pair(s) correlating above 0.60, and at least 3 are needed)",
         "count": null
       },
@@ -252,16 +262,21 @@
         "name": "person_total",
         "label": "Person-total correlation",
         "enabled": true,
-        "settings": { "r_below": 0.0 },
-        "description": "correlation below 0.00",
+        "settings": {
+          "r_below": 0.0,
+          "certainty": 0.9
+        },
+        "description": "correlation clearly below 0.00 (90% sure, allowing for how many answers it rests on)",
         "status": "applied",
-        "count": 184
+        "count": 41
       },
       {
         "name": "seconds_per_item",
         "label": "Seconds per item",
         "enabled": true,
-        "settings": { "seconds_below": 2.0 },
+        "settings": {
+          "seconds_below": 2.0
+        },
         "description": "fewer than 2 seconds per question",
         "status": "not applied (no completion-time column)",
         "count": null
@@ -270,103 +285,17 @@
         "name": "attention_check",
         "label": "Attention checks",
         "enabled": true,
-        "settings": { "failures_at_least": 1.0 },
+        "settings": {
+          "failures_at_least": 1.0
+        },
         "description": "1 or more attention checks answered other than instructed",
         "status": "not applied (no attention checks declared)",
         "count": null
       }
     ],
-    "n_flagged": 686,
-    "n_shown": 200,
+    "n_flagged": 166,
+    "n_shown": 166,
     "flagged": [
-      {
-        "respondent": "62022",
-        "csv_row": 187,
-        "n_rules": 3,
-        "composite": 0.8761646416333216,
-        "rules": ["mahalanobis", "even_odd", "person_total"],
-        "reasons": "Mahalanobis D² 63.2, p < 0.001 (threshold p < 0.001); Even-odd r = 0.27 (threshold < 0.30); Person-total r = -0.06 (threshold < 0.00)"
-      },
-      {
-        "respondent": "64438",
-        "csv_row": 1331,
-        "n_rules": 3,
-        "composite": 0.829275024851939,
-        "rules": ["mahalanobis", "even_odd", "person_total"],
-        "reasons": "Mahalanobis D² 58.0, p < 0.001 (threshold p < 0.001); Even-odd r = -0.31 (threshold < 0.30); Person-total r = -0.09 (threshold < 0.00)"
-      },
-      {
-        "respondent": "67184",
-        "csv_row": 2610,
-        "n_rules": 3,
-        "composite": 0.7616120305140864,
-        "rules": ["mahalanobis", "even_odd", "person_total"],
-        "reasons": "Mahalanobis D² 56.1, p < 0.001 (threshold p < 0.001); Even-odd r = -0.54 (threshold < 0.30); Person-total r = -0.18 (threshold < 0.00)"
-      },
-      {
-        "respondent": "66065",
-        "csv_row": 2088,
-        "n_rules": 3,
-        "composite": 0.7556306015018717,
-        "rules": ["mahalanobis", "even_odd", "person_total"],
-        "reasons": "Mahalanobis D² 64.3, p < 0.001 (threshold p < 0.001); Even-odd r = -0.26 (threshold < 0.30); Person-total r = -0.13 (threshold < 0.00)"
-      },
-      {
-        "respondent": "64962",
-        "csv_row": 1561,
-        "n_rules": 2,
-        "composite": 0.9526250046050145,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 62.4, p < 0.001 (threshold p < 0.001); Even-odd r = -0.17 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65747",
-        "csv_row": 1943,
-        "n_rules": 2,
-        "composite": 0.9147975632339129,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = 0.17 (threshold < 0.30); Person-total r = -0.23 (threshold < 0.00)"
-      },
-      {
-        "respondent": "63467",
-        "csv_row": 868,
-        "n_rules": 2,
-        "composite": 0.9103896522356969,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 106.3, p < 0.001 (threshold p < 0.001); Even-odd r = -0.17 (threshold < 0.30)"
-      },
-      {
-        "respondent": "62181",
-        "csv_row": 264,
-        "n_rules": 2,
-        "composite": 0.9008781623465547,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 75.4, p < 0.001 (threshold p < 0.001); Even-odd r = -0.14 (threshold < 0.30)"
-      },
-      {
-        "respondent": "62731",
-        "csv_row": 540,
-        "n_rules": 2,
-        "composite": 0.8953319257498894,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = -0.73 (threshold < 0.30); Person-total r = -0.14 (threshold < 0.00)"
-      },
-      {
-        "respondent": "62787",
-        "csv_row": 566,
-        "n_rules": 2,
-        "composite": 0.8818490515337554,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 56.0, p < 0.001 (threshold p < 0.001); Even-odd r = -0.29 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65170",
-        "csv_row": 1651,
-        "n_rules": 2,
-        "composite": 0.8728994397845902,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 73.2, p < 0.001 (threshold p < 0.001); Even-odd r = -0.45 (threshold < 0.30)"
-      },
       {
         "respondent": "64642",
         "csv_row": 1431,
@@ -389,111 +318,7 @@
         "n_rules": 2,
         "composite": 0.8605729708348236,
         "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 90.7, p < 0.001 (threshold p < 0.001); Even-odd r = -0.61 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65687",
-        "csv_row": 1907,
-        "n_rules": 2,
-        "composite": 0.8597453482871992,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = 0.16 (threshold < 0.30); Person-total r = -0.03 (threshold < 0.00)"
-      },
-      {
-        "respondent": "65101",
-        "csv_row": 1623,
-        "n_rules": 2,
-        "composite": 0.8499987807290708,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = -0.87 (threshold < 0.30); Person-total r = -0.05 (threshold < 0.00)"
-      },
-      {
-        "respondent": "63040",
-        "csv_row": 684,
-        "n_rules": 2,
-        "composite": 0.8477332935330555,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = 0.14 (threshold < 0.30); Person-total r = -0.02 (threshold < 0.00)"
-      },
-      {
-        "respondent": "64557",
-        "csv_row": 1392,
-        "n_rules": 2,
-        "composite": 0.8335567555780121,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = -0.13 (threshold < 0.30); Person-total r = -0.14 (threshold < 0.00)"
-      },
-      {
-        "respondent": "64192",
-        "csv_row": 1214,
-        "n_rules": 2,
-        "composite": 0.8322525210431224,
-        "rules": ["mahalanobis", "person_total"],
-        "reasons": "Mahalanobis D² 76.9, p < 0.001 (threshold p < 0.001); Person-total r = -0.16 (threshold < 0.00)"
-      },
-      {
-        "respondent": "65995",
-        "csv_row": 2054,
-        "n_rules": 2,
-        "composite": 0.8307647560621431,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = 0.17 (threshold < 0.30); Person-total r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "67146",
-        "csv_row": 2594,
-        "n_rules": 2,
-        "composite": 0.8229856456501685,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 55.7, p < 0.001 (threshold p < 0.001); Even-odd r = -0.43 (threshold < 0.30)"
-      },
-      {
-        "respondent": "63839",
-        "csv_row": 1049,
-        "n_rules": 2,
-        "composite": 0.8138771953190042,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = -0.01 (threshold < 0.30); Person-total r = -0.10 (threshold < 0.00)"
-      },
-      {
-        "respondent": "66283",
-        "csv_row": 2189,
-        "n_rules": 2,
-        "composite": 0.8067379337862158,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 62.7, p < 0.001 (threshold p < 0.001); Even-odd r = -0.16 (threshold < 0.30)"
-      },
-      {
-        "respondent": "64724",
-        "csv_row": 1468,
-        "n_rules": 2,
-        "composite": 0.7964034613257117,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 72.5, p < 0.001 (threshold p < 0.001); Even-odd r = 0.07 (threshold < 0.30)"
-      },
-      {
-        "respondent": "63763",
-        "csv_row": 1008,
-        "n_rules": 2,
-        "composite": 0.795426942994856,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 82.7, p < 0.001 (threshold p < 0.001); Even-odd r = 0.02 (threshold < 0.30)"
-      },
-      {
-        "respondent": "67480",
-        "csv_row": 2756,
-        "n_rules": 2,
-        "composite": 0.792392635214433,
-        "rules": ["mahalanobis", "person_total"],
-        "reasons": "Mahalanobis D² 63.9, p < 0.001 (threshold p < 0.001); Person-total r = -0.18 (threshold < 0.00)"
-      },
-      {
-        "respondent": "63862",
-        "csv_row": 1059,
-        "n_rules": 2,
-        "composite": 0.789723339036912,
-        "rules": ["mahalanobis", "person_total"],
-        "reasons": "Mahalanobis D² 57.8, p < 0.001 (threshold p < 0.001); Person-total r = -0.09 (threshold < 0.00)"
+        "reasons": "Mahalanobis D² 90.7, p < 0.001 (threshold p < 0.001); Even-odd r = -0.61 across 5 scales (90% upper bound 0.19, threshold < 0.30)"
       },
       {
         "respondent": "64341",
@@ -501,47 +326,7 @@
         "n_rules": 2,
         "composite": 0.789662049436739,
         "rules": ["mahalanobis", "person_total"],
-        "reasons": "Mahalanobis D² 80.3, p < 0.001 (threshold p < 0.001); Person-total r = -0.31 (threshold < 0.00)"
-      },
-      {
-        "respondent": "64689",
-        "csv_row": 1453,
-        "n_rules": 2,
-        "composite": 0.789132389791659,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = 0.23 (threshold < 0.30); Person-total r = -0.38 (threshold < 0.00)"
-      },
-      {
-        "respondent": "65743",
-        "csv_row": 1939,
-        "n_rules": 2,
-        "composite": 0.7882663573149579,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 54.3, p < 0.001 (threshold p < 0.001); Even-odd r = 0.15 (threshold < 0.30)"
-      },
-      {
-        "respondent": "64718",
-        "csv_row": 1466,
-        "n_rules": 2,
-        "composite": 0.7855359599379599,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = 0.22 (threshold < 0.30); Person-total r = -0.24 (threshold < 0.00)"
-      },
-      {
-        "respondent": "62551",
-        "csv_row": 449,
-        "n_rules": 2,
-        "composite": 0.7834576291063553,
-        "rules": ["mahalanobis", "person_total"],
-        "reasons": "Mahalanobis D² 57.8, p < 0.001 (threshold p < 0.001); Person-total r = -0.20 (threshold < 0.00)"
-      },
-      {
-        "respondent": "62599",
-        "csv_row": 470,
-        "n_rules": 2,
-        "composite": 0.7798668662413797,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 67.7, p < 0.001 (threshold p < 0.001); Even-odd r = 0.19 (threshold < 0.30)"
+        "reasons": "Mahalanobis D² 80.3, p < 0.001 (threshold p < 0.001); Person-total r = -0.31 across 25 questions (90% upper bound -0.04, threshold < 0.00)"
       },
       {
         "respondent": "64378",
@@ -549,87 +334,15 @@
         "n_rules": 2,
         "composite": 0.7795402996554757,
         "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 55.0, p < 0.001 (threshold p < 0.001); Even-odd r = -0.69 (threshold < 0.30)"
+        "reasons": "Mahalanobis D² 55.0, p < 0.001 (threshold p < 0.001); Even-odd r = -0.69 across 5 scales (90% upper bound 0.06, threshold < 0.30)"
       },
       {
-        "respondent": "67156",
-        "csv_row": 2600,
+        "respondent": "67184",
+        "csv_row": 2610,
         "n_rules": 2,
-        "composite": 0.7781925935169014,
+        "composite": 0.7616120305140864,
         "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 52.7, p < 0.001 (threshold p < 0.001); Even-odd r = 0.16 (threshold < 0.30)"
-      },
-      {
-        "respondent": "64844",
-        "csv_row": 1512,
-        "n_rules": 2,
-        "composite": 0.7781494450527393,
-        "rules": ["mahalanobis", "person_total"],
-        "reasons": "Mahalanobis D² 60.2, p < 0.001 (threshold p < 0.001); Person-total r = -0.07 (threshold < 0.00)"
-      },
-      {
-        "respondent": "64021",
-        "csv_row": 1139,
-        "n_rules": 2,
-        "composite": 0.7775827687875461,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 61.3, p < 0.001 (threshold p < 0.001); Even-odd r = 0.16 (threshold < 0.30)"
-      },
-      {
-        "respondent": "66997",
-        "csv_row": 2523,
-        "n_rules": 2,
-        "composite": 0.7773025914146986,
-        "rules": ["mahalanobis", "person_total"],
-        "reasons": "Mahalanobis D² 53.9, p < 0.001 (threshold p < 0.001); Person-total r = -0.21 (threshold < 0.00)"
-      },
-      {
-        "respondent": "65727",
-        "csv_row": 1930,
-        "n_rules": 2,
-        "composite": 0.7727547213288031,
-        "rules": ["mahalanobis", "person_total"],
-        "reasons": "Mahalanobis D² 55.1, p < 0.001 (threshold p < 0.001); Person-total r = -0.24 (threshold < 0.00)"
-      },
-      {
-        "respondent": "62984",
-        "csv_row": 660,
-        "n_rules": 2,
-        "composite": 0.7625890457471783,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 55.7, p < 0.001 (threshold p < 0.001); Even-odd r = 0.11 (threshold < 0.30)"
-      },
-      {
-        "respondent": "63200",
-        "csv_row": 756,
-        "n_rules": 2,
-        "composite": 0.7597570812342662,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 59.5, p < 0.001 (threshold p < 0.001); Even-odd r = 0.18 (threshold < 0.30)"
-      },
-      {
-        "respondent": "63104",
-        "csv_row": 715,
-        "n_rules": 2,
-        "composite": 0.7595047372821472,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = 0.17 (threshold < 0.30); Person-total r = -0.001 (threshold < 0.00)"
-      },
-      {
-        "respondent": "62216",
-        "csv_row": 284,
-        "n_rules": 2,
-        "composite": 0.7572541793799288,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = -0.79 (threshold < 0.30); Person-total r = -0.15 (threshold < 0.00)"
-      },
-      {
-        "respondent": "63271",
-        "csv_row": 780,
-        "n_rules": 2,
-        "composite": 0.7507382918351941,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = -0.44 (threshold < 0.30); Person-total r = -0.12 (threshold < 0.00)"
+        "reasons": "Mahalanobis D² 56.1, p < 0.001 (threshold p < 0.001); Even-odd r = -0.54 across 5 scales (90% upper bound 0.29, threshold < 0.30)"
       },
       {
         "respondent": "67510",
@@ -637,39 +350,7 @@
         "n_rules": 2,
         "composite": 0.7486341305696715,
         "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 68.3, p < 0.001 (threshold p < 0.001); Even-odd r = -0.85 (threshold < 0.30)"
-      },
-      {
-        "respondent": "64969",
-        "csv_row": 1565,
-        "n_rules": 2,
-        "composite": 0.740430797450213,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 53.6, p < 0.001 (threshold p < 0.001); Even-odd r = -0.29 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65439",
-        "csv_row": 1786,
-        "n_rules": 2,
-        "composite": 0.7368801176520609,
-        "rules": ["mahalanobis", "person_total"],
-        "reasons": "Mahalanobis D² 85.9, p < 0.001 (threshold p < 0.001); Person-total r = -0.18 (threshold < 0.00)"
-      },
-      {
-        "respondent": "61685",
-        "csv_row": 37,
-        "n_rules": 2,
-        "composite": 0.7287806867102393,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = 0.12 (threshold < 0.30); Person-total r = -0.28 (threshold < 0.00)"
-      },
-      {
-        "respondent": "64266",
-        "csv_row": 1243,
-        "n_rules": 2,
-        "composite": 0.7279112135553125,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 53.7, p < 0.001 (threshold p < 0.001); Even-odd r = 0.27 (threshold < 0.30)"
+        "reasons": "Mahalanobis D² 68.3, p < 0.001 (threshold p < 0.001); Even-odd r = -0.85 across 5 scales (90% upper bound -0.32, threshold < 0.30)"
       },
       {
         "respondent": "63406",
@@ -677,63 +358,7 @@
         "n_rules": 2,
         "composite": 0.7270169492014499,
         "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 77.9, p < 0.001 (threshold p < 0.001); Even-odd r = -0.68 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65049",
-        "csv_row": 1595,
-        "n_rules": 2,
-        "composite": 0.7257392685119722,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = 0.25 (threshold < 0.30); Person-total r = -0.15 (threshold < 0.00)"
-      },
-      {
-        "respondent": "63955",
-        "csv_row": 1102,
-        "n_rules": 2,
-        "composite": 0.7222563332548537,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = -0.47 (threshold < 0.30); Person-total r = -0.13 (threshold < 0.00)"
-      },
-      {
-        "respondent": "64459",
-        "csv_row": 1339,
-        "n_rules": 2,
-        "composite": 0.7192610233684895,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = 0.20 (threshold < 0.30); Person-total r = -0.14 (threshold < 0.00)"
-      },
-      {
-        "respondent": "64693",
-        "csv_row": 1454,
-        "n_rules": 2,
-        "composite": 0.7180358638563645,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = 0.000 (threshold < 0.30); Person-total r = -0.31 (threshold < 0.00)"
-      },
-      {
-        "respondent": "62001",
-        "csv_row": 177,
-        "n_rules": 2,
-        "composite": 0.7156107325457841,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = 0.09 (threshold < 0.30); Person-total r = -0.08 (threshold < 0.00)"
-      },
-      {
-        "respondent": "65273",
-        "csv_row": 1703,
-        "n_rules": 2,
-        "composite": 0.7066732276703116,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = -0.13 (threshold < 0.30); Person-total r = -0.25 (threshold < 0.00)"
-      },
-      {
-        "respondent": "67356",
-        "csv_row": 2695,
-        "n_rules": 2,
-        "composite": 0.7060071115405473,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 58.1, p < 0.001 (threshold p < 0.001); Even-odd r = 0.25 (threshold < 0.30)"
+        "reasons": "Mahalanobis D² 77.9, p < 0.001 (threshold p < 0.001); Even-odd r = -0.68 across 5 scales (90% upper bound 0.09, threshold < 0.30)"
       },
       {
         "respondent": "63324",
@@ -741,151 +366,23 @@
         "n_rules": 2,
         "composite": 0.7044322964233702,
         "rules": ["mahalanobis", "person_total"],
-        "reasons": "Mahalanobis D² 52.8, p < 0.001 (threshold p < 0.001); Person-total r = -0.70 (threshold < 0.00)"
+        "reasons": "Mahalanobis D² 52.8, p < 0.001 (threshold p < 0.001); Person-total r = -0.70 across 25 questions (90% upper bound -0.54, threshold < 0.00)"
       },
       {
-        "respondent": "61865",
-        "csv_row": 117,
-        "n_rules": 2,
-        "composite": 0.7027091313087133,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = -0.10 (threshold < 0.30); Person-total r = -0.58 (threshold < 0.00)"
-      },
-      {
-        "respondent": "61629",
-        "csv_row": 9,
-        "n_rules": 2,
-        "composite": 0.693084507202402,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = 0.25 (threshold < 0.30); Person-total r = -0.20 (threshold < 0.00)"
-      },
-      {
-        "respondent": "65401",
-        "csv_row": 1762,
-        "n_rules": 2,
-        "composite": 0.6890236169586117,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 53.3, p < 0.001 (threshold p < 0.001); Even-odd r = 0.28 (threshold < 0.30)"
-      },
-      {
-        "respondent": "63609",
-        "csv_row": 936,
-        "n_rules": 2,
-        "composite": 0.6837619550380551,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = 0.04 (threshold < 0.30); Person-total r = -0.11 (threshold < 0.00)"
-      },
-      {
-        "respondent": "64946",
-        "csv_row": 1552,
-        "n_rules": 2,
-        "composite": 0.6820441894826166,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = -0.85 (threshold < 0.30); Person-total r = -0.02 (threshold < 0.00)"
-      },
-      {
-        "respondent": "66064",
-        "csv_row": 2087,
-        "n_rules": 2,
-        "composite": 0.6809598556888885,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 61.3, p < 0.001 (threshold p < 0.001); Even-odd r = 0.04 (threshold < 0.30)"
-      },
-      {
-        "respondent": "63677",
-        "csv_row": 964,
-        "n_rules": 2,
-        "composite": 0.673137066611849,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 54.8, p < 0.001 (threshold p < 0.001); Even-odd r = 0.26 (threshold < 0.30)"
-      },
-      {
-        "respondent": "66173",
-        "csv_row": 2142,
-        "n_rules": 2,
-        "composite": 0.6630548708037023,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 54.5, p < 0.001 (threshold p < 0.001); Even-odd r = 0.11 (threshold < 0.30)"
-      },
-      {
-        "respondent": "61702",
-        "csv_row": 48,
-        "n_rules": 2,
-        "composite": 0.6538676480861327,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = -0.84 (threshold < 0.30); Person-total r = -0.11 (threshold < 0.00)"
-      },
-      {
-        "respondent": "64839",
-        "csv_row": 1509,
-        "n_rules": 2,
-        "composite": 0.6529795706778714,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 63.7, p < 0.001 (threshold p < 0.001); Even-odd r = 0.04 (threshold < 0.30)"
-      },
-      {
-        "respondent": "64562",
-        "csv_row": 1393,
-        "n_rules": 2,
-        "composite": 0.6500324762290468,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = -0.06 (threshold < 0.30); Person-total r = -0.10 (threshold < 0.00)"
-      },
-      {
-        "respondent": "61913",
-        "csv_row": 135,
-        "n_rules": 2,
-        "composite": 0.644482803526842,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = -0.14 (threshold < 0.30); Person-total r = -0.05 (threshold < 0.00)"
-      },
-      {
-        "respondent": "61748",
-        "csv_row": 62,
-        "n_rules": 2,
-        "composite": 0.6427023664831392,
-        "rules": ["even_odd", "person_total"],
-        "reasons": "Even-odd r = 0.12 (threshold < 0.30); Person-total r = -0.13 (threshold < 0.00)"
-      },
-      {
-        "respondent": "64982",
-        "csv_row": 1573,
-        "n_rules": 2,
-        "composite": 0.6397894807698,
-        "rules": ["mahalanobis", "even_odd"],
-        "reasons": "Mahalanobis D² 56.3, p < 0.001 (threshold p < 0.001); Even-odd r = 0.21 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65816",
-        "csv_row": 1965,
+        "respondent": "64962",
+        "csv_row": 1561,
         "n_rules": 1,
-        "composite": 0.9282226031266564,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.01 (threshold < 0.30)"
+        "composite": 0.9526250046050145,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 62.4, p < 0.001 (threshold p < 0.001)"
       },
       {
-        "respondent": "64264",
-        "csv_row": 1242,
+        "respondent": "63467",
+        "csv_row": 868,
         "n_rules": 1,
-        "composite": 0.9244364392398178,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.17 (threshold < 0.30)"
-      },
-      {
-        "respondent": "67413",
-        "csv_row": 2725,
-        "n_rules": 1,
-        "composite": 0.9177232469660597,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.07 (threshold < 0.30)"
-      },
-      {
-        "respondent": "64032",
-        "csv_row": 1146,
-        "n_rules": 1,
-        "composite": 0.9161357745898124,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.13 (threshold < 0.00)"
+        "composite": 0.9103896522356969,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 106.3, p < 0.001 (threshold p < 0.001)"
       },
       {
         "respondent": "65511",
@@ -893,79 +390,47 @@
         "n_rules": 1,
         "composite": 0.902926566708622,
         "rules": ["person_total"],
-        "reasons": "Person-total r = -0.28 (threshold < 0.00)"
+        "reasons": "Person-total r = -0.28 across 25 questions (90% upper bound -0.02, threshold < 0.00)"
       },
       {
-        "respondent": "63278",
-        "csv_row": 782,
+        "respondent": "62181",
+        "csv_row": 264,
         "n_rules": 1,
-        "composite": 0.8970815800661525,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.42 (threshold < 0.30)"
+        "composite": 0.9008781623465547,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 75.4, p < 0.001 (threshold p < 0.001)"
       },
       {
-        "respondent": "63518",
-        "csv_row": 895,
+        "respondent": "62731",
+        "csv_row": 540,
         "n_rules": 1,
-        "composite": 0.8878231712185978,
+        "composite": 0.8953319257498894,
         "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.30 (threshold < 0.30)"
+        "reasons": "Even-odd r = -0.73 across 5 scales (90% upper bound -0.02, threshold < 0.30)"
       },
       {
-        "respondent": "62816",
-        "csv_row": 581,
+        "respondent": "62787",
+        "csv_row": 566,
         "n_rules": 1,
-        "composite": 0.883431155587504,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.31 (threshold < 0.30)"
+        "composite": 0.8818490515337554,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 56.0, p < 0.001 (threshold p < 0.001)"
       },
       {
-        "respondent": "64250",
-        "csv_row": 1236,
+        "respondent": "62022",
+        "csv_row": 187,
         "n_rules": 1,
-        "composite": 0.8830568358600221,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.31 (threshold < 0.30)"
+        "composite": 0.8761646416333216,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 63.2, p < 0.001 (threshold p < 0.001)"
       },
       {
-        "respondent": "63985",
-        "csv_row": 1120,
+        "respondent": "65170",
+        "csv_row": 1651,
         "n_rules": 1,
-        "composite": 0.8793128201073174,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.52 (threshold < 0.30)"
-      },
-      {
-        "respondent": "63582",
-        "csv_row": 922,
-        "n_rules": 1,
-        "composite": 0.873578047400262,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.20 (threshold < 0.30)"
-      },
-      {
-        "respondent": "63404",
-        "csv_row": 835,
-        "n_rules": 1,
-        "composite": 0.8677365614151459,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.000 (threshold < 0.30)"
-      },
-      {
-        "respondent": "63963",
-        "csv_row": 1109,
-        "n_rules": 1,
-        "composite": 0.8645458706447403,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.08 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65164",
-        "csv_row": 1647,
-        "n_rules": 1,
-        "composite": 0.8632151816827341,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.10 (threshold < 0.30)"
+        "composite": 0.8728994397845902,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 73.2, p < 0.001 (threshold p < 0.001)"
       },
       {
         "respondent": "67462",
@@ -976,28 +441,12 @@
         "reasons": "Mahalanobis D² 66.9, p < 0.001 (threshold p < 0.001)"
       },
       {
-        "respondent": "67116",
-        "csv_row": 2579,
-        "n_rules": 1,
-        "composite": 0.8590112447429872,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.12 (threshold < 0.30)"
-      },
-      {
-        "respondent": "64712",
-        "csv_row": 1462,
-        "n_rules": 1,
-        "composite": 0.8583949131771582,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.09 (threshold < 0.30)"
-      },
-      {
         "respondent": "63742",
         "csv_row": 997,
         "n_rules": 1,
         "composite": 0.8566040001354855,
         "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.62 (threshold < 0.30)"
+        "reasons": "Even-odd r = -0.62 across 5 scales (90% upper bound 0.18, threshold < 0.30)"
       },
       {
         "respondent": "65421",
@@ -1005,7 +454,7 @@
         "n_rules": 1,
         "composite": 0.8557113283004043,
         "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.79 (threshold < 0.30)"
+        "reasons": "Even-odd r = -0.79 across 5 scales (90% upper bound -0.16, threshold < 0.30)"
       },
       {
         "respondent": "67288",
@@ -1016,20 +465,12 @@
         "reasons": "Mahalanobis D² 81.4, p < 0.001 (threshold p < 0.001)"
       },
       {
-        "respondent": "66575",
-        "csv_row": 2325,
+        "respondent": "65101",
+        "csv_row": 1623,
         "n_rules": 1,
-        "composite": 0.8520358215742334,
+        "composite": 0.8499987807290708,
         "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.06 (threshold < 0.30)"
-      },
-      {
-        "respondent": "61713",
-        "csv_row": 50,
-        "n_rules": 1,
-        "composite": 0.8507224558952446,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.09 (threshold < 0.30)"
+        "reasons": "Even-odd r = -0.87 across 5 scales (90% upper bound -0.39, threshold < 0.30)"
       },
       {
         "respondent": "66475",
@@ -1037,31 +478,7 @@
         "n_rules": 1,
         "composite": 0.8482056664810037,
         "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.55 (threshold < 0.30)"
-      },
-      {
-        "respondent": "62719",
-        "csv_row": 534,
-        "n_rules": 1,
-        "composite": 0.8468697242462961,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.08 (threshold < 0.30)"
-      },
-      {
-        "respondent": "62505",
-        "csv_row": 422,
-        "n_rules": 1,
-        "composite": 0.8441010231193107,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.26 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65256",
-        "csv_row": 1694,
-        "n_rules": 1,
-        "composite": 0.843802707598238,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.000 (threshold < 0.30)"
+        "reasons": "Even-odd r = -0.55 across 5 scales (90% upper bound 0.28, threshold < 0.30)"
       },
       {
         "respondent": "62611",
@@ -1069,55 +486,15 @@
         "n_rules": 1,
         "composite": 0.8385881061897793,
         "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.91 (threshold < 0.30)"
+        "reasons": "Even-odd r = -0.91 across 5 scales (90% upper bound -0.54, threshold < 0.30)"
       },
       {
-        "respondent": "67465",
-        "csv_row": 2752,
+        "respondent": "64192",
+        "csv_row": 1214,
         "n_rules": 1,
-        "composite": 0.8367168499689266,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.22 (threshold < 0.00)"
-      },
-      {
-        "respondent": "62708",
-        "csv_row": 527,
-        "n_rules": 1,
-        "composite": 0.8364174559373193,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.51 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65618",
-        "csv_row": 1874,
-        "n_rules": 1,
-        "composite": 0.8359358435924084,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.27 (threshold < 0.30)"
-      },
-      {
-        "respondent": "62282",
-        "csv_row": 316,
-        "n_rules": 1,
-        "composite": 0.8336741456914716,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.44 (threshold < 0.30)"
-      },
-      {
-        "respondent": "63807",
-        "csv_row": 1028,
-        "n_rules": 1,
-        "composite": 0.8325651869707011,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.08 (threshold < 0.30)"
-      },
-      {
-        "respondent": "61630",
-        "csv_row": 10,
-        "n_rules": 1,
-        "composite": 0.8323600749186723,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.43 (threshold < 0.30)"
+        "composite": 0.8322525210431224,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 76.9, p < 0.001 (threshold p < 0.001)"
       },
       {
         "respondent": "62350",
@@ -1125,39 +502,15 @@
         "n_rules": 1,
         "composite": 0.8319827857013185,
         "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.89 (threshold < 0.30)"
+        "reasons": "Even-odd r = -0.89 across 5 scales (90% upper bound -0.49, threshold < 0.30)"
       },
       {
-        "respondent": "62179",
-        "csv_row": 262,
+        "respondent": "64438",
+        "csv_row": 1331,
         "n_rules": 1,
-        "composite": 0.8304139478682594,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.09 (threshold < 0.00)"
-      },
-      {
-        "respondent": "66114",
-        "csv_row": 2113,
-        "n_rules": 1,
-        "composite": 0.8295749937862464,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.04 (threshold < 0.30)"
-      },
-      {
-        "respondent": "64725",
-        "csv_row": 1469,
-        "n_rules": 1,
-        "composite": 0.829107095295692,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.00 (threshold < 0.30)"
-      },
-      {
-        "respondent": "67403",
-        "csv_row": 2722,
-        "n_rules": 1,
-        "composite": 0.8246779722228911,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.04 (threshold < 0.00)"
+        "composite": 0.829275024851939,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 58.0, p < 0.001 (threshold p < 0.001)"
       },
       {
         "respondent": "67168",
@@ -1165,71 +518,15 @@
         "n_rules": 1,
         "composite": 0.824401080804066,
         "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.60 (threshold < 0.30)"
+        "reasons": "Even-odd r = -0.60 across 5 scales (90% upper bound 0.21, threshold < 0.30)"
       },
       {
-        "respondent": "66138",
-        "csv_row": 2125,
+        "respondent": "67146",
+        "csv_row": 2594,
         "n_rules": 1,
-        "composite": 0.8218554180106591,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.22 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65041",
-        "csv_row": 1591,
-        "n_rules": 1,
-        "composite": 0.8208342104669688,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.29 (threshold < 0.30)"
-      },
-      {
-        "respondent": "64368",
-        "csv_row": 1294,
-        "n_rules": 1,
-        "composite": 0.8152881797443232,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.51 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65710",
-        "csv_row": 1921,
-        "n_rules": 1,
-        "composite": 0.8149834382528083,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.02 (threshold < 0.00)"
-      },
-      {
-        "respondent": "64216",
-        "csv_row": 1222,
-        "n_rules": 1,
-        "composite": 0.8144658651182182,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.07 (threshold < 0.30)"
-      },
-      {
-        "respondent": "62201",
-        "csv_row": 272,
-        "n_rules": 1,
-        "composite": 0.8138765653706038,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.04 (threshold < 0.30)"
-      },
-      {
-        "respondent": "62380",
-        "csv_row": 370,
-        "n_rules": 1,
-        "composite": 0.810984217330689,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.08 (threshold < 0.00)"
-      },
-      {
-        "respondent": "64347",
-        "csv_row": 1286,
-        "n_rules": 1,
-        "composite": 0.8103594404086254,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.30 (threshold < 0.30)"
+        "composite": 0.8229856456501685,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 55.7, p < 0.001 (threshold p < 0.001)"
       },
       {
         "respondent": "63619",
@@ -1237,31 +534,15 @@
         "n_rules": 1,
         "composite": 0.8087170097410226,
         "rules": ["person_total"],
-        "reasons": "Person-total r = -0.34 (threshold < 0.00)"
+        "reasons": "Person-total r = -0.34 across 25 questions (90% upper bound -0.08, threshold < 0.00)"
       },
       {
-        "respondent": "62864",
-        "csv_row": 608,
+        "respondent": "66283",
+        "csv_row": 2189,
         "n_rules": 1,
-        "composite": 0.8083934814941691,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.29 (threshold < 0.30)"
-      },
-      {
-        "respondent": "66289",
-        "csv_row": 2192,
-        "n_rules": 1,
-        "composite": 0.8076579038446141,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.21 (threshold < 0.30)"
-      },
-      {
-        "respondent": "64066",
-        "csv_row": 1159,
-        "n_rules": 1,
-        "composite": 0.8058416290656936,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.05 (threshold < 0.30)"
+        "composite": 0.8067379337862158,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 62.7, p < 0.001 (threshold p < 0.001)"
       },
       {
         "respondent": "67541",
@@ -1269,7 +550,7 @@
         "n_rules": 1,
         "composite": 0.8043420555651288,
         "rules": ["person_total"],
-        "reasons": "Person-total r = -0.40 (threshold < 0.00)"
+        "reasons": "Person-total r = -0.40 across 25 questions (90% upper bound -0.15, threshold < 0.00)"
       },
       {
         "respondent": "62831",
@@ -1277,7 +558,7 @@
         "n_rules": 1,
         "composite": 0.8017596000449929,
         "rules": ["person_total"],
-        "reasons": "Person-total r = -0.30 (threshold < 0.00)"
+        "reasons": "Person-total r = -0.30 across 25 questions (90% upper bound -0.04, threshold < 0.00)"
       },
       {
         "respondent": "67188",
@@ -1285,119 +566,55 @@
         "n_rules": 1,
         "composite": 0.8016446162457811,
         "rules": ["person_total"],
-        "reasons": "Person-total r = -0.59 (threshold < 0.00)"
+        "reasons": "Person-total r = -0.59 across 25 questions (90% upper bound -0.38, threshold < 0.00)"
       },
       {
-        "respondent": "62839",
-        "csv_row": 595,
+        "respondent": "64724",
+        "csv_row": 1468,
         "n_rules": 1,
-        "composite": 0.8009774924561553,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.06 (threshold < 0.30)"
+        "composite": 0.7964034613257117,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 72.5, p < 0.001 (threshold p < 0.001)"
       },
       {
-        "respondent": "65381",
-        "csv_row": 1753,
+        "respondent": "63763",
+        "csv_row": 1008,
         "n_rules": 1,
-        "composite": 0.799055230937757,
+        "composite": 0.795426942994856,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 82.7, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "67480",
+        "csv_row": 2756,
+        "n_rules": 1,
+        "composite": 0.792392635214433,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 63.9, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "63862",
+        "csv_row": 1059,
+        "n_rules": 1,
+        "composite": 0.789723339036912,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 57.8, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "64689",
+        "csv_row": 1453,
+        "n_rules": 1,
+        "composite": 0.789132389791659,
         "rules": ["person_total"],
-        "reasons": "Person-total r = -0.002 (threshold < 0.00)"
+        "reasons": "Person-total r = -0.38 across 25 questions (90% upper bound -0.13, threshold < 0.00)"
       },
       {
-        "respondent": "63470",
-        "csv_row": 870,
+        "respondent": "65743",
+        "csv_row": 1939,
         "n_rules": 1,
-        "composite": 0.7990308255186838,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.20 (threshold < 0.30)"
-      },
-      {
-        "respondent": "67161",
-        "csv_row": 2603,
-        "n_rules": 1,
-        "composite": 0.7989291591169188,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.13 (threshold < 0.30)"
-      },
-      {
-        "respondent": "67438",
-        "csv_row": 2736,
-        "n_rules": 1,
-        "composite": 0.7950925071217514,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.11 (threshold < 0.30)"
-      },
-      {
-        "respondent": "62092",
-        "csv_row": 223,
-        "n_rules": 1,
-        "composite": 0.7946720228742752,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.29 (threshold < 0.30)"
-      },
-      {
-        "respondent": "62199",
-        "csv_row": 271,
-        "n_rules": 1,
-        "composite": 0.7940454311170605,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.52 (threshold < 0.30)"
-      },
-      {
-        "respondent": "64605",
-        "csv_row": 1414,
-        "n_rules": 1,
-        "composite": 0.7931674407682772,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.13 (threshold < 0.30)"
-      },
-      {
-        "respondent": "67082",
-        "csv_row": 2566,
-        "n_rules": 1,
-        "composite": 0.7873622844773311,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.05 (threshold < 0.30)"
-      },
-      {
-        "respondent": "67190",
-        "csv_row": 2615,
-        "n_rules": 1,
-        "composite": 0.78690621241665,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.26 (threshold < 0.30)"
-      },
-      {
-        "respondent": "61782",
-        "csv_row": 80,
-        "n_rules": 1,
-        "composite": 0.7867778506468548,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.17 (threshold < 0.00)"
-      },
-      {
-        "respondent": "63625",
-        "csv_row": 944,
-        "n_rules": 1,
-        "composite": 0.7863535435677672,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.11 (threshold < 0.30)"
-      },
-      {
-        "respondent": "64958",
-        "csv_row": 1558,
-        "n_rules": 1,
-        "composite": 0.7852520587207458,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.42 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65589",
-        "csv_row": 1861,
-        "n_rules": 1,
-        "composite": 0.7844214330021566,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.41 (threshold < 0.30)"
+        "composite": 0.7882663573149579,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 54.3, p < 0.001 (threshold p < 0.001)"
       },
       {
         "respondent": "64944",
@@ -1405,7 +622,15 @@
         "n_rules": 1,
         "composite": 0.7840330575432319,
         "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.98 (threshold < 0.30)"
+        "reasons": "Even-odd r = -0.98 across 5 scales (90% upper bound -0.88, threshold < 0.30)"
+      },
+      {
+        "respondent": "62551",
+        "csv_row": 449,
+        "n_rules": 1,
+        "composite": 0.7834576291063553,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 57.8, p < 0.001 (threshold p < 0.001)"
       },
       {
         "respondent": "66554",
@@ -1416,36 +641,28 @@
         "reasons": "Mahalanobis D² 55.0, p < 0.001 (threshold p < 0.001)"
       },
       {
-        "respondent": "62438",
-        "csv_row": 389,
+        "respondent": "62599",
+        "csv_row": 470,
         "n_rules": 1,
-        "composite": 0.7814560745212183,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.25 (threshold < 0.30)"
+        "composite": 0.7798668662413797,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 67.7, p < 0.001 (threshold p < 0.001)"
       },
       {
-        "respondent": "64753",
-        "csv_row": 1481,
+        "respondent": "67156",
+        "csv_row": 2600,
         "n_rules": 1,
-        "composite": 0.7798655609147266,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.18 (threshold < 0.00)"
+        "composite": 0.7781925935169014,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 52.7, p < 0.001 (threshold p < 0.001)"
       },
       {
-        "respondent": "67155",
-        "csv_row": 2599,
+        "respondent": "64844",
+        "csv_row": 1512,
         "n_rules": 1,
-        "composite": 0.7787779829710089,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.01 (threshold < 0.30)"
-      },
-      {
-        "respondent": "62542",
-        "csv_row": 442,
-        "n_rules": 1,
-        "composite": 0.7786092897979339,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.22 (threshold < 0.30)"
+        "composite": 0.7781494450527393,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 60.2, p < 0.001 (threshold p < 0.001)"
       },
       {
         "respondent": "63798",
@@ -1453,15 +670,23 @@
         "n_rules": 1,
         "composite": 0.7780652508390102,
         "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.78 (threshold < 0.30)"
+        "reasons": "Even-odd r = -0.78 across 5 scales (90% upper bound -0.14, threshold < 0.30)"
       },
       {
-        "respondent": "63705",
-        "csv_row": 978,
+        "respondent": "64021",
+        "csv_row": 1139,
         "n_rules": 1,
-        "composite": 0.7779033542079045,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.22 (threshold < 0.00)"
+        "composite": 0.7775827687875461,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 61.3, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "66997",
+        "csv_row": 2523,
+        "n_rules": 1,
+        "composite": 0.7773025914146986,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 53.9, p < 0.001 (threshold p < 0.001)"
       },
       {
         "respondent": "67429",
@@ -1469,55 +694,15 @@
         "n_rules": 1,
         "composite": 0.7764101888496301,
         "rules": ["person_total"],
-        "reasons": "Person-total r = -0.28 (threshold < 0.00)"
+        "reasons": "Person-total r = -0.28 across 25 questions (90% upper bound -0.01, threshold < 0.00)"
       },
       {
-        "respondent": "67451",
-        "csv_row": 2745,
+        "respondent": "65727",
+        "csv_row": 1930,
         "n_rules": 1,
-        "composite": 0.7755796155562681,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.18 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65549",
-        "csv_row": 1842,
-        "n_rules": 1,
-        "composite": 0.7755287748379535,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.27 (threshold < 0.00)"
-      },
-      {
-        "respondent": "65430",
-        "csv_row": 1780,
-        "n_rules": 1,
-        "composite": 0.7745511567134348,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.11 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65987",
-        "csv_row": 2049,
-        "n_rules": 1,
-        "composite": 0.7729387745375427,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.21 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65105",
-        "csv_row": 1624,
-        "n_rules": 1,
-        "composite": 0.7721661626683897,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.05 (threshold < 0.30)"
-      },
-      {
-        "respondent": "67471",
-        "csv_row": 2753,
-        "n_rules": 1,
-        "composite": 0.7708468202723511,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.48 (threshold < 0.30)"
+        "composite": 0.7727547213288031,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 55.1, p < 0.001 (threshold p < 0.001)"
       },
       {
         "respondent": "65888",
@@ -1533,47 +718,7 @@
         "n_rules": 1,
         "composite": 0.7678872325122242,
         "rules": ["person_total"],
-        "reasons": "Person-total r = -0.28 (threshold < 0.00)"
-      },
-      {
-        "respondent": "62343",
-        "csv_row": 344,
-        "n_rules": 1,
-        "composite": 0.7675031090142811,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.10 (threshold < 0.00)"
-      },
-      {
-        "respondent": "65836",
-        "csv_row": 1974,
-        "n_rules": 1,
-        "composite": 0.7665902162268481,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.21 (threshold < 0.30)"
-      },
-      {
-        "respondent": "62647",
-        "csv_row": 493,
-        "n_rules": 1,
-        "composite": 0.7654561751823329,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.30 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65863",
-        "csv_row": 1989,
-        "n_rules": 1,
-        "composite": 0.7651711303008768,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.18 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65828",
-        "csv_row": 1971,
-        "n_rules": 1,
-        "composite": 0.7639107312638551,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.13 (threshold < 0.30)"
+        "reasons": "Person-total r = -0.28 across 25 questions (90% upper bound -0.02, threshold < 0.00)"
       },
       {
         "respondent": "63762",
@@ -1584,92 +729,36 @@
         "reasons": "Mahalanobis D² 69.6, p < 0.001 (threshold p < 0.001)"
       },
       {
-        "respondent": "67331",
-        "csv_row": 2680,
+        "respondent": "62984",
+        "csv_row": 660,
         "n_rules": 1,
-        "composite": 0.7627131773621637,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.22 (threshold < 0.30)"
+        "composite": 0.7625890457471783,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 55.7, p < 0.001 (threshold p < 0.001)"
       },
       {
-        "respondent": "65240",
-        "csv_row": 1686,
+        "respondent": "63200",
+        "csv_row": 756,
         "n_rules": 1,
-        "composite": 0.7618850165531197,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.06 (threshold < 0.30)"
+        "composite": 0.7597570812342662,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 59.5, p < 0.001 (threshold p < 0.001)"
       },
       {
-        "respondent": "62668",
-        "csv_row": 504,
+        "respondent": "62216",
+        "csv_row": 284,
         "n_rules": 1,
-        "composite": 0.761743082803786,
+        "composite": 0.7572541793799288,
         "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.24 (threshold < 0.30)"
+        "reasons": "Even-odd r = -0.79 across 5 scales (90% upper bound -0.16, threshold < 0.30)"
       },
       {
-        "respondent": "63980",
-        "csv_row": 1116,
+        "respondent": "66065",
+        "csv_row": 2088,
         "n_rules": 1,
-        "composite": 0.7613854350903386,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.02 (threshold < 0.00)"
-      },
-      {
-        "respondent": "66718",
-        "csv_row": 2395,
-        "n_rules": 1,
-        "composite": 0.7593694386246117,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.19 (threshold < 0.30)"
-      },
-      {
-        "respondent": "66447",
-        "csv_row": 2258,
-        "n_rules": 1,
-        "composite": 0.7579073994662766,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.30 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65084",
-        "csv_row": 1613,
-        "n_rules": 1,
-        "composite": 0.7564913960732231,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.23 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65779",
-        "csv_row": 1954,
-        "n_rules": 1,
-        "composite": 0.7561585483886802,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.53 (threshold < 0.30)"
-      },
-      {
-        "respondent": "67213",
-        "csv_row": 2621,
-        "n_rules": 1,
-        "composite": 0.7559158014511888,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.21 (threshold < 0.30)"
-      },
-      {
-        "respondent": "66788",
-        "csv_row": 2430,
-        "n_rules": 1,
-        "composite": 0.7556416071159349,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.04 (threshold < 0.30)"
-      },
-      {
-        "respondent": "66474",
-        "csv_row": 2266,
-        "n_rules": 1,
-        "composite": 0.7545287350902165,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.02 (threshold < 0.30)"
+        "composite": 0.7556306015018717,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 64.3, p < 0.001 (threshold p < 0.001)"
       },
       {
         "respondent": "65392",
@@ -1677,47 +766,7 @@
         "n_rules": 1,
         "composite": 0.7538063621347775,
         "rules": ["person_total"],
-        "reasons": "Person-total r = -0.35 (threshold < 0.00)"
-      },
-      {
-        "respondent": "63621",
-        "csv_row": 942,
-        "n_rules": 1,
-        "composite": 0.7536307771851265,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.04 (threshold < 0.00)"
-      },
-      {
-        "respondent": "62328",
-        "csv_row": 337,
-        "n_rules": 1,
-        "composite": 0.752096432149307,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.02 (threshold < 0.30)"
-      },
-      {
-        "respondent": "64993",
-        "csv_row": 1579,
-        "n_rules": 1,
-        "composite": 0.7520562019575202,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.44 (threshold < 0.30)"
-      },
-      {
-        "respondent": "66564",
-        "csv_row": 2318,
-        "n_rules": 1,
-        "composite": 0.7518125693783986,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.30 (threshold < 0.30)"
-      },
-      {
-        "respondent": "66198",
-        "csv_row": 2150,
-        "n_rules": 1,
-        "composite": 0.7513889031028296,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.34 (threshold < 0.30)"
+        "reasons": "Person-total r = -0.35 across 25 questions (90% upper bound -0.09, threshold < 0.00)"
       },
       {
         "respondent": "63504",
@@ -1728,20 +777,12 @@
         "reasons": "Mahalanobis D² 60.1, p < 0.001 (threshold p < 0.001)"
       },
       {
-        "respondent": "64729",
-        "csv_row": 1471,
-        "n_rules": 1,
-        "composite": 0.7490507195723041,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.13 (threshold < 0.00)"
-      },
-      {
         "respondent": "67029",
         "csv_row": 2539,
         "n_rules": 1,
         "composite": 0.7488706805501464,
         "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.70 (threshold < 0.30)"
+        "reasons": "Even-odd r = -0.70 across 5 scales (90% upper bound 0.04, threshold < 0.30)"
       },
       {
         "respondent": "63420",
@@ -1749,31 +790,7 @@
         "n_rules": 1,
         "composite": 0.748617728224503,
         "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.80 (threshold < 0.30)"
-      },
-      {
-        "respondent": "66568",
-        "csv_row": 2320,
-        "n_rules": 1,
-        "composite": 0.747347118683888,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.37 (threshold < 0.30)"
-      },
-      {
-        "respondent": "61643",
-        "csv_row": 17,
-        "n_rules": 1,
-        "composite": 0.7472670457859814,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.36 (threshold < 0.30)"
-      },
-      {
-        "respondent": "63414",
-        "csv_row": 840,
-        "n_rules": 1,
-        "composite": 0.7445987448269895,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.16 (threshold < 0.00)"
+        "reasons": "Even-odd r = -0.80 across 5 scales (90% upper bound -0.19, threshold < 0.30)"
       },
       {
         "respondent": "64158",
@@ -1781,7 +798,7 @@
         "n_rules": 1,
         "composite": 0.7439916860172422,
         "rules": ["person_total"],
-        "reasons": "Person-total r = -0.40 (threshold < 0.00)"
+        "reasons": "Person-total r = -0.40 across 25 questions (90% upper bound -0.15, threshold < 0.00)"
       },
       {
         "respondent": "64049",
@@ -1792,52 +809,12 @@
         "reasons": "Mahalanobis D² 63.1, p < 0.001 (threshold p < 0.001)"
       },
       {
-        "respondent": "64125",
-        "csv_row": 1186,
-        "n_rules": 1,
-        "composite": 0.7436281398020773,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.18 (threshold < 0.00)"
-      },
-      {
-        "respondent": "66464",
-        "csv_row": 2263,
-        "n_rules": 1,
-        "composite": 0.7433877568786981,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.30 (threshold < 0.30)"
-      },
-      {
-        "respondent": "62527",
-        "csv_row": 431,
-        "n_rules": 1,
-        "composite": 0.7429596620040101,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = 0.19 (threshold < 0.30)"
-      },
-      {
-        "respondent": "63597",
-        "csv_row": 933,
-        "n_rules": 1,
-        "composite": 0.7425973235692507,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.41 (threshold < 0.30)"
-      },
-      {
         "respondent": "63227",
         "csv_row": 764,
         "n_rules": 1,
         "composite": 0.7422570096581661,
         "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.90 (threshold < 0.30)"
-      },
-      {
-        "respondent": "65247",
-        "csv_row": 1689,
-        "n_rules": 1,
-        "composite": 0.7418483723240139,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.07 (threshold < 0.00)"
+        "reasons": "Even-odd r = -0.90 across 5 scales (90% upper bound -0.50, threshold < 0.30)"
       },
       {
         "respondent": "66651",
@@ -1845,7 +822,15 @@
         "n_rules": 1,
         "composite": 0.7414131099961148,
         "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.54 (threshold < 0.30)"
+        "reasons": "Even-odd r = -0.54 across 5 scales (90% upper bound 0.29, threshold < 0.30)"
+      },
+      {
+        "respondent": "64969",
+        "csv_row": 1565,
+        "n_rules": 1,
+        "composite": 0.740430797450213,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 53.6, p < 0.001 (threshold p < 0.001)"
       },
       {
         "respondent": "66349",
@@ -1856,28 +841,788 @@
         "reasons": "Mahalanobis D² 52.7, p < 0.001 (threshold p < 0.001)"
       },
       {
-        "respondent": "65577",
-        "csv_row": 1855,
-        "n_rules": 1,
-        "composite": 0.7391072437394339,
-        "rules": ["person_total"],
-        "reasons": "Person-total r = -0.21 (threshold < 0.00)"
-      },
-      {
-        "respondent": "67544",
-        "csv_row": 2794,
-        "n_rules": 1,
-        "composite": 0.739071883914595,
-        "rules": ["even_odd"],
-        "reasons": "Even-odd r = -0.46 (threshold < 0.30)"
-      },
-      {
         "respondent": "64389",
         "csv_row": 1305,
         "n_rules": 1,
         "composite": 0.7372527890889775,
         "rules": ["mahalanobis"],
         "reasons": "Mahalanobis D² 66.8, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "65439",
+        "csv_row": 1786,
+        "n_rules": 1,
+        "composite": 0.7368801176520609,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 85.9, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "64970",
+        "csv_row": 1566,
+        "n_rules": 1,
+        "composite": 0.7314011088606042,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 59.6, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "66139",
+        "csv_row": 2126,
+        "n_rules": 1,
+        "composite": 0.7303227077694441,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.69 across 5 scales (90% upper bound 0.06, threshold < 0.30)"
+      },
+      {
+        "respondent": "64826",
+        "csv_row": 1504,
+        "n_rules": 1,
+        "composite": 0.7290466180191048,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.92 across 5 scales (90% upper bound -0.59, threshold < 0.30)"
+      },
+      {
+        "respondent": "62552",
+        "csv_row": 450,
+        "n_rules": 1,
+        "composite": 0.728847893948547,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 55.6, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "61685",
+        "csv_row": 37,
+        "n_rules": 1,
+        "composite": 0.7287806867102393,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.28 across 25 questions (90% upper bound -0.02, threshold < 0.00)"
+      },
+      {
+        "respondent": "64266",
+        "csv_row": 1243,
+        "n_rules": 1,
+        "composite": 0.7279112135553125,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 53.7, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "63215",
+        "csv_row": 760,
+        "n_rules": 1,
+        "composite": 0.7252656078184571,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.66 across 5 scales (90% upper bound 0.11, threshold < 0.30)"
+      },
+      {
+        "respondent": "67271",
+        "csv_row": 2651,
+        "n_rules": 1,
+        "composite": 0.722163540262381,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.60 across 5 scales (90% upper bound 0.21, threshold < 0.30)"
+      },
+      {
+        "respondent": "64079",
+        "csv_row": 1166,
+        "n_rules": 1,
+        "composite": 0.7221576958095587,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 68.7, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "61990",
+        "csv_row": 172,
+        "n_rules": 1,
+        "composite": 0.7186389895321745,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.74 across 5 scales (90% upper bound -0.04, threshold < 0.30)"
+      },
+      {
+        "respondent": "66653",
+        "csv_row": 2361,
+        "n_rules": 1,
+        "composite": 0.7184673336300214,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.58 across 5 scales (90% upper bound 0.24, threshold < 0.30)"
+      },
+      {
+        "respondent": "64693",
+        "csv_row": 1454,
+        "n_rules": 1,
+        "composite": 0.7180358638563645,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.31 across 25 questions (90% upper bound -0.05, threshold < 0.00)"
+      },
+      {
+        "respondent": "67287",
+        "csv_row": 2661,
+        "n_rules": 1,
+        "composite": 0.716576074289865,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 58.7, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "66756",
+        "csv_row": 2416,
+        "n_rules": 1,
+        "composite": 0.7132264453943176,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.86 across 5 scales (90% upper bound -0.38, threshold < 0.30)"
+      },
+      {
+        "respondent": "63888",
+        "csv_row": 1075,
+        "n_rules": 1,
+        "composite": 0.7113806981933773,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.27 across 25 questions (90% upper bound -0.002, threshold < 0.00)"
+      },
+      {
+        "respondent": "65311",
+        "csv_row": 1723,
+        "n_rules": 1,
+        "composite": 0.7107682323381913,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 56.5, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "63699",
+        "csv_row": 974,
+        "n_rules": 1,
+        "composite": 0.7094146683572822,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.64 across 5 scales (90% upper bound 0.15, threshold < 0.30)"
+      },
+      {
+        "respondent": "63100",
+        "csv_row": 712,
+        "n_rules": 1,
+        "composite": 0.7094045648955365,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.68 across 5 scales (90% upper bound 0.08, threshold < 0.30)"
+      },
+      {
+        "respondent": "65998",
+        "csv_row": 2055,
+        "n_rules": 1,
+        "composite": 0.7067790826055247,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 54.5, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "67356",
+        "csv_row": 2695,
+        "n_rules": 1,
+        "composite": 0.7060071115405473,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 58.1, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "66570",
+        "csv_row": 2322,
+        "n_rules": 1,
+        "composite": 0.7053261872691734,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.87 across 5 scales (90% upper bound -0.41, threshold < 0.30)"
+      },
+      {
+        "respondent": "61865",
+        "csv_row": 117,
+        "n_rules": 1,
+        "composite": 0.7027091313087133,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.58 across 25 questions (90% upper bound -0.37, threshold < 0.00)"
+      },
+      {
+        "respondent": "61701",
+        "csv_row": 47,
+        "n_rules": 1,
+        "composite": 0.701375554057325,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 57.6, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "66190",
+        "csv_row": 2147,
+        "n_rules": 1,
+        "composite": 0.7008179553157579,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.74 across 5 scales (90% upper bound -0.04, threshold < 0.30)"
+      },
+      {
+        "respondent": "64579",
+        "csv_row": 1403,
+        "n_rules": 1,
+        "composite": 0.6982410731267534,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.42 across 25 questions (90% upper bound -0.17, threshold < 0.00)"
+      },
+      {
+        "respondent": "62908",
+        "csv_row": 629,
+        "n_rules": 1,
+        "composite": 0.6962743039848269,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.38 across 25 questions (90% upper bound -0.13, threshold < 0.00)"
+      },
+      {
+        "respondent": "64831",
+        "csv_row": 1506,
+        "n_rules": 1,
+        "composite": 0.69575519222922,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 61.9, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "64379",
+        "csv_row": 1302,
+        "n_rules": 1,
+        "composite": 0.6933811036735713,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.41 across 25 questions (90% upper bound -0.16, threshold < 0.00)"
+      },
+      {
+        "respondent": "61989",
+        "csv_row": 171,
+        "n_rules": 1,
+        "composite": 0.6926025698630047,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 53.1, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "65401",
+        "csv_row": 1762,
+        "n_rules": 1,
+        "composite": 0.6890236169586117,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 53.3, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "62288",
+        "csv_row": 318,
+        "n_rules": 1,
+        "composite": 0.688383729765852,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 55.6, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "65857",
+        "csv_row": 1987,
+        "n_rules": 1,
+        "composite": 0.685158676015433,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.28 across 24 questions (90% upper bound -0.01, threshold < 0.00)"
+      },
+      {
+        "respondent": "67186",
+        "csv_row": 2612,
+        "n_rules": 1,
+        "composite": 0.6846899045834739,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.82 across 5 scales (90% upper bound -0.25, threshold < 0.30)"
+      },
+      {
+        "respondent": "64946",
+        "csv_row": 1552,
+        "n_rules": 1,
+        "composite": 0.6820441894826166,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.85 across 5 scales (90% upper bound -0.33, threshold < 0.30)"
+      },
+      {
+        "respondent": "66064",
+        "csv_row": 2087,
+        "n_rules": 1,
+        "composite": 0.6809598556888885,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 61.3, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "63826",
+        "csv_row": 1041,
+        "n_rules": 1,
+        "composite": 0.6797895167001099,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.35 across 24 questions (90% upper bound -0.08, threshold < 0.00)"
+      },
+      {
+        "respondent": "61682",
+        "csv_row": 34,
+        "n_rules": 1,
+        "composite": 0.6793576502270775,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 56.9, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "64673",
+        "csv_row": 1444,
+        "n_rules": 1,
+        "composite": 0.6787951153425911,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 54.7, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "62765",
+        "csv_row": 552,
+        "n_rules": 1,
+        "composite": 0.6786179312579247,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 63.7, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "63677",
+        "csv_row": 964,
+        "n_rules": 1,
+        "composite": 0.673137066611849,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 54.8, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "67118",
+        "csv_row": 2580,
+        "n_rules": 1,
+        "composite": 0.6726059849975338,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.31 across 25 questions (90% upper bound -0.04, threshold < 0.00)"
+      },
+      {
+        "respondent": "61976",
+        "csv_row": 165,
+        "n_rules": 1,
+        "composite": 0.6702026710467421,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 59.9, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "63039",
+        "csv_row": 683,
+        "n_rules": 1,
+        "composite": 0.6699219019681022,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.81 across 5 scales (90% upper bound -0.22, threshold < 0.30)"
+      },
+      {
+        "respondent": "62613",
+        "csv_row": 477,
+        "n_rules": 1,
+        "composite": 0.6697605542504935,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.37 across 25 questions (90% upper bound -0.11, threshold < 0.00)"
+      },
+      {
+        "respondent": "61926",
+        "csv_row": 142,
+        "n_rules": 1,
+        "composite": 0.6682863138637015,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.34 across 25 questions (90% upper bound -0.08, threshold < 0.00)"
+      },
+      {
+        "respondent": "62653",
+        "csv_row": 497,
+        "n_rules": 1,
+        "composite": 0.6670314929217102,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.63 across 5 scales (90% upper bound 0.17, threshold < 0.30)"
+      },
+      {
+        "respondent": "66487",
+        "csv_row": 2273,
+        "n_rules": 1,
+        "composite": 0.6666588484609451,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.68 across 5 scales (90% upper bound 0.07, threshold < 0.30)"
+      },
+      {
+        "respondent": "62767",
+        "csv_row": 554,
+        "n_rules": 1,
+        "composite": 0.6644431884641162,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 60.3, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "66173",
+        "csv_row": 2142,
+        "n_rules": 1,
+        "composite": 0.6630548708037023,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 54.5, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "63501",
+        "csv_row": 886,
+        "n_rules": 1,
+        "composite": 0.6610729374032936,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 59.8, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "63089",
+        "csv_row": 705,
+        "n_rules": 1,
+        "composite": 0.6590479743056754,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.60 across 5 scales (90% upper bound 0.22, threshold < 0.30)"
+      },
+      {
+        "respondent": "62555",
+        "csv_row": 452,
+        "n_rules": 1,
+        "composite": 0.6581233111275883,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.48 across 25 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "61944",
+        "csv_row": 148,
+        "n_rules": 1,
+        "composite": 0.6574572325307753,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.63 across 5 scales (90% upper bound 0.16, threshold < 0.30)"
+      },
+      {
+        "respondent": "64880",
+        "csv_row": 1526,
+        "n_rules": 1,
+        "composite": 0.6566551250141177,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.59 across 25 questions (90% upper bound -0.39, threshold < 0.00)"
+      },
+      {
+        "respondent": "64349",
+        "csv_row": 1287,
+        "n_rules": 1,
+        "composite": 0.6552776852873956,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 64.5, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "61702",
+        "csv_row": 48,
+        "n_rules": 1,
+        "composite": 0.6538676480861327,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.84 across 5 scales (90% upper bound -0.30, threshold < 0.30)"
+      },
+      {
+        "respondent": "64839",
+        "csv_row": 1509,
+        "n_rules": 1,
+        "composite": 0.6529795706778714,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 63.7, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "62468",
+        "csv_row": 403,
+        "n_rules": 1,
+        "composite": 0.6523252099840617,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 53.9, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "67149",
+        "csv_row": 2596,
+        "n_rules": 1,
+        "composite": 0.6507801407905733,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 54.5, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "62498",
+        "csv_row": 418,
+        "n_rules": 1,
+        "composite": 0.6496175436464907,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 61.2, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "67439",
+        "csv_row": 2737,
+        "n_rules": 1,
+        "composite": 0.647485058244501,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.54 across 5 scales (90% upper bound 0.30, threshold < 0.30)"
+      },
+      {
+        "respondent": "63510",
+        "csv_row": 891,
+        "n_rules": 1,
+        "composite": 0.646421009777524,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 58.0, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "66017",
+        "csv_row": 2068,
+        "n_rules": 1,
+        "composite": 0.6443809966748286,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 54.3, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "61825",
+        "csv_row": 98,
+        "n_rules": 1,
+        "composite": 0.6428960897268892,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.30 across 25 questions (90% upper bound -0.04, threshold < 0.00)"
+      },
+      {
+        "respondent": "64399",
+        "csv_row": 1310,
+        "n_rules": 1,
+        "composite": 0.6421880989488898,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.56 across 25 questions (90% upper bound -0.34, threshold < 0.00)"
+      },
+      {
+        "respondent": "64982",
+        "csv_row": 1573,
+        "n_rules": 1,
+        "composite": 0.6397894807698,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 56.3, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "62809",
+        "csv_row": 579,
+        "n_rules": 1,
+        "composite": 0.6386107566516374,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.46 across 24 questions (90% upper bound -0.22, threshold < 0.00)"
+      },
+      {
+        "respondent": "63399",
+        "csv_row": 832,
+        "n_rules": 1,
+        "composite": 0.6382128327409403,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 54.8, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "62783",
+        "csv_row": 563,
+        "n_rules": 1,
+        "composite": 0.6352454782297982,
+        "rules": ["longstring"],
+        "reasons": "Longstring 25 (threshold 13)"
+      },
+      {
+        "respondent": "64953",
+        "csv_row": 1556,
+        "n_rules": 1,
+        "composite": 0.6352454782297982,
+        "rules": ["longstring"],
+        "reasons": "Longstring 25 (threshold 13)"
+      },
+      {
+        "respondent": "62995",
+        "csv_row": 665,
+        "n_rules": 1,
+        "composite": 0.6345416282956636,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.29 across 25 questions (90% upper bound -0.03, threshold < 0.00)"
+      },
+      {
+        "respondent": "64980",
+        "csv_row": 1571,
+        "n_rules": 1,
+        "composite": 0.632619160731088,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 64.2, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "64830",
+        "csv_row": 1505,
+        "n_rules": 1,
+        "composite": 0.6266521569606434,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 61.3, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "67307",
+        "csv_row": 2669,
+        "n_rules": 1,
+        "composite": 0.6263641836856627,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.27 across 25 questions (90% upper bound -0.01, threshold < 0.00)"
+      },
+      {
+        "respondent": "63358",
+        "csv_row": 816,
+        "n_rules": 1,
+        "composite": 0.6251806262433145,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.42 across 25 questions (90% upper bound -0.17, threshold < 0.00)"
+      },
+      {
+        "respondent": "64954",
+        "csv_row": 1557,
+        "n_rules": 1,
+        "composite": 0.6172423557913103,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.64 across 5 scales (90% upper bound 0.15, threshold < 0.30)"
+      },
+      {
+        "respondent": "65804",
+        "csv_row": 1961,
+        "n_rules": 1,
+        "composite": 0.6162164900929767,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.80 across 5 scales (90% upper bound -0.19, threshold < 0.30)"
+      },
+      {
+        "respondent": "67344",
+        "csv_row": 2689,
+        "n_rules": 1,
+        "composite": 0.6160725099337315,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.30 across 25 questions (90% upper bound -0.03, threshold < 0.00)"
+      },
+      {
+        "respondent": "63309",
+        "csv_row": 794,
+        "n_rules": 1,
+        "composite": 0.6148059939028836,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 58.4, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "64236",
+        "csv_row": 1229,
+        "n_rules": 1,
+        "composite": 0.6137876234567052,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.43 across 25 questions (90% upper bound -0.18, threshold < 0.00)"
+      },
+      {
+        "respondent": "66970",
+        "csv_row": 2514,
+        "n_rules": 1,
+        "composite": 0.6059311994646542,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 58.1, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "62070",
+        "csv_row": 215,
+        "n_rules": 1,
+        "composite": 0.5967958079660259,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.49 across 25 questions (90% upper bound -0.25, threshold < 0.00)"
+      },
+      {
+        "respondent": "64981",
+        "csv_row": 1572,
+        "n_rules": 1,
+        "composite": 0.5966366164474677,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 60.3, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "63899",
+        "csv_row": 1079,
+        "n_rules": 1,
+        "composite": 0.5960436097492572,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.81 across 5 scales (90% upper bound -0.21, threshold < 0.30)"
+      },
+      {
+        "respondent": "64686",
+        "csv_row": 1451,
+        "n_rules": 1,
+        "composite": 0.5911633547360572,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.44 across 25 questions (90% upper bound -0.20, threshold < 0.00)"
+      },
+      {
+        "respondent": "64634",
+        "csv_row": 1427,
+        "n_rules": 1,
+        "composite": 0.5903299629427868,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.44 across 25 questions (90% upper bound -0.20, threshold < 0.00)"
+      },
+      {
+        "respondent": "62546",
+        "csv_row": 445,
+        "n_rules": 1,
+        "composite": 0.587956530320142,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.61 across 5 scales (90% upper bound 0.20, threshold < 0.30)"
+      },
+      {
+        "respondent": "65091",
+        "csv_row": 1617,
+        "n_rules": 1,
+        "composite": 0.5624258660371552,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.85 across 5 scales (90% upper bound -0.34, threshold < 0.30)"
+      },
+      {
+        "respondent": "66364",
+        "csv_row": 2221,
+        "n_rules": 1,
+        "composite": 0.5609622037863222,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 53.9, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "64163",
+        "csv_row": 1207,
+        "n_rules": 1,
+        "composite": 0.5558588233199919,
+        "rules": ["even_odd"],
+        "reasons": "Even-odd r = -0.58 across 5 scales (90% upper bound 0.24, threshold < 0.30)"
+      },
+      {
+        "respondent": "62151",
+        "csv_row": 248,
+        "n_rules": 1,
+        "composite": 0.5536569096331403,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.48 across 25 questions (90% upper bound -0.24, threshold < 0.00)"
+      },
+      {
+        "respondent": "65630",
+        "csv_row": 1878,
+        "n_rules": 1,
+        "composite": 0.53679206330835,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.33 across 25 questions (90% upper bound -0.07, threshold < 0.00)"
+      },
+      {
+        "respondent": "62368",
+        "csv_row": 363,
+        "n_rules": 1,
+        "composite": 0.5294504349139391,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 53.7, p < 0.001 (threshold p < 0.001)"
+      },
+      {
+        "respondent": "66899",
+        "csv_row": 2483,
+        "n_rules": 1,
+        "composite": 0.5259441838892343,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.43 across 25 questions (90% upper bound -0.18, threshold < 0.00)"
+      },
+      {
+        "respondent": "64940",
+        "csv_row": 1550,
+        "n_rules": 1,
+        "composite": 0.5243126340452028,
+        "rules": ["person_total"],
+        "reasons": "Person-total r = -0.41 across 25 questions (90% upper bound -0.16, threshold < 0.00)"
+      },
+      {
+        "respondent": "64979",
+        "csv_row": 1570,
+        "n_rules": 1,
+        "composite": 0.5234820552782855,
+        "rules": ["mahalanobis"],
+        "reasons": "Mahalanobis D² 52.9, p < 0.001 (threshold p < 0.001)"
       }
     ],
     "composite_scores": [
@@ -2605,39 +2350,39 @@
       "alpha": 0.7037558943748362,
       "alpha_ci_low": 0.686,
       "alpha_ci_high": 0.721,
-      "omega_total": 0.7239834661223576,
+      "omega_total": 0.7239834661548981,
       "loadings": {
-        "A1": 0.3769561052990051,
-        "A2": 0.6778456176169243,
-        "A3": 0.7570868375035869,
-        "A4": 0.48075314695105215,
-        "A5": 0.6128784507160461
+        "A1": 0.3769561052332046,
+        "A2": 0.6778456178325183,
+        "A3": 0.7570868372778431,
+        "A4": 0.480753146981346,
+        "A5": 0.6128784509180875
       },
       "item_stats": [
         {
           "item": "A1",
-          "corrected_item_total": 0.3114013005801622,
+          "corrected_item_total": 0.3114013005801624,
           "alpha_if_deleted": 0.7179720565650483
         },
         {
           "item": "A2",
-          "corrected_item_total": 0.5630154754920236,
-          "alpha_if_deleted": 0.6184812117727613
+          "corrected_item_total": 0.5630154754920234,
+          "alpha_if_deleted": 0.6184812117727609
         },
         {
           "item": "A3",
-          "corrected_item_total": 0.5887730786773536,
-          "alpha_if_deleted": 0.6007538144220013
+          "corrected_item_total": 0.5887730786773533,
+          "alpha_if_deleted": 0.6007538144220015
         },
         {
           "item": "A4",
-          "corrected_item_total": 0.3947936801112731,
+          "corrected_item_total": 0.39479368011127247,
           "alpha_if_deleted": 0.6869447415397787
         },
         {
           "item": "A5",
-          "corrected_item_total": 0.48724086762900043,
-          "alpha_if_deleted": 0.644622304221595
+          "corrected_item_total": 0.487240867629,
+          "alpha_if_deleted": 0.6446223042215948
         }
       ],
       "reverse_warnings": [],
@@ -2649,42 +2394,42 @@
       "n_items": 5,
       "n_used": 2707,
       "n_excluded": 93,
-      "alpha": 0.729277203170442,
+      "alpha": 0.7292772031704422,
       "alpha_ci_low": 0.713,
       "alpha_ci_high": 0.745,
-      "omega_total": 0.7337932219031329,
+      "omega_total": 0.7337932219059238,
       "loadings": {
-        "C1": 0.5535888319319053,
-        "C2": 0.6197475648937054,
-        "C3": 0.5568644565675273,
-        "C4": 0.671904383468641,
-        "C5": 0.5755686978278476
+        "C1": 0.5535888313096137,
+        "C2": 0.619747564313235,
+        "C3": 0.5568644560742345,
+        "C4": 0.6719043844749036,
+        "C5": 0.575568698474627
       },
       "item_stats": [
         {
           "item": "C1",
-          "corrected_item_total": 0.4553024486636688,
-          "alpha_if_deleted": 0.6960351272426972
+          "corrected_item_total": 0.45530244866366837,
+          "alpha_if_deleted": 0.6960351272426977
         },
         {
           "item": "C2",
-          "corrected_item_total": 0.5066639825057879,
-          "alpha_if_deleted": 0.6767099501343449
+          "corrected_item_total": 0.5066639825057883,
+          "alpha_if_deleted": 0.6767099501343454
         },
         {
           "item": "C3",
-          "corrected_item_total": 0.46753340947091854,
-          "alpha_if_deleted": 0.6913564536036795
+          "corrected_item_total": 0.46753340947091837,
+          "alpha_if_deleted": 0.69135645360368
         },
         {
           "item": "C4",
-          "corrected_item_total": 0.5570934988945774,
+          "corrected_item_total": 0.5570934988945785,
           "alpha_if_deleted": 0.6562027019083115
         },
         {
           "item": "C5",
-          "corrected_item_total": 0.4780298020564724,
-          "alpha_if_deleted": 0.6935845322525822
+          "corrected_item_total": 0.4780298020564721,
+          "alpha_if_deleted": 0.6935845322525825
         }
       ],
       "reverse_warnings": [],
@@ -2696,16 +2441,16 @@
       "n_items": 5,
       "n_used": 2713,
       "n_excluded": 87,
-      "alpha": 0.7609326394695517,
+      "alpha": 0.7609326394695516,
       "alpha_ci_low": 0.746,
       "alpha_ci_high": 0.775,
-      "omega_total": 0.7634083279523991,
+      "omega_total": 0.7634083279059766,
       "loadings": {
-        "E1": 0.6008319624669518,
-        "E2": 0.726095921786757,
-        "E3": 0.5830608910884035,
-        "E4": 0.6878190400583276,
-        "E5": 0.5252802824142367
+        "E1": 0.6008319624319939,
+        "E2": 0.7260959218195349,
+        "E3": 0.5830608909430373,
+        "E4": 0.6878190399150682,
+        "E5": 0.5252802824634606
       },
       "item_stats": [
         {
@@ -2715,23 +2460,23 @@
         },
         {
           "item": "E2",
-          "corrected_item_total": 0.6064069364338052,
-          "alpha_if_deleted": 0.6883817078444789
+          "corrected_item_total": 0.6064069364338054,
+          "alpha_if_deleted": 0.6883817078444787
         },
         {
           "item": "E3",
-          "corrected_item_total": 0.5008416774300686,
-          "alpha_if_deleted": 0.7279136600911086
+          "corrected_item_total": 0.5008416774300689,
+          "alpha_if_deleted": 0.7279136600911081
         },
         {
           "item": "E4",
-          "corrected_item_total": 0.5778895757451887,
-          "alpha_if_deleted": 0.7005891889741395
+          "corrected_item_total": 0.5778895757451892,
+          "alpha_if_deleted": 0.700589188974139
         },
         {
           "item": "E5",
-          "corrected_item_total": 0.4546331308893426,
-          "alpha_if_deleted": 0.7423609116557938
+          "corrected_item_total": 0.4546331308893427,
+          "alpha_if_deleted": 0.7423609116557932
         }
       ],
       "reverse_warnings": [],
@@ -2743,42 +2488,42 @@
       "n_items": 5,
       "n_used": 2694,
       "n_excluded": 106,
-      "alpha": 0.8133031431614388,
+      "alpha": 0.813303143161439,
       "alpha_ci_low": 0.802,
       "alpha_ci_high": 0.824,
-      "omega_total": 0.8182929177911843,
+      "omega_total": 0.8182929177653483,
       "loadings": {
-        "N1": 0.7801491812817954,
-        "N2": 0.7605692567512902,
-        "N3": 0.7597687406991128,
-        "N4": 0.5925368565844017,
-        "N5": 0.5306969913029715
+        "N1": 0.780149182028893,
+        "N2": 0.7605692586163072,
+        "N3": 0.7597687390812169,
+        "N4": 0.5925368560182365,
+        "N5": 0.5306969905374983
       },
       "item_stats": [
         {
           "item": "N1",
-          "corrected_item_total": 0.666285806231686,
+          "corrected_item_total": 0.6662858062316863,
           "alpha_if_deleted": 0.7573075145152999
         },
         {
           "item": "N2",
-          "corrected_item_total": 0.6509020557548274,
+          "corrected_item_total": 0.6509020557548283,
           "alpha_if_deleted": 0.762678098025769
         },
         {
           "item": "N3",
           "corrected_item_total": 0.6729470882586127,
-          "alpha_if_deleted": 0.7548653524427286
+          "alpha_if_deleted": 0.7548653524427289
         },
         {
           "item": "N4",
-          "corrected_item_total": 0.5421489979518956,
-          "alpha_if_deleted": 0.7945587221079242
+          "corrected_item_total": 0.5421489979518954,
+          "alpha_if_deleted": 0.7945587221079244
         },
         {
           "item": "N5",
           "corrected_item_total": 0.48672943729752544,
-          "alpha_if_deleted": 0.8116136343827887
+          "alpha_if_deleted": 0.811613634382789
         }
       ],
       "reverse_warnings": [],
@@ -2793,29 +2538,29 @@
       "alpha": 0.6025464285771843,
       "alpha_ci_low": 0.578,
       "alpha_ci_high": 0.626,
-      "omega_total": 0.6180699815397203,
+      "omega_total": 0.6180699815534096,
       "loadings": {
-        "O1": 0.5350942020523073,
-        "O2": 0.4532357231976436,
-        "O3": 0.6432754299248922,
-        "O4": 0.2916501536047738,
-        "O5": 0.5323051560784959
+        "O1": 0.535094202073072,
+        "O2": 0.4532357229729487,
+        "O3": 0.6432754300708351,
+        "O4": 0.2916501538607142,
+        "O5": 0.5323051559467045
       },
       "item_stats": [
         {
           "item": "O1",
-          "corrected_item_total": 0.38905356487950843,
-          "alpha_if_deleted": 0.5358526202159943
+          "corrected_item_total": 0.3890535648795085,
+          "alpha_if_deleted": 0.5358526202159944
         },
         {
           "item": "O2",
-          "corrected_item_total": 0.34012260010406964,
+          "corrected_item_total": 0.3401226001040696,
           "alpha_if_deleted": 0.565869660236861
         },
         {
           "item": "O3",
-          "corrected_item_total": 0.451951879400042,
-          "alpha_if_deleted": 0.5003354147606763
+          "corrected_item_total": 0.45195187940004217,
+          "alpha_if_deleted": 0.5003354147606762
         },
         {
           "item": "O4",
@@ -2824,7 +2569,7 @@
         },
         {
           "item": "O5",
-          "corrected_item_total": 0.41570709912115617,
+          "corrected_item_total": 0.4157070991211566,
           "alpha_if_deleted": 0.5157906628582509
         }
       ],
@@ -2864,63 +2609,167 @@
     "n_excluded": 364,
     "skipped_reason": null,
     "kmo": {
-      "overall": 0.8486452309468394,
+      "overall": 0.8486452309468395,
       "per_item": {
         "A1": 0.7540715967261397,
-        "A2": 0.8364319767066153,
+        "A2": 0.8364319767066161,
         "A3": 0.8702024136607844,
         "A4": 0.8780416377149103,
-        "A5": 0.9035590474637178,
-        "C1": 0.8433626432740693,
+        "A5": 0.9035590474637175,
+        "C1": 0.8433626432740698,
         "C2": 0.7958161030724018,
-        "C3": 0.8519721667586444,
-        "C4": 0.8265898017231462,
-        "C5": 0.8641133215991342,
-        "E1": 0.8381301664677863,
+        "C3": 0.8519721667586451,
+        "C4": 0.8265898017231454,
+        "C5": 0.864113321599134,
+        "E1": 0.8381301664677859,
         "E2": 0.883889744305517,
-        "E3": 0.8970459448360809,
-        "E4": 0.8774010943827258,
-        "E5": 0.893399812591782,
-        "N1": 0.7794802024250204,
-        "N2": 0.7803909489134349,
-        "N3": 0.8623966664209971,
-        "N4": 0.8852681059793724,
-        "N5": 0.8602403091932862,
-        "O1": 0.8586863951636976,
-        "O2": 0.7803387720459799,
-        "O3": 0.8444574637208729,
-        "O4": 0.770176961942823,
-        "O5": 0.7615938190950254
+        "E3": 0.8970459448360814,
+        "E4": 0.8774010943827263,
+        "E5": 0.8933998125917828,
+        "N1": 0.7794802024250203,
+        "N2": 0.7803909489134343,
+        "N3": 0.8623966664209972,
+        "N4": 0.8852681059793728,
+        "N5": 0.8602403091932863,
+        "O1": 0.8586863951636975,
+        "O2": 0.7803387720459806,
+        "O3": 0.8444574637208736,
+        "O4": 0.7701769619428226,
+        "O5": 0.7615938190950247
       }
     },
-    "bartlett": { "chi_square": 18146.06557723504, "df": 300, "p_value": 0.0 },
+    "bartlett": {
+      "chi_square": 18146.06557723502,
+      "df": 300,
+      "p_value": 0.0
+    },
     "parallel": {
       "scree": [
-        { "position": 1, "observed": 5.13431117720727, "threshold": 1.217026431167826 },
-        { "position": 2, "observed": 2.751886667996414, "threshold": 1.1797909822340598 },
-        { "position": 3, "observed": 2.1427019540111063, "threshold": 1.1574694294144847 },
-        { "position": 4, "observed": 1.8523276117202552, "threshold": 1.1356798975923088 },
-        { "position": 5, "observed": 1.5481628486210957, "threshold": 1.115735289085193 },
-        { "position": 6, "observed": 1.073582472497097, "threshold": 1.1001975901175671 },
-        { "position": 7, "observed": 0.8395389301503124, "threshold": 1.0878519193666034 },
-        { "position": 8, "observed": 0.7992061813306287, "threshold": 1.0768235942433295 },
-        { "position": 9, "observed": 0.7189891876453967, "threshold": 1.0591994625181058 },
-        { "position": 10, "observed": 0.6880887877430049, "threshold": 1.0461534461015862 },
-        { "position": 11, "observed": 0.6763733606270601, "threshold": 1.0329680677457629 },
-        { "position": 12, "observed": 0.6517998404524461, "threshold": 1.0212613142469011 },
-        { "position": 13, "observed": 0.6232529533674191, "threshold": 1.0068534063578323 },
-        { "position": 14, "observed": 0.5965628399371596, "threshold": 0.9981505217016962 },
-        { "position": 15, "observed": 0.5630908263197332, "threshold": 0.9847111581345103 },
-        { "position": 16, "observed": 0.5433053308623303, "threshold": 0.9726125040585195 },
-        { "position": 17, "observed": 0.5145175197269454, "threshold": 0.9586199898500288 },
-        { "position": 18, "observed": 0.4945031451960992, "threshold": 0.948277323088075 },
-        { "position": 19, "observed": 0.48263951503599956, "threshold": 0.9343827299533282 },
-        { "position": 20, "observed": 0.4489209993150912, "threshold": 0.9205820572595094 },
-        { "position": 21, "observed": 0.42336610822015047, "threshold": 0.9094231559822995 },
-        { "position": 22, "observed": 0.4006714506251824, "threshold": 0.8933521242489684 },
-        { "position": 23, "observed": 0.38780447907442234, "threshold": 0.8798916715406817 },
-        { "position": 24, "observed": 0.38185679413433177, "threshold": 0.8615730237855067 },
-        { "position": 25, "observed": 0.26253901818304315, "threshold": 0.8409754191213038 }
+        {
+          "position": 1,
+          "observed": 5.13431117720727,
+          "threshold": 1.2170264311678265
+        },
+        {
+          "position": 2,
+          "observed": 2.7518866679964167,
+          "threshold": 1.1797909822340604
+        },
+        {
+          "position": 3,
+          "observed": 2.142701954011109,
+          "threshold": 1.1574694294144845
+        },
+        {
+          "position": 4,
+          "observed": 1.8523276117202534,
+          "threshold": 1.1356798975923093
+        },
+        {
+          "position": 5,
+          "observed": 1.5481628486210965,
+          "threshold": 1.1157352890851926
+        },
+        {
+          "position": 6,
+          "observed": 1.0735824724970984,
+          "threshold": 1.1001975901175665
+        },
+        {
+          "position": 7,
+          "observed": 0.8395389301503127,
+          "threshold": 1.0878519193666039
+        },
+        {
+          "position": 8,
+          "observed": 0.7992061813306285,
+          "threshold": 1.0768235942433293
+        },
+        {
+          "position": 9,
+          "observed": 0.718989187645397,
+          "threshold": 1.0591994625181056
+        },
+        {
+          "position": 10,
+          "observed": 0.6880887877430049,
+          "threshold": 1.046153446101586
+        },
+        {
+          "position": 11,
+          "observed": 0.6763733606270603,
+          "threshold": 1.032968067745762
+        },
+        {
+          "position": 12,
+          "observed": 0.6517998404524458,
+          "threshold": 1.0212613142469011
+        },
+        {
+          "position": 13,
+          "observed": 0.6232529533674194,
+          "threshold": 1.0068534063578323
+        },
+        {
+          "position": 14,
+          "observed": 0.59656283993716,
+          "threshold": 0.9981505217016955
+        },
+        {
+          "position": 15,
+          "observed": 0.5630908263197332,
+          "threshold": 0.9847111581345106
+        },
+        {
+          "position": 16,
+          "observed": 0.5433053308623309,
+          "threshold": 0.9726125040585195
+        },
+        {
+          "position": 17,
+          "observed": 0.5145175197269451,
+          "threshold": 0.958619989850029
+        },
+        {
+          "position": 18,
+          "observed": 0.49450314519609917,
+          "threshold": 0.9482773230880756
+        },
+        {
+          "position": 19,
+          "observed": 0.48263951503599994,
+          "threshold": 0.9343827299533285
+        },
+        {
+          "position": 20,
+          "observed": 0.44892099931509194,
+          "threshold": 0.9205820572595098
+        },
+        {
+          "position": 21,
+          "observed": 0.42336610822015114,
+          "threshold": 0.9094231559823001
+        },
+        {
+          "position": 22,
+          "observed": 0.4006714506251823,
+          "threshold": 0.8933521242489681
+        },
+        {
+          "position": 23,
+          "observed": 0.3878044790744225,
+          "threshold": 0.8798916715406817
+        },
+        {
+          "position": 24,
+          "observed": 0.3818567941343318,
+          "threshold": 0.8615730237855068
+        },
+        {
+          "position": 25,
+          "observed": 0.2625390181830427,
+          "threshold": 0.8409754191213038
+        }
       ],
       "n_suggested": 5,
       "n_kaiser": 6,
@@ -2937,15 +2786,15 @@
         {
           "item": "A1",
           "loadings": {
-            "F1": -0.2036007420646018,
-            "F2": -0.06600127458165554,
-            "F3": -0.1787516229005494,
-            "F4": 0.43502332262674237,
-            "F5": 0.050939160842886806
+            "F1": -0.2036007428060799,
+            "F2": -0.0660012753784296,
+            "F3": -0.1787516261327136,
+            "F4": 0.4350233261002015,
+            "F5": 0.05093916067217147
           },
-          "communality": 0.20390516654597166,
+          "communality": 0.20390516989989108,
           "primary_factor": "F4",
-          "primary_loading": 0.43502332262674237,
+          "primary_loading": 0.4350233261002015,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -2953,15 +2802,15 @@
         {
           "item": "A2",
           "loadings": {
-            "F1": -0.018655264689303213,
-            "F2": 0.07035913535028984,
-            "F3": -0.0013222256530524622,
-            "F4": 0.655799373085341,
-            "F5": 0.02516386924689833
+            "F1": -0.018655263378683683,
+            "F2": 0.07035913628611712,
+            "F3": -0.0013222253658027355,
+            "F4": 0.6557993705301827,
+            "F5": 0.02516386893623687
           },
-          "communality": 0.4628033825870759,
+          "communality": 0.4628033795216617,
           "primary_factor": "F4",
-          "primary_loading": 0.655799373085341,
+          "primary_loading": 0.6557993705301827,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -2969,15 +2818,15 @@
         {
           "item": "A3",
           "loadings": {
-            "F1": -0.022073412001881468,
-            "F2": 0.026865322841392952,
-            "F3": 0.10416070261388712,
-            "F4": 0.6784725475932812,
-            "F5": 0.027801687279552366
+            "F1": -0.022073410867607248,
+            "F2": 0.026865323495993833,
+            "F3": 0.10416070101142386,
+            "F4": 0.6784725497854002,
+            "F5": 0.027801686366571925
           },
-          "communality": 0.53969217426587,
+          "communality": 0.5396921761005148,
           "primary_factor": "F4",
-          "primary_loading": 0.6784725475932812,
+          "primary_loading": 0.6784725497854002,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -2985,15 +2834,15 @@
         {
           "item": "A4",
           "loadings": {
-            "F1": -0.05418290886684192,
-            "F2": 0.18967342467546744,
-            "F3": 0.08291679635726122,
-            "F4": 0.4480818312784627,
-            "F5": -0.15547786036485362
+            "F1": -0.05418290845066098,
+            "F2": 0.18967342502667478,
+            "F3": 0.08291679565827047,
+            "F4": 0.4480818306554151,
+            "F5": -0.15547786004986347
           },
-          "communality": 0.3019047348143031,
+          "communality": 0.3019047338852065,
           "primary_factor": "F4",
-          "primary_loading": 0.4480818312784627,
+          "primary_loading": 0.4480818306554151,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3001,15 +2850,15 @@
         {
           "item": "A5",
           "loadings": {
-            "F1": -0.11809072223801699,
-            "F2": 0.0013386513263958307,
-            "F3": 0.2274523772652776,
-            "F4": 0.5372438046581003,
-            "F5": 0.05073083861362222
+            "F1": -0.11809072169548077,
+            "F2": 0.001338651453713142,
+            "F3": 0.22745237600443538,
+            "F4": 0.5372438073805585,
+            "F5": 0.050730838094758104
           },
-          "communality": 0.4700202927897413,
+          "communality": 0.4700202948405832,
           "primary_factor": "F4",
-          "primary_loading": 0.5372438046581003,
+          "primary_loading": 0.5372438073805585,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3017,15 +2866,15 @@
         {
           "item": "C1",
           "loadings": {
-            "F1": 0.07190248418608783,
-            "F2": 0.5549386547288718,
-            "F3": -0.03166694805512094,
-            "F4": -0.00425699065897266,
-            "F5": 0.1578653953066883
+            "F1": 0.07190248321254664,
+            "F2": 0.5549386562844254,
+            "F3": -0.0316669486385958,
+            "F4": -0.00425699150633382,
+            "F5": 0.1578653952666907
           },
-          "communality": 0.34839471297949076,
+          "communality": 0.34839471454691145,
           "primary_factor": "F2",
-          "primary_loading": 0.5549386547288718,
+          "primary_loading": 0.5549386562844254,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3033,15 +2882,15 @@
         {
           "item": "C2",
           "loadings": {
-            "F1": 0.15210520860191895,
-            "F2": 0.6694185383703983,
-            "F3": -0.08652889699012291,
-            "F4": 0.07847111142162874,
-            "F5": 0.04463429811403319
+            "F1": 0.15210520746621076,
+            "F2": 0.6694185390674343,
+            "F3": -0.0865288972388894,
+            "F4": 0.07847111041376709,
+            "F5": 0.044634297842989265
           },
-          "communality": 0.4538718099817087,
+          "communality": 0.4538718105855773,
           "primary_factor": "F2",
-          "primary_loading": 0.6694185383703983,
+          "primary_loading": 0.6694185390674343,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3049,15 +2898,15 @@
         {
           "item": "C3",
           "loadings": {
-            "F1": 0.028758020775832446,
-            "F2": 0.5743828602102643,
-            "F3": -0.0567512584299289,
-            "F4": 0.08529116126074827,
-            "F5": -0.07290295719033683
+            "F1": 0.028758019806118713,
+            "F2": 0.574382860863675,
+            "F3": -0.056751258955672824,
+            "F4": 0.08529116067184535,
+            "F5": -0.07290295735317091
           },
-          "communality": 0.324288913153143,
+          "communality": 0.32428891377785324,
           "primary_factor": "F2",
-          "primary_loading": 0.5743828602102643,
+          "primary_loading": 0.574382860863675,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3065,15 +2914,15 @@
         {
           "item": "C4",
           "loadings": {
-            "F1": -0.1553497866795244,
-            "F2": 0.6436180074515929,
-            "F3": -0.003746201605133814,
-            "F4": -0.03828835084600433,
-            "F5": 0.03783419060454518
+            "F1": -0.15534978842997405,
+            "F2": 0.64361800197655,
+            "F3": -0.003746200997731017,
+            "F4": -0.03828834989240622,
+            "F5": 0.03783419119251569
           },
-          "communality": 0.4766992589220868,
+          "communality": 0.47669925279107145,
           "primary_factor": "F2",
-          "primary_loading": 0.6436180074515929,
+          "primary_loading": 0.64361800197655,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3081,15 +2930,15 @@
         {
           "item": "C5",
           "loadings": {
-            "F1": -0.17683121792841175,
-            "F2": 0.5628588295788888,
-            "F3": 0.14726783085711379,
-            "F4": -0.020980912344920888,
-            "F5": -0.09651290553694794
+            "F1": -0.17683121951374742,
+            "F2": 0.5628588301026568,
+            "F3": 0.1472678303201725,
+            "F4": -0.020980912429240595,
+            "F5": -0.09651290560127503
           },
-          "communality": 0.4353828330012047,
+          "communality": 0.43538283403756584,
           "primary_factor": "F2",
-          "primary_loading": 0.5628588295788888,
+          "primary_loading": 0.5628588301026568,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3097,15 +2946,15 @@
         {
           "item": "E1",
           "loadings": {
-            "F1": 0.06237222475101272,
-            "F2": -0.10192389836345044,
-            "F3": 0.5548142947638472,
-            "F4": 0.09245345871859295,
-            "F5": 0.09732976225819398
+            "F1": 0.06237222434822733,
+            "F2": -0.10192389863497427,
+            "F3": 0.5548142931032883,
+            "F4": 0.0924534607915897,
+            "F5": 0.09732976267914545
           },
-          "communality": 0.3478093237358758,
+          "communality": 0.34780932295417183,
           "primary_factor": "F3",
-          "primary_loading": 0.5548142947638472,
+          "primary_loading": 0.5548142931032883,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3113,15 +2962,15 @@
         {
           "item": "E2",
           "loadings": {
-            "F1": -0.09465689529835204,
-            "F2": 0.023588946772798682,
-            "F3": 0.667083829136098,
-            "F4": 0.06377166080174959,
-            "F5": 0.06783892938331004
+            "F1": -0.09465689562203532,
+            "F2": 0.02358894594270112,
+            "F3": 0.6670838302518451,
+            "F4": 0.06377166203330324,
+            "F5": 0.067838929825086
           },
-          "communality": 0.5455019948580304,
+          "communality": 0.5455019970049504,
           "primary_factor": "F3",
-          "primary_loading": 0.667083829136098,
+          "primary_loading": 0.6670838302518451,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3129,15 +2978,15 @@
         {
           "item": "E3",
           "loadings": {
-            "F1": 0.08791452494029568,
-            "F2": 0.001741351091581362,
-            "F3": 0.4079793602700589,
-            "F4": 0.24124397137637527,
-            "F5": 0.30202800777096134
+            "F1": 0.08791452496919161,
+            "F2": 0.0017413517609013401,
+            "F3": 0.40797935925431034,
+            "F4": 0.24124397220088006,
+            "F5": 0.3020280072912012
           },
-          "communality": 0.44105495060894767,
+          "communality": 0.44105494983152993,
           "primary_factor": "F3",
-          "primary_loading": 0.4079793602700589,
+          "primary_loading": 0.40797935925431034,
           "weak": false,
           "cross_loading": true,
           "second_factor": "F5"
@@ -3145,15 +2994,15 @@
         {
           "item": "E4",
           "loadings": {
-            "F1": 0.001683241475295015,
-            "F2": 0.02050624845075231,
-            "F3": 0.5867220870552372,
-            "F4": 0.2989513813878931,
-            "F5": -0.0625498605258912
+            "F1": 0.001683241399716726,
+            "F2": 0.020506248749874542,
+            "F3": 0.5867220848960017,
+            "F4": 0.29895138320667175,
+            "F5": -0.06254985987920883
           },
-          "communality": 0.541256546293085,
+          "communality": 0.5412565452279873,
           "primary_factor": "F3",
-          "primary_loading": 0.5867220870552372,
+          "primary_loading": 0.5867220848960017,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3161,15 +3010,15 @@
         {
           "item": "E5",
           "loadings": {
-            "F1": 0.15748656934434924,
-            "F2": 0.26566941689455115,
-            "F3": 0.41774360448149694,
-            "F4": 0.05877484525826224,
-            "F5": 0.21587033164947722
+            "F1": 0.1574865690451072,
+            "F2": 0.265669417406985,
+            "F3": 0.4177436044036618,
+            "F4": 0.0587748457208327,
+            "F5": 0.21587033187257404
           },
-          "communality": 0.40714621425565645,
+          "communality": 0.4071462149302301,
           "primary_factor": "F3",
-          "primary_loading": 0.41774360448149694,
+          "primary_loading": 0.4177436044036618,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3177,15 +3026,15 @@
         {
           "item": "N1",
           "loadings": {
-            "F1": 0.8324400598065468,
-            "F2": -0.0010288605003687431,
-            "F3": 0.10516949467707278,
-            "F4": -0.10740822193202056,
-            "F5": -0.047180816483509726
+            "F1": 0.8324400585917897,
+            "F2": -0.0010288606819894833,
+            "F3": 0.10516949370484947,
+            "F4": -0.10740822054929583,
+            "F5": -0.04718081637842566
           },
-          "communality": 0.6813983816837803,
+          "communality": 0.6813983800483996,
           "primary_factor": "F1",
-          "primary_loading": 0.8324400598065468,
+          "primary_loading": 0.8324400585917897,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3193,15 +3042,15 @@
         {
           "item": "N2",
           "loadings": {
-            "F1": 0.7796803550284728,
-            "F2": 0.012811923559841301,
-            "F3": 0.03140633454597985,
-            "F4": -0.09425266688426104,
-            "F5": 0.021928956484473912
+            "F1": 0.7796803568854029,
+            "F2": 0.012811923924964934,
+            "F3": 0.03140633512418992,
+            "F4": -0.09425266667681195,
+            "F5": 0.021928956413373495
           },
-          "communality": 0.6080029766656211,
+          "communality": 0.6080029795320602,
           "primary_factor": "F1",
-          "primary_loading": 0.7796803550284728,
+          "primary_loading": 0.7796803568854029,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3209,15 +3058,15 @@
         {
           "item": "N3",
           "loadings": {
-            "F1": 0.7028520912829621,
-            "F2": -0.03311298754342162,
-            "F3": -0.10757474385580704,
-            "F4": 0.08215513687095742,
-            "F5": 0.01518532132612272
+            "F1": 0.7028520891624528,
+            "F2": -0.0331129874799677,
+            "F3": -0.10757474373028081,
+            "F4": 0.0821551363065405,
+            "F5": 0.015185320817765358
           },
-          "communality": 0.5444748695225345,
+          "communality": 0.5444748660242306,
           "primary_factor": "F1",
-          "primary_loading": 0.7028520912829621,
+          "primary_loading": 0.7028520891624528,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3225,15 +3074,15 @@
         {
           "item": "N4",
           "loadings": {
-            "F1": 0.4708059983916153,
-            "F2": -0.13752468745872604,
-            "F3": -0.40486213569412816,
-            "F4": 0.10131357779870766,
-            "F5": 0.08431509059142653
+            "F1": 0.4708059993838002,
+            "F2": -0.13752468688062078,
+            "F3": -0.40486213476632193,
+            "F4": 0.10131357658774973,
+            "F5": 0.08431508976519629
           },
-          "communality": 0.5058032854398344,
+          "communality": 0.5058032851787679,
           "primary_factor": "F1",
-          "primary_loading": 0.4708059983916153,
+          "primary_loading": 0.4708059993838002,
           "weak": false,
           "cross_loading": true,
           "second_factor": "F3"
@@ -3241,15 +3090,15 @@
         {
           "item": "N5",
           "loadings": {
-            "F1": 0.4834879686084927,
-            "F2": -0.0037629086900971055,
-            "F3": -0.20822839196560908,
-            "F4": 0.20314896534086788,
-            "F5": -0.1567766972773001
+            "F1": 0.48348796824474743,
+            "F2": -0.0037629084199655213,
+            "F3": -0.20822839140967825,
+            "F4": 0.2031489638381557,
+            "F5": -0.15677669688410822
           },
-          "communality": 0.3493156374366048,
+          "communality": 0.3493156357112276,
           "primary_factor": "F1",
-          "primary_loading": 0.4834879686084927,
+          "primary_loading": 0.48348796824474743,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3257,15 +3106,15 @@
         {
           "item": "O1",
           "loadings": {
-            "F1": 0.005538936738675809,
-            "F2": 0.06962775830136372,
-            "F3": 0.08967479706315515,
-            "F4": 0.013375374644809932,
-            "F5": 0.517750570569253
+            "F1": 0.005538936576688133,
+            "F2": 0.06962775864675495,
+            "F3": 0.08967479750047405,
+            "F4": 0.01337537360933324,
+            "F5": 0.5177505719093292
           },
-          "communality": 0.31733901866063036,
+          "communality": 0.31733902002018116,
           "primary_factor": "F5",
-          "primary_loading": 0.517750570569253,
+          "primary_loading": 0.5177505719093292,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3273,15 +3122,15 @@
         {
           "item": "O2",
           "loadings": {
-            "F1": -0.18921414106111076,
-            "F2": 0.08091432806462553,
-            "F3": -0.06743427246242818,
-            "F4": -0.15710768494606742,
-            "F5": 0.4725228790015256
+            "F1": -0.18921414148656623,
+            "F2": 0.08091432778964941,
+            "F3": -0.06743427130104374,
+            "F4": -0.1571076852545845,
+            "F5": 0.4725228773615514
           },
-          "communality": 0.2674515049165944,
+          "communality": 0.2674515032583363,
           "primary_factor": "F5",
-          "primary_loading": 0.4725228790015256,
+          "primary_loading": 0.4725228773615514,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3289,15 +3138,15 @@
         {
           "item": "O3",
           "loadings": {
-            "F1": 0.03199823491504283,
-            "F2": 0.010997852783727115,
-            "F3": 0.15333658292425625,
-            "F4": 0.0798873895855355,
-            "F5": 0.6191126918999945
+            "F1": 0.03199823488995324,
+            "F2": 0.010997852958013267,
+            "F3": 0.15333658331358552,
+            "F4": 0.07988738902858691,
+            "F5": 0.619112692894138
           },
-          "communality": 0.47464268219335504,
+          "communality": 0.4746426833866062,
           "primary_factor": "F5",
-          "primary_loading": 0.6191126918999945,
+          "primary_loading": 0.619112692894138,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3305,15 +3154,15 @@
         {
           "item": "O4",
           "loadings": {
-            "F1": 0.1097715181662321,
-            "F2": -0.029528365331383945,
-            "F3": -0.33478476655231887,
-            "F4": 0.1712280303242998,
-            "F5": 0.36324627043795393
+            "F1": 0.10977151840042668,
+            "F2": -0.029528365168661832,
+            "F3": -0.33478476978906613,
+            "F4": 0.17122803115196347,
+            "F5": 0.36324627305010815
           },
-          "communality": 0.2460346989546112,
+          "communality": 0.246034703033906,
           "primary_factor": "F5",
-          "primary_loading": 0.36324627043795393,
+          "primary_loading": 0.36324627305010815,
           "weak": false,
           "cross_loading": true,
           "second_factor": "F3"
@@ -3321,15 +3170,15 @@
         {
           "item": "O5",
           "loadings": {
-            "F1": -0.12472406802863151,
-            "F2": 0.033200625743354986,
-            "F3": -0.10273971761173159,
-            "F4": -0.049420835269262706,
-            "F5": 0.5401031658652531
+            "F1": -0.1247240688802559,
+            "F2": 0.033200625304897334,
+            "F3": -0.10273971751107684,
+            "F4": -0.04942083639525738,
+            "F5": 0.5401031674030157
           },
-          "communality": 0.2962836757006076,
+          "communality": 0.29628367727550214,
           "primary_factor": "F5",
-          "primary_loading": 0.5401031658652531,
+          "primary_loading": 0.5401031674030157,
           "weak": false,
           "cross_loading": false,
           "second_factor": null
@@ -3337,23 +3186,23 @@
       ],
       "factor_correlations": [
         [
-          1.0000000000000009, -0.19089354810860754, -0.21694268738203015, -0.04621941784735442,
-          -0.0014852540045735122
+          0.9999999999999999, -0.19089354669878, -0.21694268704193684, -0.04621941971660491,
+          -0.0014852535945903906
         ],
         [
-          -0.19089354810860754, 1.0000000000000016, 0.23651257880491788, 0.20206125045336942,
-          0.19794221839169904
+          -0.19089354669878, 1.0000000000000009, 0.2365125788196833, 0.20206125087012555,
+          0.19794221833268613
         ],
         [
-          -0.21694268738203015, 0.23651257880491788, 1.0000000000000004, 0.3296994014003197,
-          0.16640184540422617
+          -0.21694268704193684, 0.2365125788196833, 1.0000000000000004, 0.3296994007856434,
+          0.16640184416847886
         ],
         [
-          -0.04621941784735442, 0.20206125045336942, 0.3296994014003197, 1.000000000000001,
-          0.19553389644374747
+          -0.04621941971660491, 0.20206125087012555, 0.3296994007856434, 1.0000000000000002,
+          0.19553389761724704
         ],
         [
-          -0.0014852540045735122, 0.19794221839169904, 0.16640184540422617, 0.19553389644374747,
+          -0.0014852535945903906, 0.19794221833268613, 0.16640184416847886, 0.19553389761724704,
           1.0000000000000002
         ]
       ]
@@ -3365,7 +3214,13 @@
         "factor": "F4",
         "n_matching": 5,
         "share_matching": 1.0,
-        "item_factors": { "A1": "F4", "A2": "F4", "A3": "F4", "A4": "F4", "A5": "F4" },
+        "item_factors": {
+          "A1": "F4",
+          "A2": "F4",
+          "A3": "F4",
+          "A4": "F4",
+          "A5": "F4"
+        },
         "shared_with": []
       },
       {
@@ -3374,7 +3229,13 @@
         "factor": "F2",
         "n_matching": 5,
         "share_matching": 1.0,
-        "item_factors": { "C1": "F2", "C2": "F2", "C3": "F2", "C4": "F2", "C5": "F2" },
+        "item_factors": {
+          "C1": "F2",
+          "C2": "F2",
+          "C3": "F2",
+          "C4": "F2",
+          "C5": "F2"
+        },
         "shared_with": []
       },
       {
@@ -3383,7 +3244,13 @@
         "factor": "F3",
         "n_matching": 5,
         "share_matching": 1.0,
-        "item_factors": { "E1": "F3", "E2": "F3", "E3": "F3", "E4": "F3", "E5": "F3" },
+        "item_factors": {
+          "E1": "F3",
+          "E2": "F3",
+          "E3": "F3",
+          "E4": "F3",
+          "E5": "F3"
+        },
         "shared_with": []
       },
       {
@@ -3392,7 +3259,13 @@
         "factor": "F1",
         "n_matching": 5,
         "share_matching": 1.0,
-        "item_factors": { "N1": "F1", "N2": "F1", "N3": "F1", "N4": "F1", "N5": "F1" },
+        "item_factors": {
+          "N1": "F1",
+          "N2": "F1",
+          "N3": "F1",
+          "N4": "F1",
+          "N5": "F1"
+        },
         "shared_with": []
       },
       {
@@ -3401,7 +3274,13 @@
         "factor": "F5",
         "n_matching": 5,
         "share_matching": 1.0,
-        "item_factors": { "O1": "F5", "O2": "F5", "O3": "F5", "O4": "F5", "O5": "F5" },
+        "item_factors": {
+          "O1": "F5",
+          "O2": "F5",
+          "O3": "F5",
+          "O4": "F5",
+          "O5": "F5"
+        },
         "shared_with": []
       }
     ],
@@ -3411,19 +3290,22 @@
     {
       "test": "two_groups",
       "effect_measure": "d",
-      "min_effect": 0.10592620043294453,
+      "min_effect": 0.10592620043313962,
       "label": "below small",
       "n_total": 2800,
       "alpha": 0.05,
       "power": 0.8,
-      "details": { "n1": 1400, "n2": 1400 },
+      "details": {
+        "n1": 1400,
+        "n2": 1400
+      },
       "caveat": "The small, medium and large labels are Cohen's rough conventions. What counts as a meaningful effect depends on the field and the question.",
       "sentence": "For a comparison of two groups (t-test) with groups of 1,400 and 1,400, the smallest effect detected with 80% power at α = 0.05 is d = 0.11 (below small on Cohen's scale)."
     },
     {
       "test": "correlation",
       "effect_measure": "r",
-      "min_effect": 0.05292387487955086,
+      "min_effect": 0.05292387487955085,
       "label": "below small",
       "n_total": 2800,
       "alpha": 0.05,
@@ -3435,12 +3317,14 @@
     {
       "test": "anova",
       "effect_measure": "f",
-      "min_effect": 0.05869112732027581,
+      "min_effect": 0.05869112732027579,
       "label": "below small",
       "n_total": 2800,
       "alpha": 0.05,
       "power": 0.8,
-      "details": { "k_groups": 3 },
+      "details": {
+        "k_groups": 3
+      },
       "caveat": "The small, medium and large labels are Cohen's rough conventions. What counts as a meaningful effect depends on the field and the question.",
       "sentence": "For a comparison of 3 groups (one-way ANOVA) with 2,800 respondents in equal groups, the smallest effect detected with 80% power at α = 0.05 is f = 0.06 (below small on Cohen's scale)."
     }
@@ -3452,6 +3336,7 @@
     "No attention checks were declared. An instructed question such as “Select ‘Agree’ here” is the most direct sign of careless responding; adding one to the next survey makes this screening stronger.",
     "Factor analysis uses Pearson correlations, which treat ordinal answers (such as 1–5 ratings) as continuous. This can understate how strongly items are related.",
     "Flag thresholds are heuristics and conventions, not proven cut-offs. A flag is a reason to look at a respondent, not proof that they answered carelessly.",
+    "To keep false alarms down, the consistency rules (even-odd, synonyms, person-total) flag only correlations that are clearly low, allowing for how many answers they rest on. In SurveyDoctor's simulation study this means zigzag patterns (1-2-3-4-5-4-3…) are rarely flagged, although the person-total index still ranks them as unusual.",
     "The composite score is a relative ranking within this file, not a probability. In SurveyDoctor's simulation study it separated straightlining and midpoint responding poorly; the longstring index is the one that catches those patterns.",
     "Longstring assumes every respondent saw the questions in the order given in the schema. If the survey shuffled the question order, treat longstring results with caution."
   ],
@@ -3519,7 +3404,14 @@
         "mean": 2.413433908045977,
         "sd": 1.407737150521484,
         "scored_mean": 4.586566091954023,
-        "counts": { "1": 922, "2": 818, "3": 402, "4": 337, "5": 223, "6": 82 },
+        "counts": {
+          "1": 922,
+          "2": 818,
+          "3": 402,
+          "4": 337,
+          "5": 223,
+          "6": 82
+        },
         "share_low": 0.7693965517241379,
         "share_mid": null,
         "share_high": 0.23060344827586207
@@ -3533,7 +3425,14 @@
         "mean": 4.802380093761269,
         "sd": 1.1720199216508462,
         "scored_mean": 4.802380093761269,
-        "counts": { "1": 47, "2": 126, "3": 151, "4": 553, "5": 1023, "6": 873 },
+        "counts": {
+          "1": 47,
+          "2": 126,
+          "3": 151,
+          "4": 553,
+          "5": 1023,
+          "6": 873
+        },
         "share_low": 0.11684096646231518,
         "share_mid": null,
         "share_high": 0.8831590335376848
@@ -3547,7 +3446,14 @@
         "mean": 4.603821196827686,
         "sd": 1.3018336391914327,
         "scored_mean": 4.603821196827686,
-        "counts": { "1": 90, "2": 172, "3": 207, "4": 564, "5": 986, "6": 755 },
+        "counts": {
+          "1": 90,
+          "2": 172,
+          "3": 207,
+          "4": 564,
+          "5": 986,
+          "6": 755
+        },
         "share_low": 0.16906993511175197,
         "share_mid": null,
         "share_high": 0.830930064888248
@@ -3561,7 +3467,14 @@
         "mean": 4.699748291981302,
         "sd": 1.4796326862639155,
         "scored_mean": 4.699748291981302,
-        "counts": { "1": 129, "2": 215, "3": 185, "4": 451, "5": 654, "6": 1147 },
+        "counts": {
+          "1": 129,
+          "2": 215,
+          "3": 185,
+          "4": 451,
+          "5": 654,
+          "6": 1147
+        },
         "share_low": 0.19021934555915138,
         "share_mid": null,
         "share_high": 0.8097806544408486
@@ -3575,7 +3488,14 @@
         "mean": 4.560344827586207,
         "sd": 1.2585120983718432,
         "scored_mean": 4.560344827586207,
-        "counts": { "1": 59, "2": 186, "3": 254, "4": 617, "5": 973, "6": 695 },
+        "counts": {
+          "1": 59,
+          "2": 186,
+          "3": 254,
+          "4": 617,
+          "5": 973,
+          "6": 695
+        },
         "share_low": 0.17923850574712644,
         "share_mid": null,
         "share_high": 0.8207614942528736
@@ -3589,7 +3509,14 @@
         "mean": 4.502338970852825,
         "sd": 1.2413465477086096,
         "scored_mean": 4.502338970852825,
-        "counts": { "1": 73, "2": 161, "3": 275, "4": 655, "5": 1018, "6": 597 },
+        "counts": {
+          "1": 73,
+          "2": 161,
+          "3": 275,
+          "4": 655,
+          "5": 1018,
+          "6": 597
+        },
         "share_low": 0.18315940985966175,
         "share_mid": null,
         "share_high": 0.8168405901403383
@@ -3603,7 +3530,14 @@
         "mean": 4.369956772334294,
         "sd": 1.3183465476695864,
         "scored_mean": 4.369956772334294,
-        "counts": { "1": 89, "2": 236, "3": 296, "4": 643, "5": 962, "6": 550 },
+        "counts": {
+          "1": 89,
+          "2": 236,
+          "3": 296,
+          "4": 643,
+          "5": 962,
+          "6": 550
+        },
         "share_low": 0.22370317002881845,
         "share_mid": null,
         "share_high": 0.7762968299711815
@@ -3617,7 +3551,14 @@
         "mean": 4.303956834532374,
         "sd": 1.2885518111416603,
         "scored_mean": 4.303956834532374,
-        "counts": { "1": 84, "2": 248, "3": 293, "4": 741, "5": 942, "6": 472 },
+        "counts": {
+          "1": 84,
+          "2": 248,
+          "3": 293,
+          "4": 741,
+          "5": 942,
+          "6": 472
+        },
         "share_low": 0.22482014388489208,
         "share_mid": null,
         "share_high": 0.7751798561151079
@@ -3631,7 +3572,14 @@
         "mean": 2.553352559480894,
         "sd": 1.375118107401273,
         "scored_mean": 4.446647440519106,
-        "counts": { "1": 769, "2": 794, "3": 472, "4": 448, "5": 228, "6": 63 },
+        "counts": {
+          "1": 769,
+          "2": 794,
+          "3": 472,
+          "4": 448,
+          "5": 228,
+          "6": 63
+        },
         "share_low": 0.7335976928622927,
         "share_mid": null,
         "share_high": 0.2664023071377073
@@ -3645,7 +3593,14 @@
         "mean": 3.2966954022988504,
         "sd": 1.6285418679833679,
         "scored_mean": 3.7033045977011496,
-        "counts": { "1": 504, "2": 567, "3": 348, "4": 614, "5": 466, "6": 285 },
+        "counts": {
+          "1": 504,
+          "2": 567,
+          "3": 348,
+          "4": 614,
+          "5": 466,
+          "6": 285
+        },
         "share_low": 0.509698275862069,
         "share_mid": null,
         "share_high": 0.49030172413793105
@@ -3659,7 +3614,14 @@
         "mean": 2.9744328411955347,
         "sd": 1.6315054587283944,
         "scored_mean": 4.025567158804465,
-        "counts": { "1": 663, "2": 652, "3": 404, "4": 450, "5": 367, "6": 241 },
+        "counts": {
+          "1": 663,
+          "2": 652,
+          "3": 404,
+          "4": 450,
+          "5": 367,
+          "6": 241
+        },
         "share_low": 0.6190133237306445,
         "share_mid": null,
         "share_high": 0.3809866762693554
@@ -3673,7 +3635,14 @@
         "mean": 3.141882183908046,
         "sd": 1.6052103155514634,
         "scored_mean": 3.858117816091954,
-        "counts": { "1": 533, "2": 670, "3": 343, "4": 599, "5": 385, "6": 254 },
+        "counts": {
+          "1": 533,
+          "2": 670,
+          "3": 343,
+          "4": 599,
+          "5": 385,
+          "6": 254
+        },
         "share_low": 0.555316091954023,
         "share_mid": null,
         "share_high": 0.444683908045977
@@ -3687,7 +3656,14 @@
         "mean": 4.000720720720721,
         "sd": 1.3527187713868505,
         "scored_mean": 4.000720720720721,
-        "counts": { "1": 149, "2": 293, "3": 412, "4": 826, "5": 743, "6": 352 },
+        "counts": {
+          "1": 149,
+          "2": 293,
+          "3": 412,
+          "4": 826,
+          "5": 743,
+          "6": 352
+        },
         "share_low": 0.30774774774774777,
         "share_mid": null,
         "share_high": 0.6922522522522523
@@ -3701,7 +3677,14 @@
         "mean": 4.422429236832676,
         "sd": 1.4575173975211413,
         "scored_mean": 4.422429236832676,
-        "counts": { "1": 140, "2": 262, "3": 271, "4": 450, "5": 942, "6": 726 },
+        "counts": {
+          "1": 140,
+          "2": 262,
+          "3": 271,
+          "4": 450,
+          "5": 942,
+          "6": 726
+        },
         "share_low": 0.24113221067717663,
         "share_mid": null,
         "share_high": 0.7588677893228234
@@ -3715,7 +3698,14 @@
         "mean": 4.416336811802807,
         "sd": 1.3347677186532771,
         "scored_mean": 4.416336811802807,
-        "counts": { "1": 95, "2": 221, "3": 288, "4": 619, "5": 940, "6": 616 },
+        "counts": {
+          "1": 95,
+          "2": 221,
+          "3": 288,
+          "4": 619,
+          "5": 940,
+          "6": 616
+        },
         "share_low": 0.21734436847786973,
         "share_mid": null,
         "share_high": 0.7826556315221302
@@ -3729,7 +3719,14 @@
         "mean": 2.9290856731461483,
         "sd": 1.5709174818637917,
         "scored_mean": 2.9290856731461483,
-        "counts": { "1": 654, "2": 654, "3": 427, "4": 515, "5": 334, "6": 194 },
+        "counts": {
+          "1": 654,
+          "2": 654,
+          "3": 427,
+          "4": 515,
+          "5": 334,
+          "6": 194
+        },
         "share_low": 0.6245500359971202,
         "share_mid": null,
         "share_high": 0.3754499640028798
@@ -3743,7 +3740,14 @@
         "mean": 3.507736595897805,
         "sd": 1.5259435895342515,
         "scored_mean": 3.507736595897805,
-        "counts": { "1": 325, "2": 535, "3": 411, "4": 709, "5": 510, "6": 289 },
+        "counts": {
+          "1": 325,
+          "2": 535,
+          "3": 411,
+          "4": 709,
+          "5": 510,
+          "6": 289
+        },
         "share_low": 0.45735876214465637,
         "share_mid": null,
         "share_high": 0.5426412378553437
@@ -3757,7 +3761,14 @@
         "mean": 3.2165650770885623,
         "sd": 1.602902081765988,
         "scored_mean": 3.2165650770885623,
-        "counts": { "1": 499, "2": 638, "3": 365, "4": 591, "5": 439, "6": 257 },
+        "counts": {
+          "1": 499,
+          "2": 638,
+          "3": 365,
+          "4": 591,
+          "5": 439,
+          "6": 257
+        },
         "share_low": 0.5385442811043385,
         "share_mid": null,
         "share_high": 0.4614557188956615
@@ -3771,7 +3782,14 @@
         "mean": 3.185600578871201,
         "sd": 1.5696850936330353,
         "scored_mean": 3.185600578871201,
-        "counts": { "1": 472, "2": 655, "3": 401, "4": 608, "5": 380, "6": 248 },
+        "counts": {
+          "1": 472,
+          "2": 655,
+          "3": 401,
+          "4": 608,
+          "5": 380,
+          "6": 248
+        },
         "share_low": 0.552821997105644,
         "share_mid": null,
         "share_high": 0.447178002894356
@@ -3785,7 +3803,14 @@
         "mean": 2.9696860339227715,
         "sd": 1.618647385897704,
         "scored_mean": 2.9696860339227715,
-        "counts": { "1": 654, "2": 660, "3": 382, "4": 507, "5": 327, "6": 241 },
+        "counts": {
+          "1": 654,
+          "2": 660,
+          "3": 382,
+          "4": 507,
+          "5": 327,
+          "6": 241
+        },
         "share_low": 0.6120534103211837,
         "share_mid": null,
         "share_high": 0.3879465896788163
@@ -3799,7 +3824,14 @@
         "mean": 4.81605471562275,
         "sd": 1.1295302830428444,
         "scored_mean": 4.81605471562275,
-        "counts": { "1": 22, "2": 103, "3": 210, "4": 606, "5": 925, "6": 912 },
+        "counts": {
+          "1": 22,
+          "2": 103,
+          "3": 210,
+          "4": 606,
+          "5": 925,
+          "6": 912
+        },
         "share_low": 0.12059035277177826,
         "share_mid": null,
         "share_high": 0.8794096472282218
@@ -3813,7 +3845,14 @@
         "mean": 2.713214285714286,
         "sd": 1.5651518378766438,
         "scored_mean": 4.286785714285714,
-        "counts": { "1": 805, "2": 717, "3": 388, "4": 435, "5": 276, "6": 179 },
+        "counts": {
+          "1": 805,
+          "2": 717,
+          "3": 388,
+          "4": 435,
+          "5": 276,
+          "6": 179
+        },
         "share_low": 0.6821428571428572,
         "share_mid": null,
         "share_high": 0.31785714285714284
@@ -3827,7 +3866,14 @@
         "mean": 4.438311688311688,
         "sd": 1.2209011140901669,
         "scored_mean": 4.438311688311688,
-        "counts": { "1": 76, "2": 145, "3": 292, "4": 775, "5": 943, "6": 541 },
+        "counts": {
+          "1": 76,
+          "2": 145,
+          "3": 292,
+          "4": 775,
+          "5": 943,
+          "6": 541
+        },
         "share_low": 0.18506493506493507,
         "share_mid": null,
         "share_high": 0.814935064935065
@@ -3841,7 +3887,14 @@
         "mean": 4.892318736539842,
         "sd": 1.2212504438750365,
         "scored_mean": 4.892318736539842,
-        "counts": { "1": 55, "2": 125, "3": 154, "4": 481, "5": 887, "6": 1084 },
+        "counts": {
+          "1": 55,
+          "2": 125,
+          "3": 154,
+          "4": 481,
+          "5": 887,
+          "6": 1084
+        },
         "share_low": 0.1198851399856425,
         "share_mid": null,
         "share_high": 0.8801148600143575
@@ -3855,7 +3908,14 @@
         "mean": 2.489568345323741,
         "sd": 1.3279590221286275,
         "scored_mean": 4.510431654676259,
-        "counts": { "1": 746, "2": 883, "3": 526, "4": 364, "5": 191, "6": 70 },
+        "counts": {
+          "1": 746,
+          "2": 883,
+          "3": 526,
+          "4": 364,
+          "5": 191,
+          "6": 70
+        },
         "share_low": 0.7751798561151079,
         "share_mid": null,
         "share_high": 0.22482014388489208
@@ -3872,13 +3932,13 @@
           "ci_high": 4.684821067706518
         },
         "without_flagged": {
-          "n": 2718,
-          "mean": 4.676490066225166,
-          "sd": 0.8803016921938036,
-          "ci_low": 4.643380887213824,
-          "ci_high": 4.709599245236508
+          "n": 2781,
+          "mean": 4.655124056094929,
+          "sd": 0.8944954532581556,
+          "ci_low": 4.621864621794627,
+          "ci_high": 4.688383490395232
         },
-        "shift": 0.024984689881080158
+        "shift": 0.003618679750843512
       },
       {
         "scale": "Conscientiousness",
@@ -3890,13 +3950,13 @@
           "ci_high": 4.3009522407978995
         },
         "without_flagged": {
-          "n": 2718,
-          "mean": 4.284896983075791,
-          "sd": 0.9439524344148444,
-          "ci_low": 4.249393825003533,
-          "ci_high": 4.32040014114805
+          "n": 2781,
+          "mean": 4.269057892844301,
+          "sd": 0.9496136911789715,
+          "ci_low": 4.233749033467326,
+          "ci_high": 4.304366752221275
         },
-        "shift": 0.019287664079375766
+        "shift": 0.003448573847885328
       },
       {
         "scale": "Extraversion",
@@ -3908,13 +3968,13 @@
           "ci_high": 4.18398909799828
         },
         "without_flagged": {
-          "n": 2724,
-          "mean": 4.166997063142437,
-          "sd": 1.0562065026629677,
-          "ci_low": 4.127315711185793,
-          "ci_high": 4.2066784150990815
+          "n": 2787,
+          "mean": 4.147111589522784,
+          "sd": 1.0607945538761305,
+          "ci_low": 4.107711282605842,
+          "ci_high": 4.186511896439726
         },
-        "shift": 0.02236187000938994
+        "shift": 0.0024763963897367347
       },
       {
         "scale": "Neuroticism",
@@ -3926,13 +3986,13 @@
           "ci_high": 3.2045042108256645
         },
         "without_flagged": {
-          "n": 2719,
-          "mean": 3.143306362633321,
-          "sd": 1.1936008209281508,
-          "ci_low": 3.0984218994642267,
-          "ci_high": 3.1881908258024154
+          "n": 2782,
+          "mean": 3.1593278217109995,
+          "sd": 1.1956630009646532,
+          "ci_low": 3.1148782710714227,
+          "ci_high": 3.2037773723505762
         },
-        "shift": -0.016797542776925578
+        "shift": -0.0007760836992471987
       },
       {
         "scale": "Openness",
@@ -3944,13 +4004,13 @@
           "ci_high": 4.617666951884681
         },
         "without_flagged": {
-          "n": 2722,
-          "mean": 4.607990448199853,
-          "sd": 0.7963299471285348,
-          "ci_low": 4.578061579238111,
-          "ci_high": 4.637919317161596
+          "n": 2785,
+          "mean": 4.591651705565529,
+          "sd": 0.8051019073593232,
+          "ci_low": 4.5617376566693135,
+          "ci_high": 4.621565754461745
         },
-        "shift": 0.02032044104165731
+        "shift": 0.003981698407333312
       }
     ],
     "highest": ["O4", "O1", "A2"],
@@ -4030,8 +4090,8 @@
                 "n": 1875,
                 "mean": 3.2635733333333325,
                 "sd": 1.2081548900490127,
-                "ci_low": 3.208852757694972,
-                "ci_high": 3.318293908971693
+                "ci_low": 3.2088527576949715,
+                "ci_high": 3.3182939089716936
               },
               "Openness": {
                 "n": 1876,
@@ -4260,12 +4320,12 @@
         "n_missing": 223
       }
     ],
-    "n_flagged_two_rules": 72,
+    "n_flagged_two_rules": 9,
     "n_respondents": 2800,
     "n_same_answer": 5,
     "min_group_size": 5,
     "highlights_sentence": "The highest-rated question is O4 (mean 4.89 on a 1–6 scale); the lowest-rated is N1 (mean 2.93). Means are after reverse scoring, so higher always means more of what the scale measures.",
-    "shift_sentence": "Leaving out the 72 respondents flagged by two or more rules moves no scale mean by more than 0.02 points, so the averages do not depend on them.",
+    "shift_sentence": "Leaving out the 9 respondents flagged by two or more rules moves no scale mean by more than 0.00 points, so the averages do not depend on them.",
     "same_answer_sentence": "5 respondents (0.2%) gave the same answer to every question they answered; their ratings say nothing about individual questions."
   }
 }

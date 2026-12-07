@@ -12,7 +12,7 @@ describe('Insights', () => {
       screen.getByText(/2,985 respondents \(51\.3%\) gave the same answer to every question/),
     ).toBeInTheDocument()
     expect(screen.getByText(/The highest-rated question is Q17/)).toBeInTheDocument()
-    expect(screen.getByText(/Leaving out the 1,408 respondents/)).toBeInTheDocument()
+    expect(screen.getByText(/Leaving out the 356 respondents/)).toBeInTheDocument()
   })
 
   it('shows each scale average with the value without flagged respondents', () => {

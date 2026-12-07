@@ -239,7 +239,7 @@ export interface components {
         Body_analyze_api_analyze_post: {
             /**
              * File
-             * @description The survey responses as a CSV file.
+             * @description The survey responses as a CSV file or an Excel workbook (.xlsx).
              */
             file: string;
             /**
@@ -267,7 +267,7 @@ export interface components {
         Body_export_flags_api_export_flags_post: {
             /**
              * File
-             * @description The survey responses as a CSV file.
+             * @description The survey responses as a CSV file or an Excel workbook (.xlsx).
              */
             file: string;
             /**
@@ -285,7 +285,7 @@ export interface components {
         Body_inspect_api_inspect_post: {
             /**
              * File
-             * @description The survey responses as a CSV file.
+             * @description The survey responses as a CSV file or an Excel workbook (.xlsx).
              */
             file: string;
         };
@@ -293,7 +293,7 @@ export interface components {
         Body_report_api_report_post: {
             /**
              * File
-             * @description The survey responses as a CSV file.
+             * @description The survey responses as a CSV file or an Excel workbook (.xlsx).
              */
             file: string;
             /**
@@ -326,7 +326,7 @@ export interface components {
         Body_robustness_api_robustness_post: {
             /**
              * File
-             * @description The survey responses as a CSV file.
+             * @description The survey responses as a CSV file or an Excel workbook (.xlsx).
              */
             file: string;
             /**
@@ -670,6 +670,16 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
+            /**
+             * Max Rows
+             * @description The most responses one file may have on this server.
+             */
+            max_rows: number;
+            /**
+             * Max Upload Bytes
+             * @description The largest file this server accepts, in bytes.
+             */
+            max_upload_bytes: number;
         };
         /** HistogramModel */
         HistogramModel: {

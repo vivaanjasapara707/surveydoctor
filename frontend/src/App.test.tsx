@@ -19,7 +19,9 @@ const fetchMock = vi.fn<typeof fetch>()
 function api(inspect = inspectGoogleForms) {
   fetchMock.mockImplementation(async (input) => {
     const url = String(input)
-    if (url.endsWith('/api/health')) return json({ status: 'ok', version: '0.1.0' })
+    if (url.endsWith('/api/health')) {
+      return json({ status: 'ok', version: '0.1.0', max_rows: 25000, max_upload_bytes: 10485760 })
+    }
     if (url.includes('/api/sample')) {
       return json({ filename: 'bfi.csv', csv: 'id,A1\n61617,2\n', schema: sampleSchemaBfi })
     }
@@ -51,6 +53,7 @@ beforeEach(() => {
 afterEach(() => {
   fetchMock.mockReset()
   vi.unstubAllGlobals()
+  window.history.replaceState(null, '', '/')
 })
 
 // Full flows load the Results and Robustness screens on demand, which takes a moment.
@@ -176,6 +179,47 @@ describe('App', { timeout: 15000 }, () => {
       'listitem',
     )
     expect(chips[3]).toHaveTextContent(/^Robustness✓No concern/)
+  })
+
+  it("states the server's response limit on the upload step", async () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Upload your survey' }))
+    expect(await screen.findByText(/up to 10 MB and 25,000 responses/)).toBeInTheDocument()
+  })
+
+  it('opens the footer pages over the flow and keeps the upload', async () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Upload your survey' }))
+    fireEvent.change(screen.getByLabelText('Choose a file'), {
+      target: { files: [new File(['Q1\n1\n'], 'google_forms_sample.csv')] },
+    })
+    expect(await screen.findByText('google_forms_sample.csv')).toBeInTheDocument()
+
+    const footer = screen.getByRole('navigation', { name: 'About SurveyDoctor' })
+    fireEvent.click(within(footer).getByRole('link', { name: 'Privacy' }))
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Privacy' })
+    expect(heading).toHaveFocus()
+    expect(window.location.hash).toBe('#privacy')
+    expect(screen.getByText(/Nothing you upload is stored/)).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Progress' })).not.toBeInTheDocument()
+
+    fireEvent.click(within(footer).getByRole('link', { name: 'Help' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'How to read your results' }),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(window.location.hash).toBe('')
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Upload your survey responses' }),
+    ).toHaveFocus()
+    expect(screen.getByText('google_forms_sample.csv')).toBeVisible()
+  })
+
+  it('opens a page named in the address', () => {
+    window.history.replaceState(null, '', '/#terms')
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Terms of use' })).toBeInTheDocument()
   })
 
   it('refuses a file over 10 MB without sending it', () => {

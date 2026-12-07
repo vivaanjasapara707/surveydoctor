@@ -18,6 +18,8 @@ interface UploadProps {
   onSample: (name: SampleName) => void
   onCheckLabels: () => void
   onContinue: () => void
+  /** The server's response limit, once /api/health has answered (it depends on the plan). */
+  maxRows?: number
 }
 
 export function Upload({
@@ -28,6 +30,7 @@ export function Upload({
   onSample,
   onCheckLabels,
   onContinue,
+  maxRows,
 }: UploadProps) {
   const loading = status.kind === 'loading'
   const showFile = upload !== null && !loading
@@ -36,12 +39,12 @@ export function Upload({
     <div className="space-y-8">
       <PageHeader eyebrow="Step 1 of 5" title="Upload your survey responses">
         <p>
-          Upload the responses as a CSV file: one row per respondent, one column per question or
-          detail (such as a timestamp).
+          Upload the responses as a CSV or Excel file (.xlsx): one row per respondent, one column
+          per question or detail (such as a timestamp).
         </p>
       </PageHeader>
 
-      <DropZone onFile={onFile} disabled={loading} primary={!showFile} />
+      <DropZone onFile={onFile} disabled={loading} primary={!showFile} maxRows={maxRows} />
       {!showFile && (
         <p className="flex flex-wrap items-center gap-x-2 text-graphite">
           Or try a sample:
@@ -88,10 +91,12 @@ function DropZone({
   onFile,
   disabled,
   primary,
+  maxRows,
 }: {
   onFile: (file: File) => void
   disabled: boolean
   primary: boolean
+  maxRows?: number
 }) {
   const [dragging, setDragging] = useState(false)
 
@@ -128,7 +133,7 @@ function DropZone({
       <span className="mx-auto mb-3 inline-flex size-12 items-center justify-center rounded-full bg-signal-soft text-signal">
         <IconUpload />
       </span>
-      <p className="font-semibold">Drag a CSV file here</p>
+      <p className="font-semibold">Drag a CSV or Excel file here</p>
       <p className="my-2 text-graphite">or</p>
       <label
         className={`inline-flex min-h-10 cursor-pointer items-center justify-center rounded-sm px-4 font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-signal pointer-coarse:min-h-11 ${
@@ -138,13 +143,16 @@ function DropZone({
         {primary ? 'Choose a file' : 'Choose a different file'}
         <input
           type="file"
-          accept=".csv,text/csv"
+          accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
           className="sr-only"
           onChange={onChange}
           disabled={disabled}
         />
       </label>
-      <p className="mt-3 text-small text-slate">CSV only · up to 10 MB and 50,000 responses</p>
+      <p className="mt-3 text-small text-slate">
+        CSV or Excel (.xlsx) · up to 10 MB
+        {maxRows ? ` and ${formatCount(maxRows)} responses` : ''}
+      </p>
     </div>
   )
 }

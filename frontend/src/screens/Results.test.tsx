@@ -39,7 +39,7 @@ describe('Results', () => {
     const chips = within(list).getAllByRole('listitem')
     // Each tile: the check, its status as a word (with an icon), and the API's reason.
     expect(chips.map((c) => c.textContent)).toEqual([
-      'Careless responding⚠Review72 respondents were flagged by two or more rules.',
+      'Careless responding⚠Review9 respondents were flagged by two or more rules.',
       'Reliability⚠ReviewAlpha is below 0.70 for Openness.',
       'Factor structure✓No concernKMO is 0.85 and every scale has a factor of its own.',
       'RobustnessNot checkedNo analysis was declared.',
@@ -92,16 +92,14 @@ describe('Results', () => {
     setup()
     const figure = (label: string) => screen.getByText(label).nextElementSibling
     expect(figure('Respondents')).toHaveTextContent('2,800')
-    expect(figure('Flagged by 1+ rule')).toHaveTextContent('686')
-    expect(figure('Flagged by 2+ rules')).toHaveTextContent('72')
+    expect(figure('Flagged by 1+ rule')).toHaveTextContent('166')
+    expect(figure('Flagged by 2+ rules')).toHaveTextContent('9')
   })
 
   it('lists the rules, including the ones that were not applied', () => {
     setup()
     const rules = screen.getByRole('table', { name: /Rules used to flag respondents/ })
-    expect(within(rules).getByRole('row', { name: /Even-odd consistency/ })).toHaveTextContent(
-      '490',
-    )
+    expect(within(rules).getByRole('row', { name: /Even-odd consistency/ })).toHaveTextContent('46')
     expect(within(rules).getByRole('row', { name: /Seconds per item/ })).toHaveTextContent(
       'not applied (no completion-time column)',
     )

@@ -27,6 +27,13 @@ export function formatNumber(value: number | null | undefined, digits = 2): stri
   return /^-0\.?0*$/.test(text) ? text.slice(1) : text
 }
 
+/** A change with its sign: "+0.12", "-0.05"; one that rounds to zero is "0.00". */
+export function formatSigned(value: number | null | undefined, digits = 2): string {
+  const text = formatNumber(value, digits)
+  if (text === '—' || text.startsWith('-') || Number(text) === 0) return text
+  return `+${text}`
+}
+
 /** A p-value: "< 0.001" below 0.001, otherwise three decimals. */
 export function formatP(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—'

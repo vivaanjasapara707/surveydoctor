@@ -49,6 +49,7 @@ export function ScoreHistogram({
           initialDimension={{ width: 640, height: 240 }}
         >
           <BarChart
+            accessibilityLayer={false}
             data={bins}
             barCategoryGap={2}
             margin={{ top: 8, right: 8, bottom: 28, left: 4 }}

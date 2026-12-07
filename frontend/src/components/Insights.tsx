@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import type { Breakdown, Insights as InsightsData, MeanCI } from '../api/client'
 import { percentAlong } from '../lib/axis'
-import { formatCount, formatNumber } from '../lib/format'
+import { formatCount, formatNumber, formatSigned } from '../lib/format'
 import { TABLE } from '../lib/status'
 import { HEAT_NEGATIVE, HEAT_NEUTRAL, HEAT_POSITIVE } from '../lib/tokens'
 import { ChartFrame } from './ChartFrame'
@@ -57,9 +57,7 @@ export function Insights({ insights }: { insights: InsightsData }) {
               <MeanBar value={s.all} min={insights.scale_min} max={insights.scale_max} />
               <p className="mt-2 text-table tabular-nums">
                 Without flagged: {formatNumber(s.without_flagged?.mean)}{' '}
-                <span className="text-graphite">
-                  ({s.shift === null ? '—' : `${s.shift >= 0 ? '+' : ''}${formatNumber(s.shift)}`})
-                </span>
+                <span className="text-graphite">({formatSigned(s.shift)})</span>
               </p>
             </li>
           ))}
@@ -70,6 +68,22 @@ export function Insights({ insights }: { insights: InsightsData }) {
         title="Answers per question"
         description={`For each of ${insights.items.length} questions, the share of answers below, ${hasMid ? 'at and ' : ''}above the middle of the scale (${mid}). Show as table for every number.`}
         caption={`Shares of the answers as given (before reverse scoring); reverse-worded questions are marked. Middle answer: ${mid}.`}
+        controls={
+          <span className="inline-flex items-center gap-2 text-table">
+            <label htmlFor={orderId} className="text-graphite">
+              Order
+            </label>
+            <select
+              id={orderId}
+              value={order}
+              onChange={(e) => setOrder(e.target.value as typeof order)}
+              className="min-h-9 rounded-sm border border-field bg-paper px-2"
+            >
+              <option value="questionnaire">As in the questionnaire</option>
+              <option value="highest">Most answers above {mid} first</option>
+            </select>
+          </span>
+        }
         chart={
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -101,20 +115,6 @@ export function Insights({ insights }: { insights: InsightsData }) {
                   Above {mid}
                 </li>
               </ul>
-              <span className="inline-flex items-center gap-2 text-table">
-                <label htmlFor={orderId} className="text-graphite">
-                  Order
-                </label>
-                <select
-                  id={orderId}
-                  value={order}
-                  onChange={(e) => setOrder(e.target.value as typeof order)}
-                  className="min-h-9 rounded-sm border border-field bg-paper px-2"
-                >
-                  <option value="questionnaire">As in the questionnaire</option>
-                  <option value="highest">Most answers above {mid} first</option>
-                </select>
-              </span>
             </div>
             <ul className="space-y-1.5">
               {items.map((item) => (

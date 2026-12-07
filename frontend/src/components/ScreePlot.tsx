@@ -62,7 +62,11 @@ export function ScreePlot({ parallel }: { parallel: Parallel }) {
           height={300}
           initialDimension={{ width: 640, height: 300 }}
         >
-          <LineChart data={points} margin={{ top: 8, right: 80, bottom: 28, left: 4 }}>
+          <LineChart
+            accessibilityLayer={false}
+            data={points}
+            margin={{ top: 8, right: 80, bottom: 28, left: 4 }}
+          >
             <CartesianGrid vertical={false} stroke={COLORS.rule} />
             <XAxis
               dataKey="position"

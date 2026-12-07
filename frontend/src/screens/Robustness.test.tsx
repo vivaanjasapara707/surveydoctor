@@ -111,7 +111,7 @@ describe('Robustness', () => {
     const rows = within(table).getAllByRole('row')
     expect(rows).toHaveLength(5)
     expect(rows[1]).toHaveTextContent(/All respondents\s*2,790\s*A 917 · B 1,873\s*-0\.40/)
-    expect(rows[2]).toHaveTextContent('686 left out')
+    expect(rows[2]).toHaveTextContent('166 left out')
     expect(within(table).queryByText('⚠ changed')).not.toBeInTheDocument()
     // The form starts from the analysis that was checked.
     expect(screen.getByLabelText('Column that defines the groups')).toHaveValue('gender')
